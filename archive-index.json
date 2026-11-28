@@ -1,0 +1,14 @@
+{
+  "schema": "legacy-blog-archive/public-locator-v1",
+  "archivalBranchPurpose": "Locator only; no application runtime, build, or deployment workflows",
+  "originalPublicRepository": "Zhouhang9527/zhouhang9527.github.io",
+  "privateArchiveRepository": "Zhouhang9527/ginka-xp3-assets",
+  "privateReleaseId": 461761378,
+  "privateReleaseTag": "archive-legacy-blog-20261129",
+  "privateReleaseApiUrl": "https://api.github.com/repos/Zhouhang9527/ginka-xp3-assets/releases/461761378",
+  "publicOriginalGameAssetsIncluded": false,
+  "credentialsOrMachineLocalSettingsIncluded": false,
+  "rootWorkflowFilesIncluded": false,
+  "releaseAssetsAutomaticallyRestoredByGitClone": false,
+  "completenessClaim": "Consult the authenticated private final delivery manifest and independent restoration receipts; this locator alone is not a completion or deletion certificate."
+}
