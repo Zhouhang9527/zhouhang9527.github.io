@@ -1,12 +1,12 @@
 ---
 import {href,tagSlug} from '../lib/site';
 import type {Post} from '../lib/types';
-interface Props {posts:Post[]}
-const {posts}=Astro.props;
+interface Props {posts:Post[];facets?:(post:Post)=>string[]}
+const {posts,facets}=Astro.props;
 const minutes=(body='')=>Math.max(1,Math.ceil((body.replace(/[\x00-\x7f]/g,'').length/360)+(body.match(/[A-Za-z0-9]+/g)?.length??0)/220));
 ---
 <ol class="post-list">
- {posts.map(post=><li><time datetime={post.data.date}>{post.data.dateOnly.replaceAll('-','.')}</time>
+ {posts.map(post=><li data-archive-facet={facets?JSON.stringify(facets(post)):undefined}><time datetime={post.data.date}>{post.data.dateOnly.replaceAll('-','.')}</time>
  <div class="post-entry"><h3><a href={href(post.data.route)}>{post.data.title}</a></h3>
  {post.data.description&&<p>{post.data.description}</p>}
  <div class="post-meta">{post.data.categories.map(c=><a href={href('categories/'+tagSlug(c)+'/')}>{c}</a>)}<span>{minutes(post.body)} 分钟阅读</span></div></div><a class="post-arrow" href={href(post.data.route)} aria-label={'阅读 '+post.data.title}>↗</a></li>)}

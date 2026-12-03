@@ -103,3 +103,10 @@ button{padding:.45em .85em}button:hover{border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 .album-art{position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;background:var(--soft);border:1px solid var(--line-soft);color:var(--accent);font-size:23px}
 .album-art img{position:absolute;inset:0;width:100%;height:100%;border:0}
+.archive-links,.archive-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:12px 0 20px}
+.archive-filters{padding:12px 0;border-block:1px solid var(--line-soft)}
+.archive-filters label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.archive-filters select{color:var(--ink);border:1px solid var(--line);background:var(--paper);font:inherit;padding:5px 8px;min-height:36px;max-width:110px}
+.archive-filters output{color:var(--muted)}
+.archive-year{margin-top:25px}.archive-year h2{margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);font:700 30px/1.2 Georgia,serif}
+.archive-year h2 small{margin-left:12px;color:var(--muted);font:13px var(--sans)}
