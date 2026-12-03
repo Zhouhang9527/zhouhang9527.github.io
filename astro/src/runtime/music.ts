@@ -10,6 +10,9 @@ if(node){
  const labels:Record<Mode,string>={list:'顺序',single:'单曲循环',shuffle:'随机'};
  let state:{volume:number;mode:Mode;id?:string}={volume:65,mode:'list'};
  try{const v=JSON.parse(localStorage.getItem(storeKey)||'null');if(v){if(typeof v.volume==='number'&&v.volume>=0&&v.volume<=100)state.volume=v.volume;if(modes.includes(v.mode))state.mode=v.mode;if(typeof v.id==='string')state.id=v.id;}}catch{}
+ let ducked=false;
+ const mix=()=>{audio.volume=state.volume/100*(ducked ? 0.45 : 1);};
+ document.addEventListener('editorial:voice',e=>{ducked=(e as CustomEvent<boolean>).detail===true;mix();});
  let playlist:Track[]=[], index=-1, pending:Promise<void>|null=null, lyrics:Array<{at:number;text:string}>=[], lyricAbort:AbortController|null=null;
  const q=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s);
  const status=(msg='')=>{const e=q('[data-music-status]');if(e){e.textContent=msg;e.hidden=!msg;}};
@@ -109,7 +112,7 @@ if(node){
   if(b.dataset.musicAction==='toggle'&&!audio.paused){audio.pause();return;}
   void (async()=>{if(!playlist.length)await load();if(b.dataset.musicAction==='toggle')await select(index);else step(b.dataset.musicAction==='previous'?-1:1);})();
  });
- q<HTMLInputElement>('[data-music-volume]')?.addEventListener('input',event=>{state.volume=Number((event.target as HTMLInputElement).value);audio.volume=state.volume/100;save();actions();});
+ q<HTMLInputElement>('[data-music-volume]')?.addEventListener('input',event=>{state.volume=Number((event.target as HTMLInputElement).value);mix();save();actions();});
  q<HTMLInputElement>('[data-music-seek]')?.addEventListener('change',event=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Number((event.target as HTMLInputElement).value)/1000*audio.duration;});
  q<HTMLDetailsElement>('[data-music-lyrics]')?.addEventListener('toggle',event=>{if((event.target as HTMLDetailsElement).open)void readLyrics();});
  for(const name of ['play','pause','timeupdate','loadedmetadata','durationchange'])audio.addEventListener(name,()=>{actions();timeline();});
@@ -117,7 +120,7 @@ if(node){
  audio.addEventListener('error',()=>{status('此曲暂时无法播放，可重试或换一首。');actions();});
  q<HTMLImageElement>('[data-music-art]')?.addEventListener('load',e=>{(e.target as HTMLImageElement).hidden=false;});
  q<HTMLImageElement>('[data-music-art]')?.addEventListener('error',e=>{(e.target as HTMLImageElement).hidden=true;});
- audio.volume=state.volume/100;
+ mix();
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden)panel(false);});
  document.addEventListener('astro:page-load',actions);
  actions();

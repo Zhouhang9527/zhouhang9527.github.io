@@ -15,6 +15,7 @@ function repaint(){
   el.checked=el.type==='radio'?el.value===pref:data(key)==='true';
  }
  for(const el of document.querySelectorAll<HTMLButtonElement>('button[data-pref]'))el.setAttribute('aria-pressed',String(data(el.dataset.pref||'')==='true'));
+ const level=document.querySelector<HTMLInputElement>('[data-voice-volume]');if(level){level.value=data('voiceVolume')??'80';const label=document.querySelector<HTMLOutputElement>('[data-voice-level]');if(label)label.value=level.value;}
  const font=document.querySelector<HTMLInputElement>('[data-font]');if(font)font.value=String(size);
  const output=document.querySelector<HTMLOutputElement>('[data-font-value]');if(output)output.value=String(size);
 }
@@ -41,6 +42,7 @@ document.addEventListener('input',event=>{
  if(e.matches('[data-choice=theme]')&&e.checked)save('theme',e.value as Theme);
  else if(e.matches('[data-choice]')&&e.dataset.choice)save(e.dataset.choice,String(e.checked));
  else if(e.hasAttribute('data-font'))save('font',e.value);
+ else if(e.hasAttribute('data-voice-volume'))save('voiceVolume',e.value);
  else return;
  repaint();
 });

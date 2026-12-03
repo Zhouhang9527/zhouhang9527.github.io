@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {localMascot} from './tools/local-mascot.mjs';
 import path from 'node:path';
 import {defineConfig} from 'astro/config';
 import remarkMath from 'remark-math';
@@ -29,7 +30,7 @@ const localArt={
 };
 export default defineConfig({
  site:'https://www.mm9527.top',output:'static',trailingSlash:'always',devToolbar:{enabled:false},
- vite:{plugins:[localArt]},
+ vite:{plugins:[localArt,localMascot()]},
  markdown:{remarkPlugins:[remarkBreaks,remarkMath],rehypePlugins:[legacyHeadings,rehypeKatex],
  shikiConfig:{themes:{light:'github-light',dark:'github-dark-dimmed'},defaultColor:false},gfm:true}
 });

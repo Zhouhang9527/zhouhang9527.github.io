@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {chromium} from 'playwright';
+const base=process.env.EDITORIAL_TEST_URL??'http://127.0.0.1:4356';
+const out=process.env.EDITORIAL_TEST_SHOTS??'artifacts';
+fs.mkdirSync(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.EDITORIAL_TEST_CHROME,headless:true,args:['--mute-audio','--disable-background-networking']});
+try{
+ const p=await browser.newPage({viewport:{width:1440,height:1000},colorScheme:'light'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));const q=s=>p.locator(s);
+ await p.addInitScript(()=>{const play=HTMLMediaElement.prototype.play;window.editorialVoice=[];HTMLMediaElement.prototype.play=function(){if(this.src.includes('__editorial_portrait__'))window.editorialVoice.push(this);return play.call(this);};});
+ await p.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+ await p.goto(base+'/');
+ await q('[data-pose=day] canvas').waitFor();
+ const sample=()=>q('[data-portrait] canvas').evaluate(e=>{const c=e.getContext('2d'),d=c.getImageData(0,0,e.width,e.height).data;let sum=0;for(let i=3;i<d.length;i+=68)if(d[i]>128)sum++;return {w:e.width,h:e.height,sum,checksum:e.toDataURL().slice(-500)};});
+ const day=await sample();assert.ok(day.w>1000&&day.sum>1000);
+ assert.equal(await p.evaluate(()=>window.editorialVoice.length),0);
+ await q('[data-portrait] canvas').evaluate(c=>{
+  window.editorialAnimation={blink:false,mouth:false};
+  new MutationObserver(()=>{
+   if(c.dataset.blink==='true')window.editorialAnimation.blink=true;
+   if(c.dataset.mouth==='true')window.editorialAnimation.mouth=true;
+  }).observe(c,{attributes:true,attributeFilter:['data-blink','data-mouth']});
+ });
+ await p.waitForFunction(()=>window.editorialAnimation.blink,null,{timeout:10000});
+ await q('[data-portrait] canvas[data-blink=false]').waitFor();
+ await q('[data-portrait]').scrollIntoViewIfNeeded();
+ await p.screenshot({path:out+'/portrait-day.jpg',type:'jpeg',quality:90});
+ await q('[data-portrait-play]').click();
+ await p.waitForFunction(()=>document.querySelector('audio[data-music-audio]').volume<.45);
+ await p.waitForFunction(()=>window.editorialVoice.some(a=>a.currentTime>.12));
+ await p.waitForFunction(()=>window.editorialAnimation.mouth,null,{timeout:6500});
+ await q('.voice-history summary').click();assert.equal(await q('.voice-history li').count(),1);
+ await p.waitForFunction(()=>document.querySelector('audio[data-music-audio]').volume===.65);
+ await q('[data-theme-cycle]').click();await q('[data-pose=night] canvas').waitFor();
+ assert.notDeepEqual(await sample(),day);
+ await q('[data-portrait]').scrollIntoViewIfNeeded();
+ await p.screenshot({path:out+'/portrait-night.jpg',type:'jpeg',quality:90});
+ assert.equal(await p.evaluate(()=>window.editorialVoice.length),1);
+ await q('.post-entry a').first().click();await q('[data-reader-body]').waitFor();
+ assert.equal(await q('[data-portrait]').count(),0);
+ assert.equal(await p.evaluate(()=>window.editorialVoice.every(a=>a.paused)),true);
+ assert.deepEqual(errors,[]);
+ const m=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ const loads=[];m.on('request',r=>{if(r.url().includes('__editorial_portrait__'))loads.push(r.url());});
+ await m.goto(base+'/');await m.locator('[data-portrait] details').first().waitFor();assert.equal(await m.locator('[data-portrait]>details').getAttribute('open'),null);assert.deepEqual(loads,[]);
+ await m.locator('[data-portrait]>details>summary').click();await m.locator('[data-pose=day] canvas').waitFor();
+ assert.equal(await m.locator('[data-portrait] canvas').getAttribute('data-blink'),'false');
+ assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ const defense=await m.request.get(base+'/__editorial_portrait__/manifest.json',{headers:{'Sec-Fetch-Site':'cross-site'}});
+ assert.equal(defense.status(),403);
+ await m.goto(base+'/settings/');await m.locator('[data-choice=portraitHidden]').check();await m.goto(base+'/');assert.equal(await m.locator('[data-portrait]').isVisible(),false);
+ console.log('PASS native layers, blink, voice/mouth, day/night, delayed mobile load, and private transport guard');
+}finally{await browser.close();}

@@ -110,3 +110,12 @@ button{padding:.45em .85em}button:hover{border-color:var(--accent)}
 .archive-filters output{color:var(--muted)}
 .archive-year{margin-top:25px}.archive-year h2{margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);font:700 30px/1.2 Georgia,serif}
 .archive-year h2 small{margin-left:12px;color:var(--muted);font:13px var(--sans)}
+.portrait-panel>details>summary{font:700 18px/1.4 var(--serif);cursor:pointer}
+.portrait-art{position:relative;height:205px;margin:9px 0 0;background:var(--hero);overflow:hidden;border:1px solid var(--line-soft)}
+.portrait-art canvas{position:absolute;left:50%;top:-10px;width:min(96%,207px);height:auto;max-width:none;transform:translateX(-50%)}
+.portrait-panel .portrait-line:not(:empty){margin:8px 0;color:var(--ink);font-family:var(--serif);min-height:1.5em}
+.portrait-tools{display:flex;flex-wrap:wrap;align-items:center;gap:9px;font-size:12px;margin-top:8px}
+.portrait-tools button{min-height:35px}
+.voice-history{margin-top:8px;font-size:12px;color:var(--muted)}
+.voice-history summary{cursor:pointer;padding:5px 0}.voice-history ol{padding-left:1.3em;margin:.25em 0}
+@media(max-width:799px){.sidebar .portrait-panel{grid-column:1/-1}.portrait-art{width:min(100%,245px)}}
