@@ -7,8 +7,10 @@ import Site from '../layouts/Site.astro';
  <noscript>全文搜索需要 JavaScript。<a href="/archives/">也可以浏览归档</a>。</noscript>
 </section></Site>
 <script>
+ function mountSearch(){
  const form=document.querySelector<HTMLFormElement>('form[role=search]')!, query=document.querySelector<HTMLInputElement>('#query')!,out=document.querySelector<HTMLOListElement>('[data-results]')!, status=document.querySelector<HTMLElement>('[data-search-status]')!;
  const pagefind='/pagefind/pagefind.js'; let debounce=0,serial=0;let engine:Promise<any>|undefined;
+ if(!form||form.dataset.searchMounted)return;form.dataset.searchMounted='true';
  function appendSnippet(to:HTMLElement,html:string){const template=document.createElement('template');template.innerHTML=html;for(const n of template.content.childNodes){if(n instanceof HTMLElement&&n.tagName==='MARK'){const mark=document.createElement('mark');mark.textContent=n.textContent;to.append(mark);}else to.append(document.createTextNode(n.textContent||''));}}
  async function run(){const token=++serial,q=query.value.trim();out.replaceChildren();if(!q){status.textContent='';return;}status.textContent='搜索中…';try{
   engine??=import(/* @vite-ignore */ pagefind);const pf=await engine;const result=await pf.search(q);const rows=await Promise.all(result.results.slice(0,20).map((x:{data:()=>Promise<any>})=>x.data()));if(token!==serial)return;
@@ -18,4 +20,6 @@ import Site from '../layouts/Site.astro';
  query.value=new URLSearchParams(location.search).get('q')||'';if(query.value)void run();
  query.addEventListener('input',()=>{clearTimeout(debounce);debounce=window.setTimeout(run,230);});
  form.addEventListener('submit',e=>{e.preventDefault();clearTimeout(debounce);const url=new URL(location.href);if(query.value.trim())url.searchParams.set('q',query.value.trim());else url.searchParams.delete('q');history.replaceState(null,'',url);void run();});
+ }
+ document.addEventListener('astro:page-load',mountSearch);
 </script>

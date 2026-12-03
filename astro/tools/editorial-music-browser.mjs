@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const base=process.env.EDITORIAL_TEST_URL??'http://127.0.0.1:4356';
+const browser=await chromium.launch({executablePath:process.env.EDITORIAL_TEST_CHROME,headless:true,args:['--mute-audio','--disable-background-networking']});
+try{
+ const p=await browser.newPage({viewport:{width:1440,height:900}});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const q=s=>p.locator(s), wait=(fn,arg)=>p.waitForFunction(fn,arg,{timeout:18000});
+ await p.goto(base+'/');await q('[data-music-open]').click();
+ await q('[data-music-track]').first().waitFor({state:'attached',timeout:13000});
+ assert.ok(await q('[data-music-track]').count()>15);
+ assert.equal(await q('audio').evaluate(a=>a.paused),true);
+ await q('[data-music-action=toggle]').click();
+ await wait(()=>document.querySelector('audio').currentTime>.4);
+ const before=await p.evaluate(()=>{const audio=document.querySelector('audio');window.musicTestIdentity=audio;return {time:audio.currentTime,src:audio.currentSrc};});
+ await q('.post-entry a').first().click();
+ await q('[data-reader-body]').waitFor();
+ const after=await p.evaluate(()=>{const audio=document.querySelector('audio');return {time:audio.currentTime,src:audio.currentSrc,same:window.musicTestIdentity===audio,paused:audio.paused,count:document.querySelectorAll('audio').length};});
+ assert.equal(after.same,true);assert.equal(after.count,1);assert.equal(after.src,before.src);assert.equal(after.paused,false);assert.ok(after.time>=before.time);
+ await q('[data-pref=focus]').click();assert.equal(await q('[data-music-panel]').isVisible(),false);
+ assert.equal(await q('audio').evaluate(a=>a.paused),false);
+ await q('[data-pref=focus]').click();
+ await q('[data-music-action=next]').click();
+ await wait(prior=>{const a=document.querySelector('audio');return a.currentSrc!==prior&&a.currentTime>.4;},before.src);
+ await q('[data-music-volume]').fill('0');await wait(()=>document.querySelector('audio').volume===0);
+ await q('[data-music-volume]').fill('45');await wait(()=>document.querySelector('audio').volume===.45);
+ await q('[data-music-action=toggle]').click();assert.equal(await q('audio').evaluate(a=>a.paused),true);
+ if(process.env.EDITORIAL_MUSIC_SHOT)await p.screenshot({path:process.env.EDITORIAL_MUSIC_SHOT,type:'jpeg',quality:90});
+ assert.deepEqual(errors,[]);
+ console.log('PASS real playlist, playback, exact same media across navigation, focus, next, volume, pause');
+ const offline=await browser.newPage();
+ await offline.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+ await offline.goto(base+'/');await offline.locator('[data-music-open]').click();
+ await offline.locator('[data-music-status]:not([hidden])').filter({hasText:'暂时无法加载'}).waitFor();
+ await offline.locator('[data-music-close]').click();
+ await offline.locator('.post-entry a').first().click();await offline.locator('[data-reader-body]').waitFor();
+ console.log('PASS external outage does not block reading');
+}finally{await browser.close();}

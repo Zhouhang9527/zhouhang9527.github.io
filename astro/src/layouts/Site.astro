@@ -1,4 +1,6 @@
 ---
+import {ClientRouter} from 'astro:transitions';
+import Music from '../components/Music.astro';
 import config from '../../config/site.json';
 import '../styles/editorial.css';
 import 'katex/dist/katex.min.css';
@@ -13,6 +15,7 @@ const themeInit=`(()=>{let p='system',size='',wide=false,focus=false;try{p=local
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <script is:inline set:html={themeInit}></script>
+<ClientRouter fallback="swap"/>
 <title>{title?title+' · '+config.name:config.name+' · '+config.author}</title>
 <meta name="description" content={description}/><meta property="og:type" content={article?'article':'website'}/>
 <meta property="og:title" content={title||config.name}/><meta property="og:description" content={description}/>
@@ -27,12 +30,13 @@ const themeInit=`(()=>{let p='system',size='',wide=false,focus=false;try{p=local
   <nav aria-label="主导航">{navigation.map(([url,label])=><a href={url} aria-current={path===url?'page':undefined}>{label}</a>)}</nav>
   <div class="head-tools">
    <a aria-label="搜索" title="搜索" href="/search/"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.6"/><path d="m15 15 4 4" stroke="currentColor" stroke-width="1.6"/></svg><span>搜索</span></a>
-   <button type="button" data-theme-cycle aria-label="切换昼夜" title="切换昼夜" hidden>◐</button><a class="settings-link" href="/settings/" aria-label="设置" title="设置">⚙</a>
+   <button type="button" data-music-open aria-label="音乐" title="音乐" aria-expanded="false" hidden>♫</button><button type="button" data-theme-cycle aria-label="切换昼夜" title="切换昼夜" hidden>◐</button><a class="settings-link" href="/settings/" aria-label="设置" title="设置">⚙</a>
   </div>
  </div>
 </header>
 <main id="main" tabindex="-1"><slot/></main>
 <footer class="site-footer"><div class="frame footer-content"><span>{config.name} <i>／</i> {config.author}</span><nav aria-label="页脚"><a href="/rss.xml">RSS</a><a href="/gallery/">画廊</a><a href="/settings/">设置</a><a href="https://github.com/Zhouhang9527">GitHub ↗</a></nav></div></footer>
+<Music/>
 <script>import '../runtime/preferences';</script>
 </body>
 </html>

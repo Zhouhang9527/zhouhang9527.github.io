@@ -90,3 +90,16 @@ button{padding:.45em .85em}button:hover{border-color:var(--accent)}
 }
 @media(max-width:449px){.feature{grid-template-columns:1fr;grid-template-rows:auto 132px;min-height:0}.feature-copy{padding:20px 17px 15px}.feature h1{margin-bottom:8px}.feature-author{margin-bottom:8px}.feature-intro{margin-bottom:9px}.feature-image{mask-image:none;background-position:center 53%}.section-title h2{font-size:21px}.post-list li{grid-template-columns:minmax(0,1fr) 19px;gap:0 9px}.post-list time{grid-column:1/-1;margin-bottom:5px}.page-section{padding-top:25px}.reader-frame{padding-top:23px}.footer-content{flex-wrap:wrap;padding-block:17px}}
 @media(prefers-reduced-motion:no-preference){a,button{transition:color .14s,border-color .14s,background-color .14s}}
+
+.music-panel{position:fixed;right:clamp(12px,3vw,50px);top:82px;z-index:8;width:min(392px,calc(100vw - 24px));max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 28px var(--shadow);padding:15px}
+.music-head,.track-info{display:flex;align-items:center;gap:12px}.music-head{justify-content:space-between;border-bottom:1px solid var(--line-soft);padding-bottom:7px}.music-head h2{margin:0;font:700 21px var(--serif)}.music-head button{padding:.1em .55em}
+.track-info{padding:12px 0}.track-info img{object-fit:cover;flex:none;border:1px solid var(--line-soft)}.track-info strong{overflow-wrap:anywhere}.track-info small{display:block;color:var(--muted)}.music-panel p{color:var(--muted)}
+.music-transport{display:flex;gap:7px;flex-wrap:wrap}.music-transport button{min-height:40px}.music-transport [data-music-action=mode]{margin-inline-start:auto}
+.music-slider{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);margin:10px 0}.music-slider input{flex:1;min-width:0}.music-slider [data-music-clock],.music-slider [data-music-duration]{min-width:3.2em;font-family:var(--mono)}
+.music-panel details{border-top:1px solid var(--line-soft);padding:5px 0}.music-panel summary{padding:5px 0;cursor:pointer}.music-panel ol{padding:0;margin:0;max-height:184px;overflow:auto;list-style:none}.music-panel li button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line-soft);overflow-wrap:anywhere}.music-panel li button[aria-current=true]{background:var(--soft);color:var(--accent)}
+[data-focus=true] :is(.music-panel,[data-music-open]){display:none}
+@media(max-width:799px){.head-tools{gap:3px}.music-panel{top:94px;max-height:calc(100dvh - 110px)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+.album-art{position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;background:var(--soft);border:1px solid var(--line-soft);color:var(--accent);font-size:23px}
+.album-art img{position:absolute;inset:0;width:100%;height:100%;border:0}

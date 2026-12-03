@@ -18,7 +18,17 @@ function repaint(){
  const font=document.querySelector<HTMLInputElement>('[data-font]');if(font)font.value=String(size);
  const output=document.querySelector<HTMLOutputElement>('[data-font-value]');if(output)output.value=String(size);
 }
-document.querySelectorAll<HTMLButtonElement>('[data-theme-cycle],[data-pref]').forEach(x=>x.hidden=false);
+function controls(){
+ document.querySelectorAll<HTMLButtonElement>('[data-theme-cycle],[data-pref],[data-music-open]').forEach(x=>x.hidden=false);
+ repaint();
+}
+document.addEventListener('astro:before-swap',event=>{
+ const next=(event as Event&{newDocument:Document}).newDocument.documentElement;
+ for(const key of ['theme','themePref','wide','focus'])if(doc.dataset[key])next.dataset[key]=doc.dataset[key];
+ const value=doc.style.getPropertyValue('--read-size');if(value)next.style.setProperty('--read-size',value);
+});
+document.addEventListener('astro:page-load',controls);
+controls();
 document.addEventListener('click',event=>{
  const b=(event.target as Element|null)?.closest<HTMLButtonElement>('button[data-pref],button[data-theme-cycle]');
  if(!b)return;
