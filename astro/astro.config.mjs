@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import {localMascot} from './tools/local-mascot.mjs';
 import path from 'node:path';
 import {defineConfig} from 'astro/config';
+import {unified} from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkBreaks from 'remark-breaks';
@@ -29,8 +30,8 @@ const localArt={
  }
 };
 export default defineConfig({
- site:'https://www.mm9527.top',output:'static',trailingSlash:'always',devToolbar:{enabled:false},
+ site:'https://www.mm9527.top',output:'static',trailingSlash:'always',compressHTML:true,devToolbar:{enabled:false},
  vite:{plugins:[localArt,localMascot()]},
- markdown:{remarkPlugins:[remarkBreaks,remarkMath],rehypePlugins:[legacyHeadings,rehypeKatex],
- shikiConfig:{themes:{light:'github-light',dark:'github-dark-dimmed'},defaultColor:false},gfm:true}
+ markdown:{processor:unified({remarkPlugins:[remarkBreaks,remarkMath],rehypePlugins:[legacyHeadings,rehypeKatex],gfm:true}),
+ shikiConfig:{themes:{light:'github-light',dark:'github-dark-dimmed'},defaultColor:false}}
 });

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.19"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "node tools/prepare.mjs && astro dev",
@@ -13,9 +13,10 @@
     "check": "node tools/prepare.mjs && astro check"
   },
   "dependencies": {
-    "astro": "5.18.2",
+    "@astrojs/markdown-remark": "7.3.10",
+    "astro": "7.4.14",
     "gray-matter": "4.0.3",
-    "katex": "0.16.25",
+    "katex": "0.19.1",
     "mermaid": "12.4.1",
     "pagefind": "1.4.0",
     "rehype-katex": "7.0.1",
@@ -25,9 +26,17 @@
     "remark-math": "6.0.0"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.6",
+    "@astrojs/check": "0.9.12",
     "@types/node": "22.20.7",
     "playwright": "1.56.1",
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "rehype-katex": {
+      "katex": "$katex"
+    },
+    "micromark-extension-math": {
+      "katex": "$katex"
+    }
   }
 }

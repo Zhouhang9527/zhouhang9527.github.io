@@ -6,6 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {chromium} from 'playwright';
 
 const route='src/pages/reader-rendering-test-fixture.astro';
+const astroBin=path.join('node_modules','astro',JSON.parse(fs.readFileSync('node_modules/astro/package.json','utf8')).bin.astro);
 fs.mkdirSync('.astro',{recursive:true});
 const out=fs.mkdtempSync(path.resolve('.astro/reader-dist-'));
 const routeMarkup=`---
@@ -19,7 +20,7 @@ import '../styles/reader-tools.css';
 try{
  fs.writeFileSync(route,routeMarkup,{flag:'wx'});
  try{
-  const build=spawnSync(process.execPath,['node_modules/astro/astro.js','build','--outDir',out],{stdio:'inherit',windowsHide:true});
+  const build=spawnSync(process.execPath,[astroBin,'build','--outDir',out],{stdio:'inherit',windowsHide:true});
   assert.equal(build.status,0,'isolated Astro build');
  }finally{fs.unlinkSync(route);}
  const contentTypes={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2'};

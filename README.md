@@ -2,6 +2,8 @@
 
 mm9527 的个人技术博客。本分支是独立的 Astro 编辑版，不部署，也不使用旧游戏运行时。
 
+使用 Node.js 22.23.4 或更高版本；CI 使用 astro/.node-version 固定的版本。
+
 ```sh
 cd astro
 npm ci
