@@ -53,7 +53,8 @@ function mount(){
   canvas.dataset.blink=String(eye&&pose.layers.some(p=>p.slot==='eye'&&!!p.alternate));
   canvas.dataset.mouth=String(mouth&&pose.layers.some(p=>p.slot==='mouth'&&!!p.alternate));
  }
- const active=()=>disclosure.open&&!document.hidden&&!motion.matches;
+ const reduceMotion=()=>motion.matches||document.documentElement.dataset.reduceMotion==='true';
+ const active=()=>disclosure.open&&!document.hidden&&!reduceMotion();
  function cancelFrames(){
   clearTimeout(timer);clearTimeout(blinkTimer);cancelAnimationFrame(frame);eye=false;mouth=false;paint();
  }
@@ -104,10 +105,13 @@ function mount(){
  audio.addEventListener('pause',()=>{voiceState(false);cancelAnimationFrame(frame);mouth=false;paint();},{signal});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else blink();},{signal});
  motion.addEventListener('change',()=>{cancelFrames();blink();},{signal});
- const observer=new MutationObserver(()=>{if(disclosure.open)void set();});
- observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ const observer=new MutationObserver(records=>{
+  if(records.some(r=>r.attributeName==='data-theme')&&disclosure.open&&root.dataset.pose!==document.documentElement.dataset.theme)void set();
+  else if(records.some(r=>r.attributeName==='data-reduce-motion')){cancelFrames();blink();if(!audio.paused)animate();}
+ });
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-reduce-motion']});
  root.hidden=false;
- if(wide.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)disclosure.open=true;
+ if(wide.matches&&!reduceMotion())disclosure.open=true;
  release=()=>{opening++;silence();observer.disconnect();listeners.abort();if(graph)void graph.close().catch(()=>{});audio.removeAttribute('src');release=undefined;};
 }
 document.addEventListener('astro:page-load',mount);

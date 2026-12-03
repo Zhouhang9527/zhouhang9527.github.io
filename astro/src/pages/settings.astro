@@ -1,9 +1,96 @@
 ---
 import Site from '../layouts/Site.astro';
-const portrait=import.meta.env.DEV&&!!process.env.GINKA_EDITORIAL_MASCOT&&!!process.env.GINKA_EDITORIAL_CUES;
+const portrait = import.meta.env.DEV && !!process.env.GINKA_EDITORIAL_MASCOT && !!process.env.GINKA_EDITORIAL_CUES;
+const themes = [
+  ['day', '日间', '暖白与海蓝'],
+  ['night', '夜间', '深蓝与银白'],
+  ['system', '跟随系统', '使用设备外观'],
+  ['auto', '按时间', '晚 7 点至早 6 点用夜间主题'],
+];
 ---
-<Site title="设置"><section class="frame page-section settings"><div class="page-heading"><h1>设置</h1><p>偏好只保存在当前浏览器。</p></div>
- <fieldset><legend>外观</legend>{[['day','日间'],['night','夜间'],['system','跟随系统'],['auto','按时间']].map(([v,s])=><label><input type="radio" name="theme" data-choice="theme" value={v}/> {s}</label>)}</fieldset>
- <fieldset><legend>阅读</legend><label>正文字号 <input type="range" min="14" max="24" data-font value="17"/><output data-font-value>17</output></label><label><input type="checkbox" data-choice="wide"/> 默认宽栏</label><label><input type="checkbox" data-choice="focus"/> 专注阅读</label></fieldset>
- {portrait&&<fieldset><legend>银花</legend><label><input type="checkbox" data-choice="portraitHidden"/> 隐藏首页银花</label><label>语音音量 <input type="range" min="0" max="100" value="80" data-voice-volume/> <output data-voice-level>80</output></label></fieldset>}
-</section></Site>
+<Site title="设置">
+  <section class="frame page-section settings">
+    <div class="page-heading"><h1>设置</h1><p>偏好保存在此浏览器，调整后立即生效。</p></div>
+    <noscript><p>修改偏好需要 JavaScript。不启用脚本也可以<a href="/articles/">阅读文章</a>。</p></noscript>
+    <div class="preferences" data-settings hidden>
+      <section class="preference" aria-labelledby="appearance">
+        <header><span aria-hidden="true">01</span><h2 id="appearance">外观</h2></header>
+        <div class="preference-body">
+          <fieldset>
+            <legend>昼夜主题</legend>
+            <div class="theme-options">
+              {themes.map(([value,label,hint]) => (
+                <label class="theme-option">
+                  <input type="radio" name="theme" data-choice="theme" value={value} checked={value === 'system'}/>
+                  <span><strong>{label}</strong><small>{hint}</small></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label class="toggle-row"><input type="checkbox" data-choice="reduceMotion"/><span><strong>减少动态效果</strong><small>减少切页动画{portrait ? '和银花的动态演出' : ''}。也尊重系统的减少动态效果设置。</small></span></label>
+        </div>
+      </section>
+      <section class="preference" aria-labelledby="reading-preferences">
+        <header><span aria-hidden="true">02</span><h2 id="reading-preferences">阅读</h2></header>
+        <div class="preference-body">
+          <div class="setting-slider"><label for="setting-font">正文字号</label><output for="setting-font" data-font-value>17</output>
+            <input id="setting-font" type="range" min="14" max="24" data-font value="17" aria-describedby="reader-sample"/>
+          </div>
+          <div class="reader-sample" id="reader-sample"><span aria-hidden="true">正文预览</span><p>中文正文、代码片段和图表。</p></div>
+          <label class="toggle-row"><input type="checkbox" data-choice="wide"/><span><strong>宽栏阅读</strong><small>在宽屏上给表格和长代码更多空间。</small></span></label>
+          <label class="toggle-row"><input type="checkbox" data-choice="focus"/><span><strong>专注阅读</strong><small>仅在文章中收起目录、音乐入口和相关文章，不暂停已播放的音乐。</small></span></label>
+        </div>
+      </section>
+      <section class="preference" aria-labelledby="sound-preferences">
+        <header><span aria-hidden="true">03</span><h2 id="sound-preferences">声音</h2></header>
+        <div class="preference-body">
+          <div class="setting-slider"><label for="setting-volume">音乐音量</label><output for="setting-volume" data-music-volume-value>65</output>
+            <input id="setting-volume" type="range" min="0" max="100" value="65" data-music-volume/>
+          </div>
+          <p class="setting-note">调整音量不会自动播放。</p>
+          <button class="open-player" type="button" data-music-open aria-controls="site-music" aria-expanded="false" hidden>打开播放器</button>
+          {portrait && <div class="setting-slider voice-slider"><label for="setting-voice">银花语音音量</label><output for="setting-voice" data-voice-level>80</output>
+            <input id="setting-voice" type="range" min="0" max="100" value="80" data-voice-volume/>
+          </div>}
+        </div>
+      </section>
+      {portrait && <section class="preference" aria-labelledby="portrait-preferences">
+        <header><span aria-hidden="true">04</span><h2 id="portrait-preferences">银花</h2></header>
+        <div class="preference-body">
+          <label class="toggle-row"><input type="checkbox" data-choice="portraitHidden"/><span><strong>隐藏首页银花</strong><small>不会改变文章或导航。</small></span></label>
+          <label class="toggle-row"><input type="checkbox" data-choice="voiceMute"/><span><strong>关闭角色语音</strong><small>不影响播放器。</small></span></label>
+        </div>
+      </section>}
+    </div>
+  </section>
+</Site>
+<style>
+  .settings { max-width: min(calc(100% - 2 * var(--edge)),var(--frame)); }
+  .preferences { max-width: 54rem; }
+  .preference { display: grid; grid-template-columns: minmax(7rem, .28fr) minmax(0, 1fr); gap: 1.1rem 1.5rem; padding-block: 1.45rem 1.65rem; border-bottom: 1px solid var(--line); }
+  .preference > header { display: flex; align-items: baseline; gap: .6rem; }
+  .preference > header span { color: var(--muted); font: .75rem var(--mono); }
+  .preference h2 { margin: 0; font: 700 1.45rem var(--serif); }
+  .preference fieldset { padding: 0; margin: 0; border: 0; min-inline-size: 0; }
+  .preference legend, .setting-slider label { margin-bottom: .55rem; padding: 0; font-weight: 650; }
+  .theme-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+  .theme-option { display: flex; align-items: flex-start; gap: .6rem; min-height: 3.8rem; background: var(--paper); border: 1px solid var(--line); padding: .65rem .75rem; cursor: pointer; }
+  .theme-option:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+  .theme-option small, .toggle-row small { display: block; color: var(--muted); line-height: 1.45; }
+  .theme-option input, .toggle-row input { accent-color: var(--accent); flex: none; width: 1rem; height: 1rem; margin: .25rem 0 0; }
+  .toggle-row { display: flex; align-items: flex-start; gap: .65rem; cursor: pointer; padding-block: .65rem; }
+  .theme-options + .toggle-row, fieldset + .toggle-row { margin-top: .55rem; }
+  .setting-slider { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 .65rem; }
+  .setting-slider input { grid-column: 1/-1; width: 100%; height: 30px; margin: 0; min-width: 0; }
+  .setting-slider output { font: .875rem var(--mono); color: var(--muted); }
+  .setting-slider output::after { content: '%'; margin-left: .15em; }
+  .setting-slider [data-font-value]::after { content: 'px'; }
+  .reader-sample { padding: .7rem .85rem; background: var(--paper); border-inline-start: 2px solid var(--accent); margin: .5rem 0; }
+  .reader-sample span { font-size: .76rem; color: var(--muted); }
+  .reader-sample p { font-size: var(--read-size); line-height: 1.55; margin: .25rem 0 0; }
+  .setting-note { margin: .35rem 0 .7rem; color: var(--muted); font-size: .85rem; }
+  .open-player { min-height: 44px; }
+  .voice-slider { margin-top: 1rem; }
+  @media (max-width: 600px) { .preference { grid-template-columns: minmax(0,1fr); gap: .65rem; padding-block: 1.2rem; } }
+  @media (max-width: 359px) { .theme-option { padding-inline: .5rem; } }
+</style>
