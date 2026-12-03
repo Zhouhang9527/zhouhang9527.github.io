@@ -12,6 +12,12 @@ import config from '../../config/site.json';
  <label class="music-slider"><span data-music-clock>0:00</span><input type="range" min="0" max="1000" value="0" data-music-seek aria-label="播放进度" disabled/><span data-music-duration>0:00</span></label>
  <label class="music-slider volume">音量<input type="range" min="0" max="100" value="65" data-music-volume aria-label="音乐音量"/><output data-music-volume-value>65</output></label>
  <details><summary>播放列表</summary><ol data-music-list></ol></details>
- <details data-music-lyrics><summary>歌词</summary><p data-music-lyric>播放后可加载歌词。</p></details>
+ <details data-music-lyrics>
+  <summary>歌词</summary>
+  <p data-music-lyric role="status">展开后可查看歌词。</p>
+  <button type="button" data-lyric-retry hidden>重试歌词</button>
+  <div class="lyric-tools" data-lyric-tools hidden><label><input data-lyric-follow type="checkbox" checked/> 跟随播放</label><span>点击歌词跳转</span></div>
+  <ol class="lyric-lines" data-lyric-lines aria-label="同步歌词" hidden></ol>
+ </details>
 </aside>
 <script>import '../runtime/music';</script>

@@ -118,3 +118,12 @@ button{padding:.45em .85em}button:hover{border-color:var(--accent)}
 .voice-history{margin-top:8px;font-size:12px;color:var(--muted)}
 .voice-history summary{cursor:pointer;padding:5px 0}.voice-history ol{padding-left:1.3em;margin:.25em 0}
 @media(max-width:799px){.sidebar .portrait-panel{grid-column:1/-1}.portrait-art{width:min(100%,245px)}}
+
+.music-panel .lyric-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:3px;color:var(--muted);font:12px/1.5 var(--sans)}
+.lyric-tools label{display:flex;align-items:center;gap:4px;min-height:30px}
+.music-panel .lyric-lines{max-height:min(180px,28dvh);border:1px solid var(--line-soft);overscroll-behavior:contain;scrollbar-gutter:stable}
+.music-panel .lyric-lines button{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:8px;min-height:34px;padding:6px 9px;align-items:baseline;border-radius:0}
+.music-panel .lyric-lines button:disabled{color:var(--muted);cursor:default;opacity:1}
+.music-panel .lyric-lines button[aria-current=true]{box-shadow:inset 3px 0 var(--accent)}
+.lyric-time{color:var(--muted);font:11px/1.4 var(--mono)}
+.lyric-text{white-space:pre-line}
