@@ -1,3 +1,4 @@
+import {enhanceCode,enhanceImages} from './reader-tools';
 let cleanup:(()=>void)|undefined;
 function mountReader(){
  cleanup?.();cleanup=undefined;
@@ -19,19 +20,11 @@ if(article){
  const request=()=>{if(!queued){queued=true;frame=requestAnimationFrame(update);}};
  addEventListener('scroll',request,{passive:true,signal:listeners.signal});addEventListener('resize',request,{passive:true,signal:listeners.signal});
  const observer=new ResizeObserver(request);observer.observe(article);
- cleanup=()=>{listeners.abort();observer.disconnect();cancelAnimationFrame(frame);};
+ cleanup=()=>{listeners.abort();observer.disconnect();cancelAnimationFrame(frame);closeImages?.();};
  request();
  if(innerWidth<800)document.querySelector('.toc details')?.removeAttribute('open');
- for(const pre of article.querySelectorAll<HTMLPreElement>('pre.astro-code')){
-  const original=pre.textContent??'', shell=document.createElement('details'),summary=document.createElement('summary');
-  const cmd=document.createElement('button');
-  shell.open=true;shell.className='code-block';summary.textContent=pre.dataset.language||'代码';
-  cmd.type='button';cmd.textContent='复制';cmd.addEventListener('click',async(event)=>{event.preventDefault();event.stopPropagation();try{await navigator.clipboard.writeText(original);cmd.textContent='已复制';window.setTimeout(()=>cmd.textContent='复制',1400);}catch{cmd.textContent='无法复制';}});
-  summary.append(cmd);pre.before(shell);shell.append(summary,pre);pre.tabIndex=0;
- }
- for(const img of article.querySelectorAll('img'))if(!img.closest('a')){
-  const link=document.createElement('a');link.href=img.currentSrc||img.src;link.className='article-image';link.target='_blank';link.rel='noopener';link.title='打开原图';img.before(link);link.append(img);img.loading='lazy';
- }
+ enhanceCode(article);
+ const closeImages=enhanceImages(article);
  if(article.querySelector('code.language-mermaid')){
   const url='https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.esm.min.mjs';
   for(const block of article.querySelectorAll<HTMLElement>('code.language-mermaid')){

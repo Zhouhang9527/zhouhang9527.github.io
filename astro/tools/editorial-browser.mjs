@@ -25,7 +25,7 @@ try{
   await photo('home-night');await first.click();await page.locator('[data-reader-body]').waitFor();await fit();await photo('article-night');
   assert.equal(await page.locator('html').getAttribute('data-theme'),'night');
   const code=page.locator('.code-block').first();await code.waitFor();
-  await code.locator('summary').first().click({position:{x:22,y:12}});assert.equal(await code.getAttribute('open'),null);
+  await code.locator('summary').first().click({position:{x:22,y:12}});assert.equal(await code.locator('details').getAttribute('open'),null);
   await code.locator('summary').first().click({position:{x:22,y:12}});
   await page.locator('[data-pref=wide]').click();await page.locator('html[data-wide=true]').waitFor();await fit();
   await page.locator('[data-pref=focus]').click();assert.equal(await page.locator('.toc').isVisible(),false);
