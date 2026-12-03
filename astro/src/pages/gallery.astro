@@ -1,0 +1,5 @@
+---
+import Site from '../layouts/Site.astro';
+const local=import.meta.env.DEV&&!!process.env.GINKA_EDITORIAL_ART;
+---
+<Site title="画廊"><section class="frame page-section"><div class="page-heading"><h1>画廊</h1><p>{local?'《GINKA》原作场景，仅供本机预览。':'博客封面插画'}</p></div><div class="gallery">{[['day','日间'],['night','夜间']].map(([id,name])=>{const src=local?'/__editorial_private__/'+id+'.webp':'/covers/'+id+'.svg';return <figure><a href={src} target="_blank" rel="noopener"><img src={src} alt={name+'海岛景色'} width="1280" height="720" loading="lazy"/></a><figcaption>{name}</figcaption></figure>;})}</div></section></Site>

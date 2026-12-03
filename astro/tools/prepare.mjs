@@ -1,78 +1,51 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import matter from 'gray-matter';
-import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {stageRuntimeCompatibility} from './runtime-compat.mjs';
-import legacy from '../config/legacy-routes.json' with {type:'json'};
-const project=fileURLToPath(new URL('../',import.meta.url));
-const root=path.resolve(project,'..'), out=path.join(project,'public'), stage=path.join(project,'.generated');
-const source=path.join(root,'source');
-const excluded=new Set(['images/background.mp4','images/ginka-static-background.webp','fonts/LxgwWenKai.ttf','fonts/OppoSans.ttf','fonts/OppoSans-Bold.ttf','live2d/ATRI/ATRI.cmo3','live2d/ATRI/ATRI.psd','live2d/ATRI/ATRI.4096/texture_00.png']);
-for(const dir of [out,stage]) {fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});}
-const tracked=execFileSync('git',['ls-files','-z','source','astro/vendor-assets'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
-function copy(src,dest){fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(src,dest);}
-for(const file of tracked){
- const vendor=file.startsWith('astro/vendor-assets/');
- const rel=file.replace(vendor?'astro/vendor-assets/':'source/','');
- if(rel.startsWith('_')||rel.endsWith('.md')||rel.includes('/local-preview/')||excluded.has(rel)||rel.endsWith('.gitkeep')) continue;
- if(!vendor&&!/^(images|fonts|js|css|live2d|music|voice)\b|^(CNAME|manifest\.webmanifest|sw\.js|voice-config.*\.json)$/.test(rel))continue;
- copy(path.join(root,file),path.join(out,rel));
+import matter from 'gray-matter';
+import paths from '../config/legacy-routes.json' with {type:'json'};
+import refs from '../config/public-assets.json' with {type:'json'};
+import {readPostDates,withPostDates,postRoute,legacyPostRoutes} from './post-frontmatter.mjs';
+const root=path.resolve('..'), tracked=new Set(execFileSync('git',['ls-files','-z','source'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean));
+for(const output of ['.generated','public']){
+ fs.rmSync(output,{recursive:true,force:true});fs.mkdirSync(output,{recursive:true});
 }
-const postDir=path.join(source,'_posts');
-const enc=s=>s.split('/').map(encodeURIComponent).join('/');
-const routeByStem=new Map(legacy.filter(r=>/^20\d\d\//.test(r)).map(r=>[r.replace(/\/$/,'').split('/').at(-1),r]));
-const rows=[];
-fs.mkdirSync(path.join(stage,'posts'),{recursive:true});
-fs.mkdirSync(path.join(stage,'pages'),{recursive:true});
-for(const file of fs.readdirSync(postDir).filter(n=>n.endsWith('.md')).sort()){
- // Only tracked articles enter the production staging tree. Drafts and extracted
- // material cannot be accidentally published by a local build.
- if(!tracked.includes('source/_posts/'+file))continue;
- const stem=file.slice(0,-3), parsed=matter(fs.readFileSync(path.join(postDir,file),'utf8'));
- const date=String(parsed.matter.match(/^date:\s*['"]?(\d{4}-\d\d-\d\d)/m)?.[1]||'');
- if(!date)throw Error('Missing original date: '+file);
- const route=routeByStem.get(stem)||date.replaceAll('-','/')+'/'+stem+'/';
- const attachment=path.join(postDir,stem);
- for(const item of tracked.filter(p=>p.startsWith('source/_posts/'+stem+'/'))){
-  const suffix=item.slice(('source/_posts/'+stem+'/').length);
-  if(suffix.includes('local-preview/'))continue;
-  copy(path.join(root,item),path.join(out,route,suffix));
+for(const dir of ['.generated/posts','.generated/pages'])fs.mkdirSync(dir,{recursive:true});
+function copy(source,dest,review=false){
+ if(!tracked.has(source))throw Error('Untracked source '+source);
+ const full=path.resolve(root,source);
+ const relative=path.relative(root,fs.realpathSync(full));if(relative.startsWith('..')||path.isAbsolute(relative))throw Error('Source must stay inside checkout');
+ const bytes=fs.readFileSync(full);
+ if(review&&refs.files[source]?.sha256!==createHash('sha256').update(bytes).digest('hex'))throw Error('Unreviewed media '+source);
+ fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
+}
+for(const known of ['source/images/avatar.png','source/CNAME'])if(tracked.has(known))copy(known,'public/'+known.slice(7),known.endsWith('.png'));
+for(const css of ['giscus-day.css','giscus-moonlit.css'])if(tracked.has('source/css/'+css))copy('source/css/'+css,'public/css/'+css);
+const known=legacyPostRoutes(paths), seen=new Set();
+const encode=value=>value.split('/').map(encodeURIComponent).join('/');
+const list=v=>Array.isArray(v)?v.flat(Infinity).map(String):v==null?[]:[String(v)];
+for(const item of [...tracked].filter(s=>/^source\/_posts\/[^/]+\.md$/.test(s)).sort()){
+ const stem=path.basename(item,'.md'),raw=fs.readFileSync(path.join(root,item),'utf8'),parsed=matter(raw,{});
+ const dates=readPostDates(parsed,item),route=postRoute(stem,dates.dateOnly,known), attachments='source/_posts/'+stem+'/';
+ const data={...withPostDates(parsed.data,dates),route,title:String(parsed.data.title||stem),tags:list(parsed.data.tags),categories:list(parsed.data.categories)};
+ if(seen.has(route))throw Error('Duplicate post '+route);seen.add(route);
+ for(const src of [...tracked].filter(s=>s.startsWith(attachments))){
+  copy(src,'public/'+route+src.slice(attachments.length),true);
  }
- // Preserve original URL paths; change only relative local Markdown image URLs.
- const content=parsed.content.replace(/(!\[[^\]\n]*\]\()([^\s)]+)([^\n)]*\))/g,(all,open,src,tail)=>{
-  if(/^(?:[a-z]+:|\/|#)/i.test(src))return all;
-  let name;try{name=decodeURIComponent(src);}catch{name=src;}
-  if(fs.existsSync(path.join(attachment,name)))return open+'/'+enc(route+name)+tail;
-  return all;
- });
- const list=v=>Array.isArray(v)?v.flat(Infinity).map(String):v==null?[]:[String(v)];
- const data={...parsed.data,date,route,title:String(parsed.data.title||stem),tags:list(parsed.data.tags),categories:list(parsed.data.categories)};
- fs.writeFileSync(path.join(stage,'posts',file),matter.stringify(content,data));
- rows.push({route,title:data.title,stem,date,description:String(data.description||''),tags:data.tags,categories:data.categories});
+ const resolve=src=>{
+  if(/^(?:[a-z]+:|\/|#)/i.test(src))return src;
+  let name;try{name=decodeURIComponent(src.replace(/^\.\//,''));}catch{return src;}
+  return tracked.has(attachments+name)?'/'+encode(route+name):src;
+ };
+ const body=parsed.content.replace(/(!\[[^\]\n]*\]\()([^\s)]+)([^\n)]*\))/g,(_all,open,src,tail)=>open+resolve(src)+tail)
+ .replace(/(<img\b[^>]*?\bsrc=)(["'])([^"'\n]+)\2/gi,(_all,open,quote,src)=>open+quote+resolve(src)+quote);
+ fs.writeFileSync('.generated/posts/'+stem+'.md',matter.stringify(body,data));
 }
 for(const slug of ['about','links']){
- const parsed=matter(fs.readFileSync(path.join(source,slug,'index.md'),'utf8'));
- fs.writeFileSync(path.join(stage,'pages',slug+'.md'),matter.stringify(parsed.content,{title:String(parsed.data.title||slug)}));
+ const parsed=matter(fs.readFileSync(path.join(root,'source',slug,'index.md'),'utf8'));
+ fs.writeFileSync('.generated/pages/'+slug+'.md',matter.stringify(parsed.content,{title:String(parsed.data.title||slug)}));
 }
-const missing=legacy.filter(r=>/^20\d\d\//.test(r)&&!rows.some(p=>p.route===r));
-if(missing.length)throw Error('Lost historical post routes: '+missing.join(', '));
-fs.writeFileSync(path.join(stage,'routes.json'),JSON.stringify(rows,null,2));
-let build='dev';try{build=execFileSync('git',['rev-parse','--short=10','HEAD'],{cwd:root,encoding:'utf8'}).trim()}catch{}
-fs.writeFileSync(path.join(out,'site-version.json'),JSON.stringify({version:build}));
-fs.writeFileSync(path.join(stage,'build.json'),JSON.stringify({version:build}));
-// Preserve the current pinned remote theme. Local new assets never enter this staging directory.
-console.log('Prepared',rows.length,'original posts and tracked public assets');
-
-stageRuntimeCompatibility(out);
-copy(path.join(project,'public-shell.js'),path.join(out,'js/astro-shell.js'));
-copy(path.join(project,'src/styles/base.css'),path.join(out,'css/astro-base.css'));
-fs.writeFileSync(path.join(out,'.nojekyll'),'');
-
-const assetVersions = {};
-for(const relative of ['css/astro-base.css',...['editorial','pages','reading','runtime','motion','theme','comments'].map(n=>'css/ginka-'+n+'.css'),...['theme-init','runtime','reading','atri-loader','ui-shell','theme','comments','controls','motion','music'].map(n=>'js/ginka-'+n+'.js'),'js/astro-shell.js']){
- const bytes=fs.readFileSync(path.join(out,relative));
- assetVersions[relative]=createHash('sha256').update(bytes).digest('hex').slice(0,10);
-}
-fs.writeFileSync(path.join(stage,'assets.json'),JSON.stringify(assetVersions,null,2));
+const missing=paths.filter(route=>/^20\d\d\//.test(route)&&!seen.has(route));if(missing.length)throw Error('Missing post paths: '+missing.join(', '));
+fs.mkdirSync('public/covers',{recursive:true}); for(const key of ['day','night'])fs.copyFileSync('src/art/'+key+'.svg','public/covers/'+key+'.svg');
+fs.writeFileSync('public/.nojekyll','');
+console.log('Prepared '+seen.size+' original posts with reviewed attachments');

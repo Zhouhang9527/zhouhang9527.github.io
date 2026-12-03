@@ -1,0 +1,38 @@
+---
+import config from '../../config/site.json';
+import '../styles/editorial.css';
+import 'katex/dist/katex.min.css';
+interface Props {title?:string;description?:string;article?:boolean;noindex?:boolean}
+const {title,description=config.description,article=false,noindex=false}=Astro.props;
+const path=Astro.url.pathname;
+const navigation=[['/','首页'],['/articles/','文章'],['/archives/','归档'],['/links/','友链'],['/about/','关于']];
+const themeInit=`(()=>{let p='system',size='',wide=false,focus=false;try{p=localStorage.getItem('ginka.editorial.theme')||p;size=localStorage.getItem('ginka.editorial.font')||'';wide=localStorage.getItem('ginka.editorial.wide')==='true';focus=localStorage.getItem('ginka.editorial.focus')==='true';}catch{}const h=new Date().getHours();const d=document.documentElement;d.dataset.themePref=p;d.dataset.theme=(p==='night'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)||(p==='auto'&&(h>=19||h<6)))?'night':'day';if(size&&Number(size)>=14&&Number(size)<=24)d.style.setProperty('--read-size',size+'px');if(wide)d.dataset.wide='true';if(focus)d.dataset.focus='true';})();`;
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<script is:inline set:html={themeInit}></script>
+<title>{title?title+' · '+config.name:config.name+' · '+config.author}</title>
+<meta name="description" content={description}/><meta property="og:type" content={article?'article':'website'}/>
+<meta property="og:title" content={title||config.name}/><meta property="og:description" content={description}/>
+<link rel="canonical" href={new URL(path,config.url)}/><link rel="alternate" type="application/rss+xml" title={config.name} href="/rss.xml"/>
+{noindex&&<meta name="robots" content="noindex"/>}
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header">
+ <div class="frame masthead">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 11C7 1 2 3 3 7c0 4 4 6 8 6-4 1-5 4-2 5l3-4 3 4c3-1 2-4-2-5 4 0 8-2 8-6 1-4-4-6-9 4Z" stroke="currentColor" stroke-width="1.3"/><path d="M12 10V6" stroke="currentColor"/></svg>{config.name}</a>
+  <nav aria-label="主导航">{navigation.map(([url,label])=><a href={url} aria-current={path===url?'page':undefined}>{label}</a>)}</nav>
+  <div class="head-tools">
+   <a aria-label="搜索" title="搜索" href="/search/"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.6"/><path d="m15 15 4 4" stroke="currentColor" stroke-width="1.6"/></svg><span>搜索</span></a>
+   <button type="button" data-theme-cycle aria-label="切换昼夜" title="切换昼夜" hidden>◐</button><a class="settings-link" href="/settings/" aria-label="设置" title="设置">⚙</a>
+  </div>
+ </div>
+</header>
+<main id="main" tabindex="-1"><slot/></main>
+<footer class="site-footer"><div class="frame footer-content"><span>{config.name} <i>／</i> {config.author}</span><nav aria-label="页脚"><a href="/rss.xml">RSS</a><a href="/gallery/">画廊</a><a href="/settings/">设置</a><a href="https://github.com/Zhouhang9527">GitHub ↗</a></nav></div></footer>
+<script>import '../runtime/preferences';</script>
+</body>
+</html>

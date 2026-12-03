@@ -1,0 +1,7 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site title="设置"><section class="frame page-section settings"><div class="page-heading"><h1>设置</h1><p>偏好只保存在当前浏览器。</p></div>
+ <fieldset><legend>外观</legend>{[['day','日间'],['night','夜间'],['system','跟随系统'],['auto','按时间']].map(([v,s])=><label><input type="radio" name="theme" data-choice="theme" value={v}/> {s}</label>)}</fieldset>
+ <fieldset><legend>阅读</legend><label>正文字号 <input type="range" min="14" max="24" data-font value="17"/><output data-font-value>17</output></label><label><input type="checkbox" data-choice="wide"/> 默认宽栏</label><label><input type="checkbox" data-choice="focus"/> 专注阅读</label></fieldset>
+</section></Site>

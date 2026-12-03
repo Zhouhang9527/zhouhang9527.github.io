@@ -1,0 +1,21 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site title="搜索" noindex><section class="frame page-section search"><div class="page-heading"><h1>搜索</h1></div>
+ <form role="search"><label for="query">全文搜索</label><input type="search" id="query" name="q" placeholder="输入标题、关键词或代码中的术语" autocomplete="off"/><button>搜索</button></form>
+ <p role="status" data-search-status></p><ol class="search-list" data-results></ol>
+ <noscript>全文搜索需要 JavaScript。<a href="/archives/">也可以浏览归档</a>。</noscript>
+</section></Site>
+<script>
+ const form=document.querySelector<HTMLFormElement>('form[role=search]')!, query=document.querySelector<HTMLInputElement>('#query')!,out=document.querySelector<HTMLOListElement>('[data-results]')!, status=document.querySelector<HTMLElement>('[data-search-status]')!;
+ const pagefind='/pagefind/pagefind.js'; let debounce=0,serial=0;let engine:Promise<any>|undefined;
+ function appendSnippet(to:HTMLElement,html:string){const template=document.createElement('template');template.innerHTML=html;for(const n of template.content.childNodes){if(n instanceof HTMLElement&&n.tagName==='MARK'){const mark=document.createElement('mark');mark.textContent=n.textContent;to.append(mark);}else to.append(document.createTextNode(n.textContent||''));}}
+ async function run(){const token=++serial,q=query.value.trim();out.replaceChildren();if(!q){status.textContent='';return;}status.textContent='搜索中…';try{
+  engine??=import(/* @vite-ignore */ pagefind);const pf=await engine;const result=await pf.search(q);const rows=await Promise.all(result.results.slice(0,20).map((x:{data:()=>Promise<any>})=>x.data()));if(token!==serial)return;
+  status.textContent=rows.length?'找到 '+result.results.length+' 条结果':'没有找到相关内容';
+  for(const item of rows){const url=new URL(item.url,location.origin);if(url.origin!==location.origin)continue;const li=document.createElement('li'),a=document.createElement('a'),p=document.createElement('p');a.href=url.pathname;a.textContent=item.meta?.title||url.pathname;appendSnippet(p,item.excerpt||'');li.append(a,p);out.append(li);}
+ }catch{if(token===serial){engine=undefined;status.textContent='全文索引暂不可用，可先浏览归档。';}}}
+ query.value=new URLSearchParams(location.search).get('q')||'';if(query.value)void run();
+ query.addEventListener('input',()=>{clearTimeout(debounce);debounce=window.setTimeout(run,230);});
+ form.addEventListener('submit',e=>{e.preventDefault();clearTimeout(debounce);const url=new URL(location.href);if(query.value.trim())url.searchParams.set('q',query.value.trim());else url.searchParams.delete('q');history.replaceState(null,'',url);void run();});
+</script>

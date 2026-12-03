@@ -1,8 +1,4 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import {scene} from '../lib/site';
-const art=scene('archive','masthead');
+import Site from '../layouts/Site.astro';
 ---
-<Layout title="页面未找到" kind="archive" noindex>
- <section class="journal-not-found"><div class="journal-not-found-copy"><span class="journal-eyebrow">404 / LOST ON THE ISLAND</span><h1>迷失在岛上</h1><p>没有找到这个页面，或许它已经搬到了别处</p><nav><a class="journal-not-found-primary" href="/">返回首页 ↗</a><a href="/archives/">浏览归档 ↗</a></nav></div><div class="journal-masthead-art" style={`--scene-day:url('${art.day}');--scene-night:url('${art.night}')`}></div></section>
-</Layout>
+<Site title="找不到页面" noindex><section class="frame page-section error-page"><p class="feature-author">404</p><h1>找不到页面</h1><p>链接可能已经变动。可以搜索文章标题，或返回首页。</p><nav class="section-nav"><a href="/">返回首页</a><a href="/search/">搜索文章</a></nav></section></Site>

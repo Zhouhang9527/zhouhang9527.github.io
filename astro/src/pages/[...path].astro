@@ -1,18 +1,26 @@
 ---
-import { routes } from '../lib/site';
-import type { RouteProps } from '../lib/types';
-import Layout from '../layouts/Layout.astro';
-import Article from '../components/Article.astro';
-import Collection from '../components/Collection.astro';
-import StaticPage from '../components/StaticPage.astro';
-type Props = RouteProps;
-export async function getStaticPaths() { return routes(); }
-const props = Astro.props;
-const post = props.kind === 'post' ? props.post : undefined;
-const title = props.kind === 'post' ? props.post.data.title : props.title;
+import {getEntry,render} from 'astro:content';
+import {routes,href,tagSlug} from '../lib/site';
+import Site from '../layouts/Site.astro';
+import Reader from '../components/Reader.astro';
+import PostList from '../components/PostList.astro';
+import CommentArea from '../components/CommentArea.astro';
+import type {RouteProps} from '../lib/types';
+type Props=RouteProps;
+export async function getStaticPaths(){return routes();}
+const props=Astro.props;
+const plain=props.kind==='about'||props.kind==='links';
+const entry=plain?await getEntry('pages',props.kind):undefined;
+const staticPage=entry?await render(entry):undefined;const Body=staticPage?.Content;
+const title=props.kind==='post'?props.post.data.title:props.title;
 ---
-<Layout title={title} description={post?.data.description} kind={props.kind} article={!!post}>
-  {props.kind === 'post' ? <Article post={props.post}/> :
-    props.kind === 'about' || props.kind === 'links' ? <StaticPage kind={props.kind} title={props.title}/> :
-    <Collection {...props}/>}
-</Layout>
+<Site title={title} article={props.kind==='post'} description={props.kind==='post'?props.post.data.description:undefined}>
+{props.kind==='post'?<Reader post={props.post}/>:
+ <section class="frame page-section"><div class="page-heading"><h1>{title}</h1></div>
+ {Body?<><article class="prose"><Body/></article>{props.kind==='about'&&<div class="reader-end"><CommentArea/></div>}</>:!('posts' in props)?null:
+ <><nav class="section-nav" aria-label="索引"><a href="/articles/">全部文章</a><a href="/archives/">时间归档</a><a href="/categories/">分类</a><a href="/tags/">标签</a></nav>
+ {props.names?<ul class="tax-list">{props.names.map(n=><li><a href={href(props.kind+'/'+tagSlug(n)+'/')}>{n}<span>{props.posts.filter(p=>(props.kind==='tags'?p.data.tags:p.data.categories).includes(n)).length} 篇</span></a></li>)}</ul>:
+ <>{props.kind==='archive'&&<nav class="section-nav" aria-label="年份与月份">{[...new Set(props.posts.map(p=>p.data.dateOnly.slice(0,7)))].map(d=><a href={'/archives/'+d.replace('-','/')+'/'}>{d}</a>)}</nav>}<PostList posts={props.posts}/></>}
+ {props.totalPages&&props.totalPages>1&&<nav class="section-nav" aria-label="分页">{Array.from({length:props.totalPages},(_,i)=><a href={href((props.base||'')+(i===0?'':'page/'+(i+1)+'/'))} aria-current={props.page===i+1?'page':undefined}>{i+1}</a>)}</nav>}</>}
+ </section>}
+</Site>
