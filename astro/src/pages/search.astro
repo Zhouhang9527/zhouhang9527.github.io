@@ -1,25 +1,230 @@
 ---
 import Site from '../layouts/Site.astro';
 ---
-<Site title="搜索" noindex><section class="frame page-section search"><div class="page-heading"><h1>搜索</h1></div>
- <form role="search"><label for="query">全文搜索</label><input type="search" id="query" name="q" placeholder="输入标题、关键词或代码中的术语" autocomplete="off"/><button>搜索</button></form>
- <p role="status" data-search-status></p><ol class="search-list" data-results></ol>
- <noscript>全文搜索需要 JavaScript。<a href="/archives/">也可以浏览归档</a>。</noscript>
-</section></Site>
+<Site title="搜索" noindex>
+  <section class="frame page-section search" data-site-search>
+    <div class="page-heading"><h1>搜索</h1></div>
+    <div class="search-column">
+      <form role="search" action="/search/">
+        <label for="query">搜索文章全文</label>
+        <div class="search-controls">
+          <input type="search" id="query" name="q" placeholder="例如：Android、反调试、attachBaseContext" maxlength="160"
+            autocomplete="off" enterkeyhint="search" spellcheck="false" aria-describedby="search-help"/>
+          <button type="submit">搜索</button>
+          <button type="button" data-clear-search hidden>清除</button>
+        </div>
+      </form>
+      <div class="search-assist" id="search-help">
+        <a href="/archives/">浏览归档</a>
+        <span class="search-keys"><kbd>↑</kbd> <kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 阅读</span>
+      </div>
+      <p class="search-status" role="status" data-search-status></p>
+      <ol class="search-list" aria-label="搜索结果" data-results></ol>
+      <noscript>全文搜索需要 JavaScript。</noscript>
+    </div>
+  </section>
+</Site>
 <script>
- function mountSearch(){
- const form=document.querySelector<HTMLFormElement>('form[role=search]')!, query=document.querySelector<HTMLInputElement>('#query')!,out=document.querySelector<HTMLOListElement>('[data-results]')!, status=document.querySelector<HTMLElement>('[data-search-status]')!;
- const pagefind='/pagefind/pagefind.js'; let debounce=0,serial=0;let engine:Promise<any>|undefined;
- if(!form||form.dataset.searchMounted)return;form.dataset.searchMounted='true';
- function appendSnippet(to:HTMLElement,html:string){const template=document.createElement('template');template.innerHTML=html;for(const n of template.content.childNodes){if(n instanceof HTMLElement&&n.tagName==='MARK'){const mark=document.createElement('mark');mark.textContent=n.textContent;to.append(mark);}else to.append(document.createTextNode(n.textContent||''));}}
- async function run(){const token=++serial,q=query.value.trim();out.replaceChildren();if(!q){status.textContent='';return;}status.textContent='搜索中…';try{
-  engine??=import(/* @vite-ignore */ pagefind);const pf=await engine;const result=await pf.search(q);const rows=await Promise.all(result.results.slice(0,20).map((x:{data:()=>Promise<any>})=>x.data()));if(token!==serial)return;
-  status.textContent=rows.length?'找到 '+result.results.length+' 条结果':'没有找到相关内容';
-  for(const item of rows){const url=new URL(item.url,location.origin);if(url.origin!==location.origin)continue;const li=document.createElement('li'),a=document.createElement('a'),p=document.createElement('p');a.href=url.pathname;a.textContent=item.meta?.title||url.pathname;appendSnippet(p,item.excerpt||'');li.append(a,p);out.append(li);}
- }catch{if(token===serial){engine=undefined;status.textContent='全文索引暂不可用，可先浏览归档。';}}}
- query.value=new URLSearchParams(location.search).get('q')||'';if(query.value)void run();
- query.addEventListener('input',()=>{clearTimeout(debounce);debounce=window.setTimeout(run,230);});
- form.addEventListener('submit',e=>{e.preventDefault();clearTimeout(debounce);const url=new URL(location.href);if(query.value.trim())url.searchParams.set('q',query.value.trim());else url.searchParams.delete('q');history.replaceState(null,'',url);void run();});
- }
- document.addEventListener('astro:page-load',mountSearch);
+  type Hit = {url: string; meta?: {title?: string}; excerpt?: string};
+  type Engine = {search(q: string): Promise<{results: {data(): Promise<Hit>}[]}>};
+  const pagefind = '/pagefind/pagefind.js';
+  let engine: Promise<Engine> | undefined;
+
+  function appendSnippet(to: HTMLElement, html: string, query: string) {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    // CJK indexes can mark individual tokens even when the full phrase is visible.
+    // Highlight exact CJK phrases when present and keep Pagefind's marks otherwise.
+    const excerpt = template.content.textContent || '';
+    if (/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2,}$/u.test(query) && excerpt.includes(query)) {
+      const pieces = excerpt.split(query);
+      for (const [i, piece] of pieces.entries()) {
+        if (i) {
+          const mark = document.createElement('mark');
+          mark.textContent = query;
+          to.append(mark);
+        }
+        to.append(document.createTextNode(piece));
+      }
+      return;
+    }
+    for (const node of template.content.childNodes) {
+      if (node instanceof HTMLElement && node.tagName === 'MARK') {
+        const mark = document.createElement('mark');
+        mark.textContent = node.textContent;
+        to.append(mark);
+      } else to.append(document.createTextNode(node.textContent || ''));
+    }
+  }
+
+  function mountSearch() {
+    const root = document.querySelector<HTMLElement>('[data-site-search]');
+    if (!root || root.dataset.mounted) return;
+    root.dataset.mounted = 'true';
+    const form = root.querySelector('form')!;
+    const input = root.querySelector<HTMLInputElement>('#query')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-clear-search]')!;
+    const out = root.querySelector<HTMLOListElement>('[data-results]')!;
+    const status = root.querySelector<HTMLElement>('[data-search-status]')!;
+    let timer = 0, serial = 0, composing = false, rendered = '';
+
+    function readQuery() {
+      return input.value.trim().slice(0, 160);
+    }
+    function updateUrl(q: string) {
+      const url = new URL(location.href);
+      if (q) url.searchParams.set('q', q);
+      else url.searchParams.delete('q');
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+    }
+    function links() {
+      return [...out.querySelectorAll<HTMLAnchorElement>('a')];
+    }
+    function excerptText(hit: Hit, query: string) {
+      const url = new URL(hit.url, location.origin);
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol) || url.pathname === '/search/') return;
+      const li = document.createElement('li');
+      const title = document.createElement('a');
+      title.href = url.pathname + url.search + url.hash;
+      title.textContent = hit.meta?.title || url.pathname;
+      li.append(title);
+      if (hit.excerpt) {
+        const excerpt = document.createElement('p');
+        appendSnippet(excerpt, hit.excerpt, query);
+        li.append(excerpt);
+      }
+      return li;
+    }
+    async function run(openFirst = false) {
+      const id = ++serial, q = readQuery();
+      updateUrl(q);
+      out.replaceChildren();
+      out.removeAttribute('aria-busy');
+      rendered = '';
+      if (!q) {
+        status.textContent = '';
+        return;
+      }
+      status.textContent = '正在搜索…';
+      out.setAttribute('aria-busy', 'true');
+      try {
+        engine ??= import(/* @vite-ignore */ pagefind) as Promise<Engine>;
+        const result = await (await engine).search(q);
+        if (id !== serial || !out.isConnected) return;
+        const hits = await Promise.all(result.results.slice(0, 30).map(hit => hit.data()));
+        if (id !== serial || !out.isConnected) return;
+        const rows = hits.map(hit => excerptText(hit, q)).filter((row): row is HTMLLIElement => !!row);
+        out.replaceChildren(...rows);
+        rendered = q;
+        status.textContent = !rows.length ? '没有找到相关文章，试试更短的关键词。'
+          : result.results.length > 30 ? `找到 ${result.results.length} 篇文章，显示前 30 篇`
+          : `找到 ${rows.length} 篇文章`;
+        if (openFirst && document.activeElement === input) links()[0]?.click();
+      } catch {
+        if (id === serial && out.isConnected) {
+          engine = undefined;
+          status.textContent = '全文索引暂不可用，可以重试或浏览归档。';
+        }
+      } finally {
+        if (id === serial) out.removeAttribute('aria-busy');
+      }
+    }
+    function schedule() {
+      window.clearTimeout(timer);
+      ++serial;
+      clear.hidden = input.value.length === 0;
+      out.removeAttribute('aria-busy');
+      if (rendered !== readQuery()) {
+        out.replaceChildren();
+        status.textContent = '';
+        rendered = '';
+      }
+      if (composing) return;
+      if (readQuery()) timer = window.setTimeout(() => void run(), 240);
+      else void run();
+    }
+    input.value = new URLSearchParams(location.search).get('q')?.slice(0, 160) ?? '';
+    clear.hidden = !input.value;
+    if (readQuery()) void run();
+
+    input.addEventListener('compositionstart', () => {
+      composing = true;
+      schedule();
+    });
+    input.addEventListener('compositionend', () => {
+      composing = false;
+      schedule();
+    });
+    input.addEventListener('input', event => {
+      if (!(event instanceof InputEvent && event.isComposing && !composing)) schedule();
+    });
+    input.addEventListener('keydown', event => {
+      if (composing || event.isComposing || event.key === 'Process' || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const options = links();
+        const target = event.key === 'ArrowDown' ? options[0] : options.at(-1);
+        if (target) {
+          event.preventDefault();
+          target.focus();
+        }
+      } else if (event.key === 'Enter' && readQuery()) {
+        event.preventDefault();
+        window.clearTimeout(timer);
+        const first = links()[0];
+        if (rendered === readQuery() && first) first.click();
+        else void run(true);
+      }
+    });
+    out.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const options = links();
+      const index = options.indexOf(event.target as HTMLAnchorElement);
+      if (index < 0) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        options[Math.min(index + 1, options.length - 1)]?.focus();
+      } else if (event.key === 'Escape' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        (event.key === 'Escape' ? input : options[index - 1] ?? input).focus();
+      }
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (composing) return;
+      window.clearTimeout(timer);
+      void run();
+    });
+    clear.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      schedule();
+    });
+    document.addEventListener('astro:before-swap', () => {
+      ++serial;
+      window.clearTimeout(timer);
+    }, {once: true});
+  }
+
+  document.addEventListener('astro:page-load', mountSearch);
 </script>
+<style>
+  .search-column { max-width: 48rem; }
+  .search form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  label { font-weight: 600; }
+  .search-controls { display: flex; align-items: stretch; gap: .5rem; }
+  .search input { width: 0; min-width: 0; flex: 1 1 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .65rem .8rem; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search input::placeholder { color: var(--muted); }
+  .search button { min-height: 44px; white-space: nowrap; }
+  .search-assist { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .75rem 1.4rem; font-size: .85rem; color: var(--muted); }
+  .search-keys kbd { font: inherit; border: 1px solid var(--line); padding: .05rem .28rem; }
+  .search-status { color: var(--muted); font-size: .9rem; margin: 0; }
+  .search-status:empty { display: none; }
+  .search-list { padding: 0; list-style: none; margin-top: .65rem; }
+  .search-list :global(li) { border-block-end: 1px solid var(--line-soft); padding-block: .8rem 1rem; overflow-wrap: anywhere; }
+  .search-list :global(a) { display: inline-block; color: var(--ink); font-weight: 650; padding-block: .2rem; line-height: 1.5; }
+  .search-list :global(a:hover) { color: var(--accent); text-decoration: underline; }
+  .search-list :global(p) { line-height: 1.65; margin: .25rem 0 0; color: var(--muted); font-size: .92rem; }
+  @media (pointer: coarse) { .search-keys { display: none; } }
+  @media (max-width: 430px) { .search input { font-size: 1rem; padding-inline: .55rem; } .search button { padding-inline: .6rem; } }
+</style>
