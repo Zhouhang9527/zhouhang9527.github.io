@@ -1,5 +1,56 @@
 ---
 import Site from '../layouts/Site.astro';
+import '../styles/gallery.css';
 const local=import.meta.env.DEV&&!!process.env.GINKA_EDITORIAL_ART;
+const sets=[
+ ...(local?[{id:'original',title:'原作场景',source:'《GINKA》本机预览',day:'/__editorial_private__/day.webp',night:'/__editorial_private__/night.webp'}]:[]),
+ {id:'cover',title:'博客封面',source:'为本站绘制的插画',day:'/covers/day.svg',night:'/covers/night.svg'}
+];
+const variants=[{id:'day',label:'日间'}, {id:'night',label:'夜间'}] as const;
 ---
-<Site title="画廊"><section class="frame page-section"><div class="page-heading"><h1>画廊</h1><p>{local?'《GINKA》原作场景，仅供本机预览。':'博客封面插画'}</p></div><div class="gallery">{[['day','日间'],['night','夜间']].map(([id,name])=>{const src=local?'/__editorial_private__/'+id+'.webp':'/covers/'+id+'.svg';return <figure><a href={src} target="_blank" rel="noopener"><img src={src} alt={name+'海岛景色'} width="1280" height="720" loading="lazy"/></a><figcaption>{name}</figcaption></figure>;})}</div></section></Site>
+<Site title="画廊">
+ <section class="frame page-section gallery-page">
+  <header class="page-heading"><h1>画廊</h1><p>海岛风景的昼夜对照。</p></header>
+  <art-catalog>
+   {sets.map((set,index)=><section class="gallery-collection" aria-labelledby={'gallery-'+set.id} data-gallery-set data-title={set.title}>
+    <header class="gallery-caption">
+     <div><h2 id={'gallery-'+set.id}>{set.title}</h2><p>{set.source}</p></div>
+     <button type="button" data-gallery-compare hidden>对照昼夜 <span aria-hidden="true">↗</span></button>
+    </header>
+    <div class="gallery-pair">
+     {variants.map(({id,label})=><figure>
+      <a href={set[id]} target="_blank" rel="noopener" data-gallery-image={id} aria-label={set.title+' · '+label}>
+       <img src={set[id]} alt={label+'的海岛景色'} width="1280" height="720" loading={index===0?'eager':'lazy'} decoding="async"/>
+       <span class="gallery-thumb-caption" aria-hidden="true"><span>{label}</span><span>↗</span></span>
+      </a>
+     </figure>)}
+    </div>
+   </section>)}
+   <dialog class="gallery-viewer" aria-labelledby="gallery-viewer-title">
+    <div class="gallery-window">
+     <header class="gallery-topline">
+      <h2 id="gallery-viewer-title"></h2>
+      <div class="gallery-view-actions"><button type="button" data-gallery-expand aria-pressed="false">铺满窗口</button><button type="button" data-gallery-close autofocus>关闭</button></div>
+     </header>
+     <div class="gallery-stage">
+      <img data-gallery-day aria-hidden="true" width="1280" height="720" alt=""/>
+      <img data-gallery-night aria-hidden="true" width="1280" height="720" alt=""/>
+      <div class="gallery-edge" aria-hidden="true"></div>
+      <div class="gallery-side-labels" aria-hidden="true"><span>日间</span><span>夜间</span></div>
+     </div>
+     <footer class="gallery-bottomline">
+      <div class="gallery-modes" aria-label="展示方式" role="group">
+       <button type="button" data-gallery-mode="day" aria-pressed="false">日间</button>
+       <button type="button" data-gallery-mode="night" aria-pressed="false">夜间</button>
+       <button type="button" data-gallery-mode="compare" aria-pressed="false">对照</button>
+      </div>
+      <label class="gallery-range" hidden><span>分割位置</span><input data-gallery-slider type="range" min="0" max="100" value="50" /></label>
+      <a data-gallery-original target="_blank" rel="noopener">打开原图 ↗</a>
+     </footer>
+     <p class="gallery-state" aria-live="polite"></p>
+    </div>
+   </dialog>
+  </art-catalog>
+ </section>
+</Site>
+<script>import '../runtime/gallery';</script>

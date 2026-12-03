@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {chromium} from 'playwright';
+
+const publicUrl=process.env.EDITORIAL_TEST_PUBLIC_URL??'http://127.0.0.1:4357';
+const privateUrl=process.env.EDITORIAL_TEST_PRIVATE_URL;
+const shots=process.env.EDITORIAL_TEST_SHOTS;
+const browser=await chromium.launch({headless:true,executablePath:process.env.EDITORIAL_TEST_CHROME,args:['--mute-audio','--disable-background-networking']});
+try{
+ for(const [base,native] of [[publicUrl,false],...(privateUrl?[[privateUrl,true]]:[])]){
+  for(const width of [360,390,768,1440,2560]){
+   const context=await browser.newContext({viewport:{width,height:width<=390?780:900},colorScheme:'light',hasTouch:width<=390,reducedMotion:'reduce'});
+   const page=await context.newPage(), errors=[];
+   page.on('pageerror',err=>errors.push(err.message));
+   await page.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+   const response=await page.goto(base+'/gallery/');
+   assert.equal(response?.status(),200);
+   const groups=page.locator('[data-gallery-set]');
+   await groups.first().waitFor();assert.equal(await groups.count(),native?2:1);
+   const selected=groups.first(), day=selected.locator('[data-gallery-image=day]'), night=selected.locator('[data-gallery-image=night]');
+   assert.equal(await day.getAttribute('href'),native?'/__editorial_private__/day.webp':'/covers/day.svg');
+   const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await fit();
+   const dialog=page.getByRole('dialog');
+   assert.equal(await dialog.isVisible(),false);
+   const photo=async label=>{
+    if(!shots||![390,1440].includes(width))return;
+    fs.mkdirSync(shots,{recursive:true});
+    await page.screenshot({path:path.join(shots,(native?'native':'public')+'-'+width+'-'+label+'.jpg'),quality:90});
+   };
+   await photo('collection');
+   if(width<=390)await day.tap();else{await day.focus();await day.press('Enter');}
+   await dialog.waitFor();
+   const stage=dialog.locator('.gallery-stage');
+   assert.equal(await stage.getAttribute('data-mode'),'day');
+   await page.keyboard.press('ArrowRight');
+   assert.equal(await stage.getAttribute('data-mode'),'night');
+   assert.equal(await dialog.getByRole('link',{name:'打开原图'}).getAttribute('href'),base+(await night.getAttribute('href')));
+   await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+   assert.ok(await day.evaluate(e=>document.activeElement===e));
+   const compare=selected.getByRole('button',{name:'对照昼夜'});
+   await compare.click();await dialog.waitFor();
+   assert.equal(await stage.getAttribute('data-mode'),'compare');
+   await page.waitForFunction(()=>[...document.querySelectorAll('.gallery-stage img')].every(i=>i.complete&&i.naturalWidth>0));
+   const slider=dialog.getByRole('slider');
+   await slider.focus();await slider.press('ArrowRight');
+   assert.equal(await slider.inputValue(),'51');
+   assert.equal(await stage.evaluate(el=>el.style.getPropertyValue('--gallery-split')),'51%');
+   if(width<=390){
+    const box=await slider.boundingBox();
+    await page.touchscreen.tap(box.x+box.width*.77,box.y+box.height/2);
+    assert.ok(Number(await slider.inputValue())>60);
+   }
+   await photo('compare');
+   await dialog.getByRole('button',{name:'铺满窗口'}).click();
+   assert.equal(await dialog.evaluate(d=>Math.round(d.getBoundingClientRect().width)),width);
+   await fit();await photo('window');
+   await dialog.getByRole('button',{name:'退出铺满'}).click();
+   await dialog.getByRole('button',{name:'关闭'}).click();await dialog.waitFor({state:'hidden'});
+   assert.ok(await compare.evaluate(e=>document.activeElement===e));
+   assert.deepEqual(errors,[]);
+   await context.close();console.log('PASS gallery '+(native?'native':'public')+' '+width);
+  }
+  const noJS=await browser.newContext({javaScriptEnabled:false});
+  const page=await noJS.newPage();await page.goto(base+'/gallery/');
+  assert.ok(await page.locator('[data-gallery-image]').first().isVisible());
+  assert.equal(await page.locator('[data-gallery-compare]').first().isVisible(),false);
+  const asset=await page.locator('[data-gallery-image]').first().getAttribute('href');
+  assert.equal((await page.request.get(base+asset)).status(),200);
+  if(native){
+   const res=await page.request.get(base+asset,{headers:{Origin:'https://example.invalid','Sec-Fetch-Site':'cross-site'}});
+   assert.equal(res.status(),403);
+  }else{assert.ok(!(await page.content()).includes('__editorial_private__'));}
+  await noJS.close();
+ }
+}finally{await browser.close();}
