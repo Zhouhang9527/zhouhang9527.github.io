@@ -1,3 +1,4 @@
+import {enhanceDiagrams} from './diagrams';
 import {enhanceCode,enhanceImages} from './reader-tools';
 let cleanup:(()=>void)|undefined;
 function mountReader(){
@@ -20,25 +21,13 @@ if(article){
  const request=()=>{if(!queued){queued=true;frame=requestAnimationFrame(update);}};
  addEventListener('scroll',request,{passive:true,signal:listeners.signal});addEventListener('resize',request,{passive:true,signal:listeners.signal});
  const observer=new ResizeObserver(request);observer.observe(article);
- cleanup=()=>{listeners.abort();observer.disconnect();cancelAnimationFrame(frame);closeImages?.();};
+ cleanup=()=>{listeners.abort();observer.disconnect();cancelAnimationFrame(frame);closeImages?.();closeDiagrams?.();};
  request();
  if(innerWidth<800)document.querySelector('.toc details')?.removeAttribute('open');
  enhanceCode(article);
  const closeImages=enhanceImages(article);
- if(article.querySelector('code.language-mermaid')){
-  const url='https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.esm.min.mjs';
-  for(const block of article.querySelectorAll<HTMLElement>('code.language-mermaid')){
-   const button=document.createElement('button');button.type='button';button.textContent='预览流程图';
-   const host=block.closest('pre')!;host.before(button);
-   button.addEventListener('click',async()=>{button.disabled=true;try{const {default:mermaid}=await import(/* @vite-ignore */ url);
-    mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:document.documentElement.dataset.theme==='night'?'dark':'neutral'});
-    const result=await mermaid.render('mermaid-'+crypto.randomUUID(),block.textContent??'');
-    const diagram=document.createElement('figure');diagram.innerHTML=result.svg;host.before(diagram);button.remove();
-   }catch{button.disabled=false;button.textContent='无法载入，重试';}});
-  }
- }
+ const closeDiagrams=enhanceDiagrams(article);
 }
-
 }
 document.addEventListener('astro:before-preparation',()=>{cleanup?.();cleanup=undefined;});
 document.addEventListener('astro:page-load',mountReader);

@@ -18,3 +18,9 @@
 body:has(.reader-image-viewer[open]){overflow:hidden}.prose pre.code-wrap code{white-space:normal}
 .prose pre.code-wrap .line{display:block;position:relative;padding-inline-start:3.2ch;white-space:break-spaces;word-break:break-all;min-height:1lh}
 .prose pre.code-wrap .line::before{position:absolute;inset-inline-start:0;top:0}
+.mermaid-preview{background:var(--paper);border:1px solid var(--line-soft)}
+.mermaid-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);padding:7px 9px;font:13px/1.5 var(--sans);color:var(--muted)}
+.mermaid-tools button{min-height:34px;padding:4px 10px}
+.prose .mermaid-preview pre{border:0;border-top:1px solid var(--line-soft);margin:0}
+.prose .mermaid-preview img{width:auto;height:auto;max-width:none;max-height:670px;border:0;margin:14px auto;object-fit:contain}
+.mermaid-viewport{max-width:100%;overflow:auto;overscroll-behavior:contain;padding-inline:10px}
