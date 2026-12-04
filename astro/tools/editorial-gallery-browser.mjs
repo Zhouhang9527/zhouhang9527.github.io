@@ -9,7 +9,7 @@ const shots=process.env.EDITORIAL_TEST_SHOTS;
 const browser=await chromium.launch({headless:true,executablePath:process.env.EDITORIAL_TEST_CHROME,args:['--mute-audio','--disable-background-networking']});
 try{
  for(const [base,native] of [[publicUrl,false],...(privateUrl?[[privateUrl,true]]:[])]){
-  for(const width of [360,390,768,1440,2560])for(const colorScheme of ([390,1440].includes(width)?['light','dark']:['light'])){
+  for(const width of [360,390,768,1024,1440,1920,2560])for(const colorScheme of ([390,1440].includes(width)?['light','dark']:['light'])){
    const context=await browser.newContext({viewport:{width,height:width<=390?780:900},colorScheme,hasTouch:width<=390,reducedMotion:'reduce'});
    const page=await context.newPage(), errors=[];
    page.on('pageerror',err=>errors.push(err.message));
@@ -17,9 +17,11 @@ try{
    const response=await page.goto(base+'/gallery/');
    assert.equal(response?.status(),200);
    const groups=page.locator('[data-gallery-set]');
-   await groups.first().waitFor();assert.equal(await groups.count(),native?2:1);
+   await groups.first().waitFor();assert.equal(await groups.count(),3);
    const selected=groups.first(), day=selected.locator('[data-gallery-image=day]'), night=selected.locator('[data-gallery-image=night]');
-   assert.equal(await day.getAttribute('href'),native?'/__editorial_private__/day.webp':'/covers/shore-day.webp');
+   assert.equal(await day.getAttribute('href'),'/covers/ginka-island-day.webp');
+   assert.equal(await groups.nth(1).locator('[data-gallery-image=night]').getAttribute('href'),'/covers/ginka-torii-night.webp');
+   assert.match(await groups.nth(2).innerText(),/本站生成插画/);
    const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await fit();
    const dialog=page.getByRole('dialog');
@@ -57,11 +59,26 @@ try{
    await dialog.getByRole('button',{name:'铺满窗口'}).click();
    assert.equal(await dialog.evaluate(d=>Math.round(d.getBoundingClientRect().width)),width);
    const aspect=await stage.evaluate(el=>{const r=el.getBoundingClientRect();return r.width/r.height;});
-   assert.ok(Math.abs(aspect-(native?16/9:3))<.03,'split canvas must match the picture');
+   assert.ok(Math.abs(aspect-(16/9))<.03,'split canvas must match the picture');
    await fit();await photo('window');
    await dialog.getByRole('button',{name:'退出铺满'}).click();
    await dialog.getByRole('button',{name:'关闭'}).click();await dialog.waitFor({state:'hidden'});
    assert.ok(await compare.evaluate(e=>document.activeElement===e));
+   if([390,1440].includes(width)){
+    for(const [id,title,ratio] of [['torii','海上鸟居',16/9],['cover','海岸铁路',3]]){
+     await page.locator('.gallery-contents a[href="#plate-'+id+'"]').click();
+     assert.equal(new URL(page.url()).hash,'#plate-'+id);
+     await page.locator('#plate-'+id+' [data-gallery-compare]').click();
+     await dialog.waitFor();
+     assert.equal(await dialog.locator('h2').textContent(),title);
+     await page.waitForFunction(()=>[...document.querySelectorAll('.gallery-stage img')].every(i=>i.complete&&i.naturalWidth>0));
+     const r=await stage.evaluate(el=>{const box=el.getBoundingClientRect();return box.width/box.height;});
+     assert.ok(Math.abs(r-ratio)<.03);
+     await photo(id+'-compare');
+     await dialog.getByRole('button',{name:'关闭'}).click();
+     await dialog.waitFor({state:'hidden'});
+    }
+   }
    assert.deepEqual(errors,[]);
    await context.close();console.log('PASS gallery '+(native?'native':'public')+' '+width+' '+colorScheme);
   }
@@ -69,12 +86,14 @@ try{
   const page=await noJS.newPage();await page.goto(base+'/gallery/');
   assert.ok(await page.locator('[data-gallery-image]').first().isVisible());
   assert.equal(await page.locator('[data-gallery-compare]').first().isVisible(),false);
-  const asset=await page.locator('[data-gallery-image]').first().getAttribute('href');
-  assert.equal((await page.request.get(base+asset)).status(),200);
+  for(const asset of await page.locator('[data-gallery-image]').evaluateAll(links=>links.map(el=>el.getAttribute('href')))){
+   assert.equal((await page.request.get(base+asset)).status(),200);
+  }
+  assert.ok(!(await page.content()).includes('__editorial_private__'));
   if(native){
-   const res=await page.request.get(base+asset,{headers:{Origin:'https://example.invalid','Sec-Fetch-Site':'cross-site'}});
+   const res=await page.request.get(base+'/__editorial_private__/day.webp',{headers:{Origin:'https://example.invalid','Sec-Fetch-Site':'cross-site'}});
    assert.equal(res.status(),403);
-  }else{assert.ok(!(await page.content()).includes('__editorial_private__'));}
+  }else{assert.equal((await page.request.get(base+'/__editorial_private__/day.webp')).status(),404);}
   await noJS.close();
  }
 }finally{await browser.close();}

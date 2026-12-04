@@ -1,17 +1,20 @@
 ---
 import Site from '../layouts/Site.astro';
 import '../styles/gallery.css';
-const local=import.meta.env.DEV&&!!process.env.GINKA_EDITORIAL_ART;
-const cover={id:'cover',title:'海岸',source:'本站封面 · 生成插画',day:'/covers/shore-day.webp',night:'/covers/shore-night.webp',width:1440,height:480};
-const original={id:'original',title:'原作场景',source:'《GINKA》本机预览',day:'/__editorial_private__/day.webp',night:'/__editorial_private__/night.webp',width:1280,height:720};
-const sets=local?[original,cover]:[cover];
+const sets=[
+ {id:'island',title:'海岛远景',source:'《GINKA》原作背景',description:'从高处俯瞰岛屿与海面',stem:'ginka-island',width:1280,height:720,small:800},
+ {id:'torii',title:'海上鸟居',source:'《GINKA》原作背景',description:'浅滩与海平线上的红色鸟居',stem:'ginka-torii',width:1280,height:720,small:800},
+ {id:'cover',title:'海岸铁路',source:'本站生成插画',description:'沿着山海延伸的铁路',stem:'shore',width:1440,height:480,small:850},
+];
+const art=(stem:string,id:string,small=false)=>'/covers/'+stem+'-'+id+(small?'-small':'')+'.webp';
 const variants=[{id:'day',label:'日间'}, {id:'night',label:'夜间'}] as const;
 ---
 <Site title="画廊">
  <section class="frame page-section gallery-page">
-  <header class="gallery-heading"><h1>画廊</h1><p>同一处风景，日间与夜间。</p></header>
+  <header class="gallery-heading"><h1>画廊</h1><p>原作背景与本站插画</p></header>
+  <nav class="gallery-contents" aria-label="画廊索引">{sets.map(set=><a href={'#plate-'+set.id}>{set.title}</a>)}</nav>
   <art-catalog>
-   {sets.map((set,index)=><section class="gallery-collection" aria-labelledby={'gallery-'+set.id} data-gallery-set data-title={set.title} data-aspect={set.width/set.height}>
+   {sets.map((set,index)=><section class="gallery-collection" id={'plate-'+set.id} aria-labelledby={'gallery-'+set.id} data-gallery-set data-title={set.title} data-aspect={set.width/set.height}>
     <header class="gallery-caption">
      <span class="gallery-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
      <div class="gallery-credit"><h2 id={'gallery-'+set.id}>{set.title}</h2><p>{set.source}</p></div>
@@ -19,15 +22,16 @@ const variants=[{id:'day',label:'日间'}, {id:'night',label:'夜间'}] as const
     </header>
     <div class="gallery-pair">
      {variants.map(({id,label})=><figure>
-      <a href={set[id]} target="_blank" rel="noopener" data-gallery-image={id} aria-label={set.title+' · '+label}>
-       <img src={set[id]} srcset={set.id==='cover'?'/covers/shore-'+id+'-small.webp 850w, '+set[id]+' 1440w':undefined}
+      <a href={art(set.stem,id)} target="_blank" rel="noopener" data-gallery-image={id} aria-label={set.title+' · '+label}>
+       <img src={art(set.stem,id)} srcset={art(set.stem,id,true)+' '+set.small+'w, '+art(set.stem,id)+' '+set.width+'w'}
         sizes="(max-width: 560px) calc(100vw - 32px), (max-width: 1230px) 48vw, 590px"
-        alt={label+'的海岛景色'} width={set.width} height={set.height} loading={index===0?'eager':'lazy'} decoding="async"/>
+        alt={label+'：'+set.description} width={set.width} height={set.height} loading={index===0?'eager':'lazy'} decoding="async"/>
        <span class="gallery-thumb-caption" aria-hidden="true"><span>{label}</span><span>查看大图 ↗</span></span>
       </a>
      </figure>)}
     </div>
    </section>)}
+   <p class="gallery-source">原作图像 © Frontwing / bushiroad</p>
    <dialog class="gallery-viewer" aria-labelledby="gallery-viewer-title">
     <div class="gallery-window">
      <header class="gallery-topline">

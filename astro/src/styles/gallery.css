@@ -66,3 +66,12 @@ body:has(.gallery-viewer[open]){overflow:hidden}
  .gallery-range{order:3;width:100%;justify-content:space-between;border-top:1px solid var(--line);padding-top:3px}
  .gallery-range input{flex:1}
 }
+.gallery-contents{display:flex;gap:0 clamp(12px,3vw,36px);flex-wrap:wrap;margin:0 0 21px;border-bottom:1px solid var(--line)}
+.gallery-contents a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--accent);text-underline-offset:.26em}
+.gallery-collection{scroll-margin-block-start:18px}
+.gallery-source{margin:36px 0 0;color:var(--muted);font-size:.82rem;text-align:right}
+@media(max-width:560px){
+ .gallery-contents{margin-bottom:14px;justify-content:space-between}
+ .gallery-contents a{font-size:13px}
+ .gallery-source{margin-top:24px;text-align:left}
+}
