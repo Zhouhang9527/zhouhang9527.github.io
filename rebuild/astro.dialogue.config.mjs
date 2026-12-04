@@ -5,7 +5,7 @@ import path from 'node:path';
 import live from './astro.live.config.mjs';
 import {lookFor} from './src-dialogue/period.mjs';
 import {copyLiveAssets} from './scripts/live-assets.mjs';
-import {simplifyHomeFeed,simplifyHomeCover,removeSidebarCover,addInnerBackdrop,removeHomeGinkaIntro} from './src-dialogue/home-feed.mjs';
+import {simplifyHomeFeed,simplifyHomeCover,removeSidebarCover,addInnerBackdrop,sectionBackdrops,removeHomeGinkaIntro} from './src-dialogue/home-feed.mjs';
 const out=fileURLToPath(new URL('./dist-dialogue/',import.meta.url));
 const pack=process.env.GINKA_DIALOGUE_PACK;
 if(!pack||!path.isAbsolute(pack))throw Error('Set GINKA_DIALOGUE_PACK to an absolute private pack path.');
@@ -19,6 +19,20 @@ export default defineConfig({
     const legacyATRI=f=>/^live2d\/ATRI\//i.test(f)||/^js\/(?:ginka-atri(?:-loader)?\.js|live2d-libs\/)/i.test(f)||/^(?:css\/live2d-atri\.css|voice-config(?:-updated)?\.json)$/i.test(f);
     const assets=await copyLiveAssets(fileURLToPath(new URL('../',import.meta.url)),out,{exclude:legacyATRI});
     logger.info('Copied '+assets.length+' blog assets without legacy ATRI resources.');
+    const availableBackdrops=new Set();
+    const backdropOutput=path.join(out,'ginka','backdrops');
+    for(const [name,width] of Object.values(sectionBackdrops)){
+     const files=[960,width].map(size=>name+'-'+size+'.webp');
+     const inputs=files.map(file=>path.join(pack,'backdrops',file));
+     const info=await Promise.all(inputs.map(file=>fs.stat(file).catch(error=>{
+      if(error.code!=='ENOENT')throw error;
+      return null;
+     })));
+     if(!info.every(file=>file?.isFile()))continue;
+     await fs.mkdir(backdropOutput,{recursive:true});
+     for(let i=0;i<files.length;i++)await fs.copyFile(inputs[i],path.join(backdropOutput,files[i]));
+     availableBackdrops.add(name);
+    }
     const dst=path.join(out,'ginka-pack');
     for(const item of ['manifest.json','art','voice'])await fs.cp(path.join(pack,item),path.join(dst,item),{recursive:true});
     for(const name of ['mascot.mjs','mascot.css','scene.mjs','period.mjs','preference.mjs','sidebar-edge.mjs','music-surface.mjs']){
@@ -70,7 +84,7 @@ export default defineConfig({
      // Install in the old mascot's slot without inserting content into the reading flow.
      const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><div data-ginka-widget><div data-ginka-dock><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div id="atri-message-box" data-ginka-bubble hidden role="status"><span class="atri-message-content"></span><span data-ginka-original lang="ja" hidden></span></div>'+tools+'</div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><img src="/images/ginka/butterfly.png" width="38" height="38" alt="" decoding="async"></button></div><script type="module" src="/ginka/mascot.mjs"></script><script type="module" src="/ginka/sidebar-edge.mjs"></script><script type="module" src="/ginka/music-surface.mjs"></script>';
      const page=removeSidebarCover(raw.replace(hadLegacy,portrait));
-     await fs.writeFile(target,file==='index.html'?removeHomeGinkaIntro(simplifyHomeCover(simplifyHomeFeed(page))):addInnerBackdrop(page));
+     await fs.writeFile(target,file==='index.html'?removeHomeGinkaIntro(simplifyHomeCover(simplifyHomeFeed(page))):addInnerBackdrop(page,file,availableBackdrops));
     }
    }
   }

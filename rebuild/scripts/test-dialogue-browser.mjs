@@ -208,7 +208,10 @@ try{
  // A real in-site exit while the character is visible must also stop any voice.
  const realNav=page.waitForURL(u=>u.pathname==='/archives/');
  await page.locator('a[href="/archives/"]:visible').first().click();await realNav;
- await page.locator('.journal-cg-wall--inner img[src="/images/ginka/ocean.webp"]').waitFor({state:'attached'});
+ const archiveArt=page.locator('.journal-cg-wall--inner[data-section-art="archives"] img');
+ await archiveArt.waitFor({state:'attached'});
+ assert.match(await archiveArt.getAttribute('src'),/\/ginka\/backdrops\/archive-ferry-1600\.webp$|\/images\/ginka\/sunset\.webp$/);
+ assert.equal(await page.locator('.journal-masthead p, .journal-masthead .journal-eyebrow').count(),0);
  await page.locator('[data-ginka-mascot]').waitFor({state:'hidden'});
  assert.equal(await page.locator('[data-ginka-toggle]').getAttribute('aria-expanded'),'false');
  assert.equal(await page.evaluate(()=>!window.testAudio?.currentSrc.includes('/ginka-pack/voice/')||window.testAudio.paused),true);

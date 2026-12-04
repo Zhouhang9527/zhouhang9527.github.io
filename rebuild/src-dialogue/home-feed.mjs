@@ -44,7 +44,9 @@ export function removeSidebarCover(html){
  if(!close)throw Error('Expected the sidebar close control');
  const header='<div class="journal-sidebar-header"><span>mm9527</span>'+html.slice(close.startIndex,close.endIndex+1)+'</div>';
  const page=html.slice(0,cover.startIndex)+header+html.slice(cover.endIndex+1);
- return page.replace(/<h2 class="journal-music-heading">[^]*?<\/h2>/,'')
+ return page.replace('<div id="custom-context-menu">','<div id="custom-context-menu" style="display:none">')
+  .replace(/<div class="context-menu-item" data-action="atri">[^]*?<\/div>/,'')
+  .replace(/<h2 class="journal-music-heading">[^]*?<\/h2>/,'')
   .replace('<div id="music-player"','<div id="music-player" role="group"')
   .replace(/<img data-sidebar-src="" alt="在线音乐封面"([^>]*)>/,
    (_,attrs)=>'<img alt=""'+attrs.replace(/\s+loading="lazy"/,'')+'>')
@@ -56,20 +58,42 @@ export function removeSidebarCover(html){
 
 const backgroundSizes='(orientation: portrait) 175vh, 100vw';
 const fallbackImage='<img class="journal-hero-art" src="/images/ginka/ocean.webp" srcset="/images/ginka/responsive/ocean-640.webp 640w, /images/ginka/responsive/ocean-960.webp 960w, /images/ginka/ocean.webp 1000w" sizes="'+backgroundSizes+'" alt="" fetchpriority="high" decoding="async">';
-export function addInnerBackdrop(html){
+// Original game scenery, exported as a small, opt-in preview pack.
+export const sectionBackdrops={
+ archives:['archive-ferry',1600,'sunset'],
+ categories:['category-waterfall',1600,'beach'],
+ tags:['tag-windchime',1280,'profile'],
+ links:['links-town',1600,'story-street'],
+ about:['about-summer',1280,'reunion']
+};
+export function addInnerBackdrop(html,file='',available=new Set()){
  const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
  const content=DomUtils.findOne(node=>has(node,'main-inner'),document.children);
  if(!content)return html;
  const masthead=DomUtils.findOne(node=>has(node,'journal-masthead'),content.children);
  const art=masthead&&DomUtils.getChildren(masthead).find(node=>node.name==='img');
- const image=art?html.slice(art.startIndex,art.endIndex+1)
-  .replace(/\s+loading="[^"]*"/,'')
-  .replace(/\bsizes="[^"]*"/,'sizes="'+backgroundSizes+'"')
-  .replace(/^<img(?=\s|>)/,'<img class="journal-hero-art" fetchpriority="high"'):fallbackImage;
+ const section=file.split('/')[0];
+ const selected=sectionBackdrops[section];
+ let image=fallbackImage;
+ if(selected){
+  const [name,width,fallback]=selected;
+  const natural=available.has(name);
+  const src=natural?'/ginka/backdrops/'+name+'-'+width+'.webp':'/images/ginka/'+fallback+(fallback==='story-street'?'.jpg':'.webp');
+  const srcset=natural?' srcset="/ginka/backdrops/'+name+'-960.webp 960w, '+src+' '+width+'w" sizes="'+backgroundSizes+'"':'';
+  image='<img class="journal-hero-art" src="'+src+'"'+srcset+' alt="" fetchpriority="high" decoding="async">';
+ }
  const slot=html.indexOf('>',content.startIndex)+1;
  if(slot<=content.startIndex)throw Error('Missing inner page content root');
- const wall='<div class="journal-cg-wall journal-cg-wall--inner" aria-hidden="true">'+image+'</div>';
- return html.slice(0,slot)+wall+(art?html.slice(slot,art.startIndex)+html.slice(art.endIndex+1):html.slice(slot));
+ const wall='<div class="journal-cg-wall journal-cg-wall--inner" data-section-art="'+(selected?section:'article')+'" aria-hidden="true">'+image+'</div>';
+ const cuts=[];
+ if(art)cuts.push(art);
+ const intro=masthead&&DomUtils.getChildren(masthead).find(node=>node.name==='div');
+ if(intro)cuts.push(...DomUtils.getChildren(intro).filter(node=>has(node,'journal-eyebrow')||node.name==='p'));
+ const related=DomUtils.findOne(node=>has(node,'journal-related'),content.children);
+ const relatedPrompt=related&&DomUtils.getChildren(related).find(node=>node.name==='h2'&&DomUtils.textContent(node).trim()==='继续阅读');
+ if(relatedPrompt)cuts.push(relatedPrompt);
+ for(const cut of cuts.sort((a,b)=>b.startIndex-a.startIndex))html=html.slice(0,cut.startIndex)+html.slice(cut.endIndex+1);
+ return html.slice(0,slot)+wall+html.slice(slot);
 }
 
 export function removeHomeGinkaIntro(html){

@@ -20,3 +20,24 @@
 - [EXACT-PREVIEW.md](EXACT-PREVIEW.md) 说明如何导出原始发布文件做独立参考。它不是本项目的 Astro 产物。
 - 早期实验性的重设计仍可用 npm run build:editorial 单独生成到 dist/，不是迁移产物。
 - 迁移分支不会自动部署或修改现有域名；未经明确授权不发布。
+
+
+### Optional section artwork for the private dialogue preview
+
+The full-window section backgrounds can use five selected WebP pairs from
+`GINKA_DIALOGUE_PACK/backdrops/`. Export each approved scene at 960 pixels
+wide and at the width listed below, preserving the original aspect ratio.
+Only these named derivatives are copied to the preview; do not commit original
+game assets or the rest of the pack. If either size is missing, that section
+uses a distinct existing blog image.
+
+| Section | Filename stem | Game visual index | Large width |
+| --- | --- | --- | --- |
+| Archives | `archive-ferry` | `bgimage2-001` | 1600 |
+| Categories | `category-waterfall` | `bgimage2-076` | 1600 |
+| Tags | `tag-windchime` | `bgimage-005` | 1280 |
+| Links | `links-town` | `bgimage2-006` | 1600 |
+| About | `about-summer` | `cr_event-003` | 1280 |
+
+Use the filename pattern `<stem>-<width>.webp`. The home illustration,
+article reading backdrop, and standalone 404 are independent of these files.
