@@ -129,7 +129,7 @@ try{
  assert.equal(await page.locator('[data-ginka-inline],iframe[src*="/ginka/"]').count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const hit=await side.boundingBox();
- assert.ok(hit.width>=125&&hit.width<=145&&hit.x>230&&hit.y>450);
+ assert.ok(hit.width>=125&&hit.width<=145&&hit.x>195&&hit.x+hit.width<350&&hit.y>450);
  await side.click();await bubble.waitFor();
  const bubbleBox=await bubble.boundingBox();assert.ok(bubbleBox.x>=4&&bubbleBox.x+bubbleBox.width<=390&&bubbleBox.y>0);
  if(out)await page.screenshot({path:path.join(out,'ginka-bubble-mobile.png')});
@@ -166,6 +166,43 @@ try{
   return art.length;
  },Object.values(pack.layers));
  assert.equal(verifiedArt,Object.keys(pack.layers).length);
+ const dock=await browser.newPage({viewport:{width:1440,height:900}});
+ await dock.addInitScript(()=>{const AudioClass=window.Audio;window.Audio=function(){return window.dockAudio=new AudioClass()};});
+ await dock.goto(url+'/');
+ const toolbar=dock.locator('[data-ginka-tools]'),openDock=dock.locator('[data-ginka-toggle]');
+ const canvasDock=dock.locator('[data-ginka-mascot] canvas');
+ const talk=dock.locator('[data-ginka-talk]'),dress=dock.locator('[data-ginka-dress]'),volume=dock.locator('[data-ginka-volume]');
+ assert.equal(await toolbar.isHidden(),true);
+ await openDock.click();await toolbar.waitFor();
+ assert.equal(await toolbar.locator('button svg').count(),3);
+ const toolStyles=await toolbar.locator('button').evaluateAll(buttons=>buttons.map(button=>{
+  const s=getComputedStyle(button);return [s.backgroundColor,s.borderTopWidth,s.boxShadow];
+ }));
+ assert.deepEqual(toolStyles,Array.from({length:3},()=>['rgba(0, 0, 0, 0)','0px','none']));
+ assert.ok((await toolbar.boundingBox()).x>=(await canvasDock.boundingBox()).x+(await canvasDock.boundingBox()).width-1);
+ await talk.click();
+ await dock.locator('[data-ginka-bubble]').waitFor();
+ const first=await canvasDock.getAttribute('data-state');
+ const clip=await dock.locator('[data-ginka-mascot]').getAttribute('data-clip');
+ await dress.click();
+ await dock.waitForFunction(previous=>document.querySelector('[data-ginka-mascot] canvas').dataset.state!==previous,first);
+ assert.equal(await dock.locator('[data-ginka-mascot]').getAttribute('data-clip'),clip);
+ const pref=await dock.evaluate(()=>JSON.parse(localStorage.getItem('ginka-portrait-preference-v1')));
+ assert.equal(pref.form,'child');assert.equal(pref.period,'main');assert.notEqual(pref.dress,'d1');
+ for(const expected of [60,30,0]){
+  await volume.click();assert.equal(await volume.getAttribute('data-level'),String(expected));
+  const audioState=await dock.evaluate(()=>[window.dockAudio.volume,window.dockAudio.muted]);
+  assert.deepEqual(audioState,[expected/100,expected===0]);
+ }
+ if(out)await dock.screenshot({path:path.join(out,'ginka-toolbar-desktop.png')});
+ await dock.setViewportSize({width:390,height:844});
+ assert.ok((await toolbar.boundingBox()).x+42<=390);
+ if(out)await dock.screenshot({path:path.join(out,'ginka-toolbar-mobile.png')});
+ await volume.press('Escape');assert.equal(await toolbar.isHidden(),true);
+ await dock.reload();await openDock.click();await toolbar.waitFor();
+ assert.equal(await volume.getAttribute('data-level'),'0');
+ assert.match(await canvasDock.getAttribute('data-state'),new RegExp('^child_'+pref.dress+'_'));
+ await dock.close();
  const hidpi=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2});
  await hidpi.goto(url+'/');
  await hidpi.locator('[data-ginka-toggle]').click();

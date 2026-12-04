@@ -27,6 +27,7 @@ export default defineConfig({
     const profiles=path.join(out,'ginka','portraits');
     await fs.mkdir(profiles,{recursive:true});
     let defaultProfile;
+    const groups=new Map();
     for(const [form,periods] of Object.entries(data.looks))for(const [period,dresses] of Object.entries(periods))for(const [dress,poses] of Object.entries(dresses)){
       const source=data.lines.filter(l=>data.states[l.state].form===form&&l.period===period);
       if(!source.length||!poses.length)continue;
@@ -37,13 +38,27 @@ export default defineConfig({
       if(!idle||!lines.length)continue;
       const ids=new Set([idle,...lines.map(l=>l.visual)].flatMap(s=>s.layers));
       const layers=Object.fromEntries([...ids].map(id=>[id,data.layers[id]]));
-      const output=JSON.stringify({version:2,idle,lines,layers,forms:{[form]:data.forms[form]}});
-      const key=form+'-'+period+'-'+dress;
-      await fs.writeFile(path.join(profiles,key+'.json'),output);
-      if(key==='child-main-d1')defaultProfile=output;
+      const group=form+'-'+period;
+      const profile={form,period,dress};
+      if(!groups.has(group))groups.set(group,[]);
+      groups.get(group).push({profile,label:data.forms[form].dresses[dress].label,idle,lines,layers,forms:{[form]:data.forms[form]}});
+    }
+    for(const members of groups.values()){
+      const wardrobe=members.map(({profile,label})=>({dress:profile.dress,label}));
+      for(const {label,profile,...entry} of members){
+       const key=[profile.form,profile.period,profile.dress].join('-');
+       const output=JSON.stringify({version:2,...entry,profile,wardrobe});
+       await fs.writeFile(path.join(profiles,key+'.json'),output);
+       if(key==='child-main-d1')defaultProfile=output;
+      }
     }
     if(!defaultProfile)throw Error('No default GINKA portrait profile');
     await fs.writeFile(path.join(out,'ginka','mascot.json'),defaultProfile);
+    const icon=shape=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>';
+    const talk=icon('<path d="M5 4.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M7.5 10.5h.01m4.5 0h.01m4.5 0h.01" stroke-width="2.2"/>');
+    const dress=icon('<path d="M8.5 4.5 5 6 2.5 9.5 6 12l1.5-1.5v9h9v-9L18 12l3.5-2.5L19 6l-3.5-1.5a3.5 3.5 0 0 1-7 0Z"/>');
+    const volume=icon('<path d="M3.5 9h4l4.5-4v14l-4.5-4h-4Z"/><path data-ginka-wave="inner" d="M15.5 9a4 4 0 0 1 0 6"/><path data-ginka-wave="outer" d="M18 6.5a7.5 7.5 0 0 1 0 11"/><path data-ginka-wave="mute" d="m16 10 4 4m0-4-4 4"/>');
+    const tools='<div data-ginka-tools hidden role="group" aria-label="银花操作"><button type="button" data-ginka-talk title="播放下一句对白" aria-label="播放下一句对白">'+talk+'</button><button type="button" data-ginka-dress title="换衣服" aria-label="换衣服">'+dress+'</button><button type="button" data-ginka-volume title="银花语音音量" aria-label="银花语音音量">'+volume+'</button><span data-ginka-status class="ginka-sr" role="status"></span></div>';
     const pages=await fs.readdir(out,{recursive:true});
     for(const rel of pages){
      const file=rel.replaceAll('\\','/');
@@ -51,8 +66,8 @@ export default defineConfig({
      const target=path.join(out,rel),raw=await fs.readFile(target,'utf8');
      const hadLegacy=/<script\b(?=[^>]*\bsrc=["']\/js\/ginka-atri-loader\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/g;
      if(!hadLegacy.test(raw))continue;
-     // Install in the old mascot's slot. There is no panel, iframe, or inserted reading content.
-     const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><div data-ginka-widget><div data-ginka-dock><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div id="atri-message-box" data-ginka-bubble hidden role="status"><span class="atri-message-content"></span><span data-ginka-original lang="ja" hidden></span></div></div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><img src="/images/ginka/butterfly.png" width="24" height="24" alt="" decoding="async"></button></div><script type="module" src="/ginka/mascot.mjs"></script>';
+     // Install in the old mascot's slot without inserting content into the reading flow.
+     const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><div data-ginka-widget><div data-ginka-dock><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div id="atri-message-box" data-ginka-bubble hidden role="status"><span class="atri-message-content"></span><span data-ginka-original lang="ja" hidden></span></div>'+tools+'</div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><img src="/images/ginka/butterfly.png" width="24" height="24" alt="" decoding="async"></button></div><script type="module" src="/ginka/mascot.mjs"></script>';
      await fs.writeFile(target,raw.replace(hadLegacy,portrait));
     }
    }

@@ -1,5 +1,17 @@
 [data-ginka-widget]{--gk-width:min(clamp(176px,20vw,320px),32vh);--gk-ink:#304e67;--gk-paper:#f7fafc;--gk-edge:#afc3d3;--gk-blue:#487b9e;position:fixed;right:12px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:80;width:var(--gk-width);pointer-events:none;line-height:1.55}
 [data-ginka-widget] [hidden]{display:none!important}
+[data-ginka-widget]{--gk-tools-width:42px}
+[data-ginka-dock]:has([data-ginka-tools]:not([hidden])){right:var(--gk-tools-width)}
+[data-ginka-tools]{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:grid;gap:3px;justify-items:center;width:var(--gk-tools-width)}
+[data-ginka-widget] [data-ginka-tools] button{display:grid;place-items:center;width:42px;height:42px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--gk-blue)}
+[data-ginka-tools] button:is(:hover,:active,:focus){background:transparent;box-shadow:none}
+[data-ginka-widget] [data-ginka-tools] button:hover{color:var(--gk-ink)}
+[data-ginka-tools] button:disabled{cursor:default;opacity:.35}
+[data-ginka-tools] svg{width:23px;height:23px;pointer-events:none}
+[data-ginka-volume] [data-ginka-wave=mute],[data-ginka-volume][data-level="0"] [data-ginka-wave]:not([data-ginka-wave=mute]),[data-ginka-volume][data-level="30"] [data-ginka-wave=outer]{display:none}
+[data-ginka-volume][data-level="0"] [data-ginka-wave=mute]{display:inline}
+.ginka-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:440px){[data-ginka-tools]{gap:0}[data-ginka-tools] button{height:36px}}
 [data-ginka-widget] button{pointer-events:auto;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
 [data-ginka-mascot]{display:block;width:100%;height:auto;margin:0 0 5px;padding:0;border:0;background:transparent;box-shadow:none;line-height:0}
 @media(max-width:1000px) and (min-width:701px){[data-ginka-widget]{--gk-width:clamp(144px,19vw,185px)}}
@@ -24,6 +36,7 @@ body [data-ginka-dock] [data-ginka-original]{display:block;margin-top:3px;font-s
 body.sidebar-active [data-ginka-widget]{visibility:hidden}
 @media(min-width:1440px){
  body:has(.journal-outline) [data-ginka-widget]:has([aria-expanded=true]){left:12px;right:auto}
+ body:has(.journal-outline) [data-ginka-dock]:has([data-ginka-tools]:not([hidden])){right:auto}
  body:has(.journal-outline) [data-ginka-dock] #atri-message-box{left:0;right:auto}
  body:has(.journal-outline) [data-ginka-dock] #atri-message-box::after{left:35px}
 }

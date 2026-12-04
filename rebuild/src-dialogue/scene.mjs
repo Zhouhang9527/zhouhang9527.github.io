@@ -2,8 +2,8 @@ import {getPortrait,setPortrait} from './preference.mjs';
 import {lookFor,periods} from './period.mjs';
 const assetPath='/ginka-pack/';
 const lookup=(root,s)=>root.querySelector('#'+s);
-export function renderer(canvas,layers,forms,{load,displayWidth}={}){
- const front=canvas.getContext('2d'),cache=new Map(), back=document.createElement('canvas');back.width=canvas.width;back.height=canvas.height;
+export function renderer(canvas,layers,forms,{load,displayWidth,stageWidth=canvas.width,stageHeight=canvas.height}={}){
+ const front=canvas.getContext('2d'),cache=new Map(), back=document.createElement('canvas');back.width=stageWidth;back.height=stageHeight;
  const scratch=back.getContext('2d'); if(!front||!scratch)throw Error('Canvas 2D unavailable');
  load??=(path=>{const i=new Image();i.src=path;return i.decode().then(()=>i)});
  // Preserve original layer coordinates, then filter the finished frame
@@ -21,8 +21,9 @@ export function renderer(canvas,layers,forms,{load,displayWidth}={}){
   if(canvas.width!==target||canvas.height!==height){canvas.width=target;canvas.height=height;}
   front.imageSmoothingQuality='high';front.globalCompositeOperation='copy';front.drawImage(src,0,0,target,height);front.globalCompositeOperation='source-over';
  }
+ let watch;
  if(displayWidth&&typeof ResizeObserver!=='undefined'){
-  const watch=new ResizeObserver(()=>{if(painted&&canvas.getBoundingClientRect().width>0&&canvas.width!==targetWidth())present();});
+  watch=new ResizeObserver(()=>{if(painted&&canvas.getBoundingClientRect().width>0&&canvas.width!==targetWidth())present();});
   watch.observe(canvas,{box:'device-pixel-content-box'});
  }
  function image(id){
@@ -38,6 +39,7 @@ export function renderer(canvas,layers,forms,{load,displayWidth}={}){
  return {
   preload(state){return state?prepare(state):Promise.resolve([])},
   cancel(){++revision},
+  dispose(){++revision;watch?.disconnect();},
   async show(state,commit){
    const token=++revision, images=await prepare(state);
    if(token!==revision)return false;
