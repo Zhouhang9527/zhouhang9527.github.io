@@ -3,19 +3,41 @@ import config from '../../config/site.json';
 const g = config.giscus;
 ---
 <section class="comments" aria-labelledby="comments-title" data-comments data-config={JSON.stringify(g)} data-pagefind-ignore>
-  <h2 id="comments-title">评论</h2>
-  <p role="status" data-comment-note>通过 GitHub Discussions 参与讨论。</p>
-  <div class="comment-actions">
-    <button type="button" data-comments-load aria-controls="comment-widget" hidden>加载评论</button>
-    <a data-comment-link href={'https://github.com/'+g.repo+'/discussions'}>在 GitHub 查看 ↗</a>
-  </div>
+  <header class="comment-head">
+    <div class="comment-intro">
+      <h2 id="comments-title">评论</h2>
+      <p role="status" data-comment-note>通过 GitHub Discussions 参与讨论。</p>
+    </div>
+    <div class="comment-actions">
+      <button type="button" data-comments-load aria-controls="comment-widget" hidden>加载评论</button>
+      <a data-comment-link href={'https://github.com/'+g.repo+'/discussions'}>在 GitHub 查看 ↗</a>
+    </div>
+  </header>
   <div id="comment-widget" data-comments-body></div>
 </section>
 <script>import '../runtime/comments';</script>
 <style>
-  .comment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1rem; }
-  .comment-actions :is(button,a) { min-height: 44px; }
-  .comment-actions a { display: inline-flex; align-items: center; }
-  .comment-actions button[aria-disabled=true] { color: var(--muted); cursor: wait; }
-  #comment-widget:not(:empty) { margin-block-start: .8rem; }
+  .comments { padding:0; border-top:2px solid var(--ink); }
+  .comment-head {
+    position:relative; isolation:isolate; display:flex; align-items:end; justify-content:space-between;
+    gap:8px clamp(14px,2.6vw,32px); flex-wrap:wrap; min-height:90px;
+    padding:11px clamp(10px,2.2vw,24px) 9px; background:var(--surface); border-bottom:1px solid var(--line);
+  }
+  .comment-head::after {
+    content:''; position:absolute; inset:0 0 0 auto; width:min(185px,46%);
+    background:url('/covers/ginka-backlog.webp') right 10% / auto 155% no-repeat;
+    mask-image:linear-gradient(90deg,transparent,#000 57%); opacity:.36; filter:invert(1); pointer-events:none; z-index:-1;
+  }
+  :global(html[data-theme=night]) .comment-head::after { opacity:.82; filter:none; }
+  .comment-intro { min-width:0; align-self:center; }
+  .comment-intro h2 { font:700 clamp(22px,2.8vw,30px)/1.22 var(--serif); letter-spacing:.04em; }
+  .comment-intro p { color:var(--muted); font-size:13px; line-height:1.55; margin:.3rem 0 0; }
+  .comment-actions { display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px; }
+  .comment-actions :is(button,a) { min-height:44px; font-size:13px; white-space:nowrap; }
+  .comment-actions a { display:inline-flex; align-items:center; }
+  .comment-actions button { border-radius:0; background:var(--soft); color:var(--accent); }
+  .comment-actions button[aria-disabled=true] { color:var(--muted); cursor:wait; }
+  #comment-widget:not(:empty) { margin-block-start:.8rem; }
+  @media(max-width:525px){.comment-head{padding-block:10px 7px}.comment-head::after{width:37%;background-size:auto 125%}}
+  @media(forced-colors:active){.comment-head::after{display:none}}
 </style>

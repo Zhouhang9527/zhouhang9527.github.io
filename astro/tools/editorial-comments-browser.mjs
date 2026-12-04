@@ -19,9 +19,10 @@ try {
  const button=comments.locator('[data-comments-load]');
  const frame=comments.locator('iframe.giscus-frame');
  const themeButton=page.locator('[data-theme-cycle]');
- let boots=0, widgets=0;
+ let boots=0, widgets=0, texture=false;
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{if(r.ok()&&r.url().endsWith('/covers/ginka-backlog.webp'))texture=true;});
  await page.route('**/*',route=>{
   const url=new URL(route.request().url());
   if(url.origin===origin)return route.continue();
@@ -55,6 +56,9 @@ try {
  await page.goto(base+'/about/');
  await button.waitFor();
  assert.equal(boots,0);
+ assert.equal(texture,true);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await comments.locator('.comment-head').screenshot({path:folder+'/comment-header-idle-mobile.jpg',type:'jpeg',quality:90});
  await button.click();
  await button.filter({hasText:'重试评论'}).waitFor();
  assert.equal(await frame.count(),0);
@@ -143,7 +147,7 @@ try {
    await stylesheet('giscus-moonlit.css').waitFor({state:'attached'});
    await transcript.waitFor();
    await live.waitForFunction(()=>document.querySelector('iframe.giscus-frame')?.getBoundingClientRect().height>=380);
-   await widget.evaluate(el=>el.scrollIntoView({block:'start'}));
+   await live.locator('.comment-head').evaluate(el=>el.scrollIntoView({block:'start'}));
    await live.screenshot({path:folder+'/live-'+width+'-night.jpg',type:'jpeg',quality:88});
    await toggle.click();
    await stylesheet('giscus-day.css').waitFor({state:'attached'});
@@ -183,7 +187,7 @@ try {
     assert.ok([paper.entry,paper.author,paper.heading,paper.composer,paper.login].every(v=>v>=4.5),JSON.stringify(paper));
     console.log('Day theme contrast:',paper);
    }
-   await widget.evaluate(el=>el.scrollIntoView({block:'start'}));
+   await live.locator('.comment-head').evaluate(el=>el.scrollIntoView({block:'start'}));
    await live.screenshot({path:folder+'/live-'+width+'-day.jpg',type:'jpeg',quality:88});
    await live.close();
    console.log('Live read-only about/ discussion and both themes at '+width);
