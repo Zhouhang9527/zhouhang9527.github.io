@@ -16,7 +16,7 @@
 ## 验收
 
 - npm run verify:baseline 检查当前迁移产物与目前保存的线上原版是否相同。日常改版后不要求它继续等于旧快照。
-- npm run verify:live 进行实际浏览器对照；需要可用的 Playwright Chromium（或设置 EDITORIAL_TEST_CHROME）和 Python HTTP 测试服务器。CI 使用 --offline，不依赖线上响应。
+- npm run verify:live 进行实际浏览器对照；需要可用的 Playwright Chromium（或设置 EDITORIAL_TEST_CHROME）和 Python HTTP 测试服务器。CI 使用 --offline，不依赖线上响应。移动端目录与图片、代码展开/换行/复制、站内换页时保留同一播放器也有自动化回归；播放回归使用静音测试音源。
 - [EXACT-PREVIEW.md](EXACT-PREVIEW.md) 说明如何导出原始发布文件做独立参考。它不是本项目的 Astro 产物。
 - 早期实验性的重设计仍可用 npm run build:editorial 单独生成到 dist/，不是迁移产物。
 - 迁移分支不会自动部署或修改现有域名；未经明确授权不发布。

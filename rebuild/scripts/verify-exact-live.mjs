@@ -4,6 +4,7 @@ import {createServer} from 'node:net';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {chromium} from 'playwright';
+import {verifyReader,verifyMusic} from './verify-live-interactions.mjs';
 import manifest from '../../site-source/pages.json' with {type:'json'};
 
 const [reference,...flags]=process.argv.slice(2);
@@ -88,6 +89,9 @@ try{
   await page.close();
  }
  if(!offline)assert.deepEqual(interactions[0],interactions[1],'Search result parity');
+ await verifyReader(b,host,'/'+full(article));
+ await verifyMusic(b,host);
+ console.log('Verified mobile no-script contents and image, code expansion/wrap/copy, and uninterrupted in-page music navigation using a silent fixture.');
  if(offline)console.log('Verified all local routes, desktop/mobile layouts, menu, search and tag filter.');
  else console.log('Matched 65 accessible local routes, live version, 4 live assets, 8 sets of browser measurements, menu, search and tag-filter interactions.');
 }finally{await b?.close();server.kill();}
