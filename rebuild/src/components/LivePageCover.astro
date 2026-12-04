@@ -1,0 +1,14 @@
+---
+import '../styles/live-sections.css';
+interface Props {title:string; subtitle:string; label:string; art?:{src:string;srcset?:string}}
+const {title,subtitle,label,art}=Astro.props;
+---
+<header class="page-cover">
+ <div>
+  <a href="/" class="breadcrumb">GINKA / mm9527</a>
+  <p class="label">{label}</p>
+  <h1>{title}</h1>
+  <p>{subtitle}</p>
+ </div>
+ {art&&<img src={art.src} srcset={art.srcset} sizes={art.srcset?'(max-width:640px) 268px, 389px':undefined} alt="" decoding="async"/>}
+</header>

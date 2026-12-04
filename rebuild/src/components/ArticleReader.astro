@@ -1,0 +1,73 @@
+---
+import {render} from 'astro:content';
+import type {CollectionEntry} from 'astro:content';
+import {key,link} from '../lib/content';
+import ReaderContents from './ReaderContents.astro';
+import '../styles/reader.css';
+interface Props {post:CollectionEntry<'posts'>;older?:CollectionEntry<'posts'>;newer?:CollectionEntry<'posts'>}
+const {post,older,newer}=Astro.props;
+const {data}=post;
+const {Content,headings}=await render(post);
+const sections=headings.filter(h=>h.depth>=2&&h.depth<=6);
+---
+<article class="reader" aria-labelledby="article-title">
+ <div class="reader-title" data-pagefind-body>
+  <div class="reader-meta" data-pagefind-ignore><a href="/archives/">文章归档</a>
+   {data.categories.map((label,i)=><a data-pagefind-meta={i===0?'category':undefined} href={link('categories/'+key(label))}>{label}</a>)}
+   <time datetime={data.published}>{data.day}</time>
+  </div>
+  <h1 id="article-title" data-pagefind-meta="title">{data.title}</h1>
+  {data.description&&<p class="reader-intro">{data.description}</p>}
+ </div>
+ <div class:list={['reader-grid',{'has-contents':sections.length>0}]}>
+  {sections.length>0&&<details class="reader-mobile-toc"><summary>文章目录 <span>{sections.length} 节</span></summary><ReaderContents headings={sections}/></details>}
+  <div class="prose" data-reader-body data-pagefind-body><Content/></div>
+  {sections.length>0&&<aside class="reader-sidebar" aria-label="当前文章的章节">
+   <p class="reader-contents-title">文章目录</p><ReaderContents headings={sections}/>
+  </aside>}
+ </div>
+ <div class="reader-ending">
+  {data.tags.length>0&&<nav aria-label="文章标签" class="reader-tags">{data.tags.map(label=><a href={link('tags/'+key(label))}>{label}</a>)}</nav>}
+  {(newer||older)&&<nav aria-label="相邻文章" class="reader-neighbors">
+   {newer&&<a href={link(newer.data.route)}><small>上一篇</small>{newer.data.title}</a>}
+   {older&&<a href={link(older.data.route)}><small>下一篇</small>{older.data.title}</a>}
+  </nav>}
+ </div>
+</article>
+<script>
+ for(const pre of document.querySelectorAll<HTMLPreElement>('[data-reader-body] pre')){
+   const code=pre.querySelector('code');
+   if(!code)continue;
+   const bar=document.createElement('div');
+   bar.className='code-tools';
+   const lang=document.createElement('span');
+   lang.className='code-language';
+   lang.textContent=pre.dataset.language??code.className.split(' ').find(x=>x.startsWith('language-'))?.slice(9)??'代码';
+   const controls=document.createElement('div');
+   controls.className='code-actions';
+   const wrap=document.createElement('button');
+   wrap.type='button';wrap.textContent='换行';wrap.setAttribute('aria-pressed','false');
+   wrap.addEventListener('click',()=>{
+     const enable=pre.classList.toggle('code-wrap');
+     wrap.setAttribute('aria-pressed',String(enable));
+     if(enable)pre.scrollLeft=0;
+   });
+   controls.append(wrap);
+   if(navigator.clipboard?.writeText){
+     const copy=document.createElement('button');
+     const status=document.createElement('span');
+     status.className='code-feedback';status.setAttribute('aria-live','polite');
+     copy.type='button';copy.textContent='复制';
+     let timer:ReturnType<typeof setTimeout>;
+     copy.addEventListener('click',async()=>{
+       clearTimeout(timer);
+       try {await navigator.clipboard.writeText(code.textContent??'');status.textContent='已复制';}
+       catch {status.textContent='复制失败，请手动选取';}
+       timer=setTimeout(()=>{status.textContent='';},1800);
+     });
+     controls.append(status,copy);
+   }
+   bar.append(lang,controls);
+   pre.before(bar);
+ }
+</script>
