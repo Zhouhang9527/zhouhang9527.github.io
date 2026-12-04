@@ -81,7 +81,7 @@ export function removeSidebarCover(html){
 }
 
 const backgroundSizes='(orientation: portrait) 175vh, 100vw';
-const fallbackImage='<img class="journal-hero-art" src="/images/ginka/ocean.webp" srcset="/images/ginka/responsive/ocean-640.webp 640w, /images/ginka/responsive/ocean-960.webp 960w, /images/ginka/ocean.webp 1000w" sizes="'+backgroundSizes+'" alt="" fetchpriority="high" decoding="async">';
+const fallbackImage='<img class="journal-hero-art" src="/images/ginka/ocean.webp" width="1280" height="720" srcset="/images/ginka/responsive/ocean-640.webp 640w, /images/ginka/responsive/ocean-960.webp 960w, /images/ginka/ocean.webp 1000w" sizes="'+backgroundSizes+'" alt="" fetchpriority="high" decoding="async">';
 // Original game scenery, exported as a small, opt-in preview pack.
 export const sectionBackdrops={
  archives:['archive-ferry',1600,'sunset'],
@@ -104,7 +104,8 @@ export function addInnerBackdrop(html,file='',available=new Set()){
   const natural=available.has(name);
   const src=natural?'/ginka/backdrops/'+name+'-'+width+'.webp':'/images/ginka/'+fallback+(fallback==='story-street'?'.jpg':'.webp');
   const srcset=natural?' srcset="/ginka/backdrops/'+name+'-960.webp 960w, '+src+' '+width+'w" sizes="'+backgroundSizes+'"':'';
-  image='<img class="journal-hero-art" src="'+src+'"'+srcset+' alt="" fetchpriority="high" decoding="async">';
+  const [w,h]=natural?[width,width*9/16]:fallback==='story-street'?[577,325]:[1280,720];
+  image='<img class="journal-hero-art" src="'+src+'" width="'+w+'" height="'+h+'"'+srcset+' alt="" fetchpriority="high" decoding="async">';
  }
  const slot=html.indexOf('>',content.startIndex)+1;
  if(slot<=content.startIndex)throw Error('Missing inner page content root');
@@ -139,7 +140,7 @@ export function refineArticleChrome(html){
  const patches=[[metaClose,metaClose,stats],[duplicated.startIndex,duplicated.endIndex+1,''],[nav.startIndex,nav.endIndex+1,back]];
  for(const [start,end,markup] of patches.sort((a,b)=>b[0]-a[0]))html=html.slice(0,start)+markup+html.slice(end);
  return html.replace('<div class="comments giscus-container"></div>',
-  '<section class="journal-discussion" aria-labelledby="journal-comments-title"><h2 id="journal-comments-title">评论</h2><div class="comments giscus-container"></div></section>');
+  '<section class="journal-discussion" aria-labelledby="journal-comments-title"><h2 class="journal-discussion-title" id="journal-comments-title">评论</h2><div class="comments giscus-container"></div></section>');
 }
 
 export function removeHomeGinkaIntro(html){

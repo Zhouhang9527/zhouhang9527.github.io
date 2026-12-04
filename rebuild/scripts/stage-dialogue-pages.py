@@ -11,13 +11,20 @@ def git(root, *args):
 
 def stage(built, target, revision):
     def copy(relative):
-        src, dst = built / relative, target / relative
+        src = built / relative
+        dst = target / (relative[:-4]+'.js' if relative.endswith('.mjs') else relative)
         if not src.is_file() or not src.resolve().is_relative_to(built):
             raise ValueError(f'Missing or invalid build output: {relative}')
         if not dst.resolve().is_relative_to(target):
             raise ValueError(f'Outside Pages checkout: {relative}')
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
+        if relative.endswith(('.mjs','.html')):
+            text = src.read_text(encoding='utf8')
+            # Publish modules with the broadly supported .js MIME type, retaining type=module.
+            text = re.sub(r'((?:/ginka/|\./)[a-z-]+)\.mjs(?=["\x27])',r'\1.js',text)
+            dst.write_text(text, encoding='utf8', newline='\n')
+        else:
+            shutil.copyfile(src, dst)
 
     if git(target, 'status', '--porcelain'):
         raise ValueError('Pages staging checkout must be clean')
