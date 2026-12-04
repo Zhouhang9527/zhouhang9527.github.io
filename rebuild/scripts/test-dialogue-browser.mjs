@@ -197,6 +197,10 @@ try{
  assert.equal(await mark(),previous);assert.equal(await pixels(),before);
  const article='/2026/03/20/va-to-pa-walk/';
  await page.goto(url+article);
+ assert.equal(await page.locator('.journal-reader-back a').getAttribute('href'),'/archives/');
+ assert.equal(await page.locator('.journal-post-meta').count(),0);
+ assert.equal(await page.locator('.post-meta [data-reading-stats]').count(),1);
+ assert.equal(await page.locator('.post-meta time[itemprop=dateModified]').count(),1);
  const side=page.locator('[data-ginka-mascot]');
  assert.equal(await side.isHidden(),true);
  await page.locator('[data-ginka-toggle]').click(); await side.locator('canvas[data-state]').waitFor();

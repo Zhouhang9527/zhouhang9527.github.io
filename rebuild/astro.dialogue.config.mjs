@@ -5,7 +5,7 @@ import path from 'node:path';
 import live from './astro.live.config.mjs';
 import {lookFor} from './src-dialogue/period.mjs';
 import {copyLiveAssets} from './scripts/live-assets.mjs';
-import {simplifyHomeFeed,simplifyHomeCover,simplifyHomeProfile,removePublicationBadge,removeSidebarCover,addInnerBackdrop,sectionBackdrops,removeHomeGinkaIntro} from './src-dialogue/home-feed.mjs';
+import {simplifyHomeFeed,simplifyHomeCover,simplifyHomeProfile,removePublicationBadge,removeSidebarCover,addInnerBackdrop,sectionBackdrops,refineArticleChrome,removeHomeGinkaIntro} from './src-dialogue/home-feed.mjs';
 const out=fileURLToPath(new URL('./dist-dialogue/',import.meta.url));
 const pack=process.env.GINKA_DIALOGUE_PACK;
 if(!pack||!path.isAbsolute(pack))throw Error('Set GINKA_DIALOGUE_PACK to an absolute private pack path.');
@@ -86,6 +86,7 @@ export default defineConfig({
      let page=removeSidebarCover(raw.replace(hadLegacy,portrait));
      if(file==='index.html'||/^page\/\d+\/index\.html$/.test(file))page=removePublicationBadge(simplifyHomeProfile(page));
      if(file==='about/index.html')page=page.replaceAll('，主要学习逆向工程与二进制安全。这个博客用来整理','。这个博客用来整理');
+     if(/^20\d\d\/\d\d\/\d\d\//.test(file))page=refineArticleChrome(page);
      await fs.writeFile(target,file==='index.html'?removeHomeGinkaIntro(simplifyHomeCover(simplifyHomeFeed(page))):addInnerBackdrop(page,file,availableBackdrops));
     }
    }

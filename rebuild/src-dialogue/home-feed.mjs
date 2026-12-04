@@ -122,6 +122,25 @@ export function addInnerBackdrop(html,file='',available=new Set()){
  return file==='archives/index.html'?result.replace('aria-label="内容索引"><a href="/archives/">','aria-label="内容索引"><a href="/archives/" aria-current="page">'):result;
 }
 
+export function refineArticleChrome(html){
+ const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
+ const main=DomUtils.findOne(node=>has(node,'main-inner')&&has(node,'post'),document.children);
+ if(!main)return html;
+ const find=(name)=>DomUtils.findOne(node=>has(node,name),main.children);
+ const nav=find('journal-reading-nav'), duplicated=find('journal-post-meta'), meta=find('post-meta');
+ if(!nav||!duplicated||!meta)return html;
+ const reading=DomUtils.findOne(node=>Object.hasOwn(node.attribs??{},'data-reading-stats'),duplicated.children);
+ const archive=DomUtils.getChildren(nav).find(node=>node.attribs?.href==='/archives/');
+ if(!reading||!archive)return html;
+ const stats='<span class="post-meta-item journal-reading-stat" data-reading-stats></span>';
+ const metaClose=html.lastIndexOf('</div>',meta.endIndex);
+ if(metaClose<=meta.startIndex)return html;
+ const back='<nav class="journal-reading-nav journal-reader-back" aria-label="阅读导航"><a href="/archives/"><span aria-hidden="true">←</span> 返回归档</a></nav>';
+ const patches=[[metaClose,metaClose,stats],[duplicated.startIndex,duplicated.endIndex+1,''],[nav.startIndex,nav.endIndex+1,back]];
+ for(const [start,end,markup] of patches.sort((a,b)=>b[0]-a[0]))html=html.slice(0,start)+markup+html.slice(end);
+ return html;
+}
+
 export function removeHomeGinkaIntro(html){
  const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
  const block=DomUtils.findOne(node=>node.attribs?.id==='ginka-scenes',document.children);
