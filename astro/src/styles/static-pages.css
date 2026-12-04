@@ -1,0 +1,64 @@
+.static-page .page-heading {
+  max-width: 47rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.page-identity {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--muted);
+  font: italic 1rem Georgia, serif;
+}
+.page-identity img, .author-profile img {
+  border: 1px solid var(--line);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.static-page .prose { max-width: 47rem; }
+.static-page .prose > h2 {
+  margin-block-start: 1.7rem;
+  padding-bottom: .42em;
+}
+.static-page .prose > h2:first-child { margin-block-start: .7rem; }
+.static-page .prose :is(.journal-contact-grid,.links-container) { margin-block: .8rem 1.15rem; }
+.static-page .journal-contact-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 16rem),1fr)); gap: .75rem; }
+.static-page .journal-contact-card {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .18rem .85rem;
+  padding: .6rem .75rem;
+  min-height: 44px;
+  border-block: 1px solid var(--line-soft);
+  background: var(--paper);
+}
+.static-page .journal-contact-card strong { font-size: .9rem; }
+.static-page .journal-contact-card span { color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.static-page .link-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .85rem;
+  align-items: center;
+  padding: .85rem 0;
+  border-block-end: 1px solid var(--line-soft);
+}
+.static-page .link-avatar img { display: block; width: 46px; height: 46px; padding: 5px; background: var(--surface); border: 1px solid var(--line-soft); object-fit: contain; }
+.static-page .link-info h3 { margin: 0 0 .2rem; font: 680 1.11rem/1.4 var(--sans); }
+.static-page .link-info p { margin: 0; color: var(--muted); font-size: .92rem; }
+.static-page .prose table { display: table; width: 100%; table-layout: fixed; font-size: .92rem; }
+.static-page .prose table :is(th, td) { padding: .48rem .7rem; text-align: left; }
+.static-page .prose table :is(th, td):first-child { width: 5.35rem; word-break: keep-all; }
+.static-page .reader-end { max-width: 47rem; }
+.author-profile { display: flex; align-items: center; gap: .75rem; margin-block: .65rem; }
+.author-profile .author-name { margin: 0; }
+.author-profile img { width: 42px; height: 42px; }
+@media (max-width: 449px) {
+  .page-identity span { display: none; }
+  .page-identity img { width: 45px; height: 45px; }
+  .static-page .journal-contact-grid { grid-template-columns: minmax(0,1fr); gap: .4rem; }
+  .static-page .prose table :is(th,td):first-child { width: 4.2rem; }
+}

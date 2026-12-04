@@ -18,7 +18,7 @@ comments: false
 
 欢迎通过邮件联系我，附上网站名称、地址、简介和图标即可。
 
-<a class="journal-contact-card" href="mailto:3050055132@qq.com"><strong>联系 mm9527 ↗</strong><span>3050055132@qq.com</span></a>
+<div class="journal-contact-grid"><a class="journal-contact-card" href="mailto:3050055132@qq.com"><strong>联系 mm9527 ↗</strong><span>3050055132@qq.com</span></a></div>
 
 ## 本站信息
 

@@ -25,8 +25,8 @@ button{padding:.45em .85em}button:hover{border-color:var(--accent)}
 .masthead nav a[aria-current],.masthead nav a:hover{border-bottom-color:var(--accent)}
 .head-tools{justify-content:flex-end;gap:14px}.head-tools svg{width:20px;margin-right:5px}.head-tools button{border:0;background:none;padding:1px 3px;font-size:20px}.settings-link{font-size:20px!important}
 .homepage{padding-block:35px 65px}
-.feature{display:grid;grid-template-columns:33% 67%;position:relative;min-height:clamp(263px,30vw,366px);isolation:isolate;background:var(--hero);border:1px solid var(--line);overflow:hidden}
-.feature-copy{position:relative;z-index:2;padding:clamp(26px,5vw,74px) 0 clamp(24px,4vw,63px) clamp(26px,5vw,78px);align-self:center}
+.feature{display:grid;grid-template-columns:33% 67%;position:relative;min-height:clamp(250px,26vw,324px);isolation:isolate;background:var(--hero);border:1px solid var(--line);overflow:hidden}
+.feature-copy{position:relative;z-index:2;padding:clamp(26px,4vw,56px) 0 clamp(24px,3vw,46px) clamp(26px,5vw,78px);align-self:center}
 .feature-author{font:italic 16px Georgia,serif;color:var(--accent);margin:0 0 12px;letter-spacing:.12em}
 .feature h1{font:400 clamp(46px,6vw,84px)/.96 Georgia,serif;letter-spacing:.065em;margin:0 0 17px}
 .feature-intro{font:600 clamp(14px,1.32vw,18px)/1.65 var(--serif);margin:0 0 20px;color:var(--muted)}
@@ -34,6 +34,7 @@ button{padding:.45em .85em}button:hover{border-color:var(--accent)}
 .text-link span{margin-left:.6em}
 .feature-image{position:relative;min-width:0;min-height:100%;background-image:var(--feature-day);background-size:cover;background-position:center 49%;mask-image:linear-gradient(90deg,transparent 0%,#000 16%)}
 [data-theme=night] .feature-image{background-image:var(--feature-night)}
+.feature-image[data-authored]{background-position:center 27%}
 .art-credit{position:absolute;right:12px;bottom:9px;color:#fff;background:#10202a9e;padding:0 5px;font-size:10px;letter-spacing:.04em;z-index:2}
 .home-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(168px,256px);gap:clamp(34px,6.2vw,102px);margin-top:38px}
 .section-title{display:flex;justify-content:space-between;align-items:baseline;gap:1em;border-bottom:1px solid var(--line);padding-bottom:10px}

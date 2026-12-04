@@ -2,6 +2,11 @@
   "version": 1,
   "notice": "Reviewed article media, site identity, blog-created cover and licensed typography only. New media require source review and an explicit hash update; original game resources are never staged.",
   "files": {
+    "source/images/nssctf.ico": {
+      "sha256": "1052b12c5f95ab76119f0f04f478c0d4d05dfa2f9bf3d68fbf295545119922f4",
+      "bytes": 67646,
+      "basis": "NSSCTF site icon already linked and published on the legacy blog; byte-for-byte verified against deployed history"
+    },
     "source/images/ginka-desk-insert.svg": {
       "sha256": "9a4a92d6c4fe9d153f7c54ffe60a22b6b25a2f6b86fa692b403565adf09c2325",
       "bytes": 4081,

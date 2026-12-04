@@ -1,0 +1,15 @@
+---
+import CommentArea from './CommentArea.astro';
+import {config} from '../lib/site';
+import '../styles/static-pages.css';
+interface Props {title: string; kind: 'about' | 'links'}
+const {title, kind} = Astro.props;
+---
+<section class="frame page-section static-page" data-profile-page={kind}>
+  <header class="page-heading">
+    <h1>{title}</h1>
+    {kind === 'about' && <div class="page-identity" aria-hidden="true"><span>{config.author}</span><img src="/images/avatar.jpg" alt="" width="60" height="60" decoding="async"/></div>}
+  </header>
+  <article class="prose"><slot/></article>
+  {kind === 'about' && <div class="reader-end"><CommentArea/></div>}
+</section>

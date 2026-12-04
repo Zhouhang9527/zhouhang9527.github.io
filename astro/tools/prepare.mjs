@@ -19,7 +19,9 @@ function copy(source,dest,review=false){
  if(review&&refs.files[source]?.sha256!==createHash('sha256').update(bytes).digest('hex'))throw Error('Unreviewed media '+source);
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);
 }
-for(const known of ['source/images/avatar.png','source/CNAME'])if(tracked.has(known))copy(known,'public/'+known.slice(7),known.endsWith('.png'));
+for(const known of ['source/images/avatar.png','source/images/nssctf.ico','source/CNAME'])if(tracked.has(known))copy(known,'public/'+known.slice(7),known.startsWith('source/images/'));
+// The legacy avatar source is already JPEG data, despite the original .png name.
+for (const name of ['avatar.jpg','favicon.jpg']) copy('source/images/avatar.png','public/images/'+name,true);
 for(const css of ['giscus-day.css','giscus-moonlit.css'])if(tracked.has('source/css/'+css))copy('source/css/'+css,'public/css/'+css);
 const known=legacyPostRoutes(paths), seen=new Set();
 const encode=value=>value.split('/').map(encodeURIComponent).join('/');
