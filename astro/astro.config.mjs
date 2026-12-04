@@ -25,5 +25,5 @@ export default defineConfig({
  site:'https://www.mm9527.top',output:'static',trailingSlash:'always',compressHTML:true,devToolbar:{enabled:false},
  vite:{plugins:[localArt,localMascot()]},
  markdown:{processor:unified({remarkPlugins:[remarkBreaks,remarkMath],rehypePlugins:[legacyHeadings,rehypeKatex,editorialMedia],gfm:true}),
- shikiConfig:{themes:{light:'github-light',dark:'github-dark-dimmed'},defaultColor:false}}
+ shikiConfig:{themes:{light:'github-light-high-contrast',dark:'github-dark-high-contrast'},defaultColor:false}}
 });
