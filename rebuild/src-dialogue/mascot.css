@@ -441,3 +441,17 @@ body .main-inner.post .journal-code-toolbar button.journal-code-wrap[aria-presse
  body .main-inner.post>.journal-reader-back{margin-bottom:2px}
  body .main-inner.post:has(>.journal-reader-back) .post-meta-item-icon{margin-right:2px}
 }
+
+
+/* The comment frame stays untouched; its outer panel matches the reading page. */
+body .main-inner.post .journal-discussion{
+ margin:20px 0 0;padding:clamp(16px,3.2vw,34px);
+ border:1px solid #cddde9;border-radius:12px;background:#f7fbfff2;color:#2c465f;
+}
+body .main-inner.post .journal-discussion h2{
+ margin:0 0 9px;font-size:19px;line-height:1.4;color:inherit;
+}
+body .main-inner.post .journal-discussion .giscus-container{
+ margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
+}
+body .main-inner.post .journal-discussion .giscus-frame{width:100%;max-width:100%;display:block}
