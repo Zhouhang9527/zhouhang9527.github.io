@@ -1,4 +1,72 @@
 ---
 import Site from '../layouts/Site.astro';
 ---
-<Site title="找不到页面" noindex><section class="frame page-section error-page"><p class="feature-author">404</p><h1>找不到页面</h1><p>链接可能已经变动。可以搜索文章标题，或返回首页。</p><nav class="section-nav"><a href="/">返回首页</a><a href="/search/">搜索文章</a></nav></section></Site>
+<Site title="找不到页面" noindex>
+  <section class="frame lost-page" aria-labelledby="lost-title">
+    <div class="lost-layout">
+      <div class="lost-copy">
+        <p class="lost-number" aria-hidden="true">404</p>
+        <h1 id="lost-title">找不到页面</h1>
+        <p class="lost-intro">链接可能已变更，或者网址有误。</p>
+        <form role="search" class="lost-search" action="/search/" method="get">
+          <label for="lost-query">搜索文章</label>
+          <div class="lost-controls">
+            <input id="lost-query" type="search" name="q" placeholder="输入标题或关键词"
+              required maxlength="160" autocomplete="off" enterkeyhint="search"/>
+            <button type="submit">搜索</button>
+          </div>
+        </form>
+        <noscript><style is:inline>.lost-search{display:none!important}</style></noscript>
+        <nav class="lost-links" aria-label="其他浏览方式">
+          <a href="/archives/">浏览归档 <span aria-hidden="true">↗</span></a>
+          <a href="/">返回首页 <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+      <div class="lost-art" aria-hidden="true"></div>
+    </div>
+  </section>
+</Site>
+<style>
+  :global(body:has(.lost-page)) { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; }
+  :global(body:has(.lost-page) > main) { flex:1; min-width:0; }
+  .lost-page { padding-block:clamp(28px,6vw,84px) clamp(38px,6vw,78px); }
+  .lost-layout {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+    min-height:390px; border-block:1px solid var(--line);
+  }
+  .lost-copy { padding:clamp(25px,4.3vw,62px) clamp(22px,4.2vw,60px) clamp(26px,4.3vw,57px) 0; }
+  .lost-number {
+    margin:0 0 9px; color:var(--accent);
+    font:600 14px/1.3 var(--sans); font-variant-numeric:tabular-nums; letter-spacing:.16em;
+  }
+  h1 { margin:0; font:700 clamp(31px,4.2vw,56px)/1.2 var(--serif); }
+  .lost-intro { max-width:32ch; margin:16px 0 26px; color:var(--muted); }
+  .lost-search { max-width:388px; }
+  label { display:block; margin:0 0 6px; font-size:13px; font-weight:600; }
+  .lost-controls { display:flex; min-width:0; }
+  input,button { min-height:46px; font:inherit; border:1px solid var(--line); color:var(--ink); }
+  input { flex:1; min-width:0; border-radius:0; background:var(--paper); padding:0 12px; font-size:16px; }
+  input::placeholder { color:var(--muted); }
+  button { border-radius:0; border-inline-start:0; background:var(--soft); padding:0 14px; color:var(--accent); white-space:nowrap; }
+  button:hover { color:var(--ink); background:var(--surface); }
+  .lost-links { display:flex; flex-wrap:wrap; align-items:center; column-gap:22px; margin-top:12px; }
+  .lost-links a { display:inline-flex; gap:.45em; align-items:center; min-height:44px; color:var(--accent); text-decoration:underline; text-underline-offset:.24em; }
+  .lost-links span { text-decoration:none; }
+  .lost-art {
+    min-width:0; background:var(--hero) url('/covers/day.svg') center 49% / cover no-repeat;
+    border-inline-start:1px solid var(--line);
+  }
+  :global(html[data-theme=night]) .lost-art { background-image:url('/covers/night.svg'); }
+  @media (max-width:660px) {
+    .lost-page { padding-block:24px 34px; }
+    .lost-layout { grid-template-columns:minmax(0,1fr); min-height:0; }
+    .lost-copy { padding:22px 0 18px; }
+    .lost-intro { margin:12px 0 18px; }
+    .lost-links { margin-top:8px; }
+    .lost-art {
+      min-height:clamp(116px,31vw,180px); border-inline-start:0;
+      border-block-start:1px solid var(--line); background-position:center 17%;
+    }
+  }
+  @media (forced-colors:active) { .lost-art { display:none; } .lost-layout { grid-template-columns:minmax(0,1fr); } }
+</style>

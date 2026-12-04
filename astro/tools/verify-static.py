@@ -70,7 +70,8 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticOnly, directory=DIST)) 
         error = get('/not-a-ginka-page/', 404)
         assert b'name="robots" content="noindex"' in error
         assert b'rel="canonical"' not in error
-        assert b'href="/search/"' in error
+        assert b'action="/search/"' in error
+        assert b'href="/archives/"' in error
         for private in ['/__editorial_private__/', '/__editorial_portrait__/', '/site-source/']:
             get(private, 404)
 
