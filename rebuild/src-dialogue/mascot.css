@@ -103,3 +103,50 @@ body #journal-sidebar #music-cover:has(img:not([data-cover-ready])){display:grid
 body #journal-sidebar #music-cover:has(img:not([data-cover-ready]))::before{content:"♪";color:#547797}
 body #journal-sidebar #music-cover img:not([data-cover-ready]){display:none}
 @media print{body #journal-sidebar #music-player{display:none!important}}
+
+/* Inner pages keep type on a calm surface; only the surrounding space shows the picture. */
+body:has(.journal-cg-wall--inner) .journal-masthead{display:block;min-height:0;background:#f7fbffdf;border:1px solid #ffffffa8;box-shadow:none}
+body:has(.journal-cg-wall--inner) .journal-masthead>div{padding:clamp(20px,4vw,42px)}
+body:has(.journal-cg-wall--inner) :is(.journal-page-nav,.journal-reading-nav){background:#f5faffd9;border-radius:8px;padding-inline:14px}
+body:has(.journal-cg-wall--inner) .post-block{background:#fff}
+body .journal-cg-wall--inner .journal-hero-art{object-position:50% 44%}
+body .journal-cg-wall--inner::after{background:linear-gradient(110deg,#eaf2faad,#eaf2fa28 70%)}
+@media(max-width:700px){
+ body .journal-cg-wall--inner .journal-hero-art{top:0;object-position:57% 50%}
+ body .journal-cg-wall--inner::after{background:linear-gradient(180deg,#e9f2fa68,#e9f2fad6 76%)}
+}
+@media(prefers-color-scheme:dark){
+ body .journal-cg-wall--inner::after{background:#132438a0}
+ body:has(.journal-cg-wall--inner) :is(.journal-masthead,.journal-page-nav,.journal-reading-nav){background:#172b42eb;color:#e1edf8;border-color:#829eb86b}
+ body:has(.journal-cg-wall--inner) .journal-masthead :is(h1,p,.journal-eyebrow){color:#e1edf8}
+ body:has(.journal-cg-wall--inner) .post-block{background:#f9fbff}
+}
+
+/* One compact music card: track info first, transport second, sound level last. */
+body #journal-sidebar #music-player-main{
+ padding:10px !important;gap:5px 4px !important;
+ grid-template-rows:46px 42px 24px;align-items:center;
+ background:linear-gradient(150deg,#ffffff,#f3f8fe) !important;
+ border:1px solid #d2e0ee !important;border-radius:11px !important;
+}
+body #journal-sidebar .journal-music-heading{margin:12px 0 7px;font-size:12px;letter-spacing:.045em}
+body #journal-sidebar .journal-music-heading span{display:none}
+body #journal-sidebar #music-cover{justify-self:start;width:43px!important;height:43px!important;border-radius:7px!important}
+body #journal-sidebar #music-info{padding-left:1px;gap:3px!important}
+body #journal-sidebar .music-info-row{display:flex;justify-content:space-between;flex-wrap:nowrap!important;gap:5px!important}
+body #journal-sidebar #music-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px!important;font-weight:700}
+body #journal-sidebar #music-time{font-size:10px!important;font-variant-numeric:tabular-nums}
+body #journal-sidebar .music-artist{font-size:11px}
+body #journal-sidebar #music-progress{height:5px!important;margin-top:2px}
+body #journal-sidebar #music-player-main>button{width:40px!important;height:40px!important}
+body #journal-sidebar #music-player-main>#music-toggle{width:38px!important;height:38px!important;background:#385e83!important}
+body #journal-sidebar #music-player-main>#music-volume-toggle{height:24px!important}
+body #journal-sidebar #music-volume-slider-wrap{height:24px;margin:0}
+body #journal-sidebar #music-playlist-panel.is-open{margin-top:6px;border-radius:9px!important}
+body #journal-sidebar .music-playlist-item{padding-block:8px;border-radius:6px!important}
+@media(prefers-color-scheme:dark){
+ body #journal-sidebar #music-player-main{background:linear-gradient(145deg,#233a51,#192c44)!important;border-color:#536d87!important}
+ body #journal-sidebar :is(#music-title,#music-time,.music-artist){color:#dce9f8!important}
+ body #journal-sidebar #music-player-main>button i{color:#b9d0e8!important}
+ body #journal-sidebar #music-player-main>#music-toggle i{color:white!important}
+}

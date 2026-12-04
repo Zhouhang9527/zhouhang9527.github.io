@@ -45,3 +45,28 @@ export function removeSidebarCover(html){
  const header='<div class="journal-sidebar-header"><span>mm9527</span>'+html.slice(close.startIndex,close.endIndex+1)+'</div>';
  return html.slice(0,cover.startIndex)+header+html.slice(cover.endIndex+1);
 }
+
+const backgroundSizes='(orientation: portrait) 175vh, 100vw';
+const fallbackImage='<img class="journal-hero-art" src="/images/ginka/ocean.webp" srcset="/images/ginka/responsive/ocean-640.webp 640w, /images/ginka/responsive/ocean-960.webp 960w, /images/ginka/ocean.webp 1000w" sizes="'+backgroundSizes+'" alt="" fetchpriority="high" decoding="async">';
+export function addInnerBackdrop(html){
+ const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
+ const content=DomUtils.findOne(node=>has(node,'main-inner'),document.children);
+ if(!content)return html;
+ const masthead=DomUtils.findOne(node=>has(node,'journal-masthead'),content.children);
+ const art=masthead&&DomUtils.getChildren(masthead).find(node=>node.name==='img');
+ const image=art?html.slice(art.startIndex,art.endIndex+1)
+  .replace(/\s+loading="[^"]*"/,'')
+  .replace(/\bsizes="[^"]*"/,'sizes="'+backgroundSizes+'"')
+  .replace(/^<img(?=\s|>)/,'<img class="journal-hero-art" fetchpriority="high"'):fallbackImage;
+ const slot=html.indexOf('>',content.startIndex)+1;
+ if(slot<=content.startIndex)throw Error('Missing inner page content root');
+ const wall='<div class="journal-cg-wall journal-cg-wall--inner" aria-hidden="true">'+image+'</div>';
+ return html.slice(0,slot)+wall+(art?html.slice(slot,art.startIndex)+html.slice(art.endIndex+1):html.slice(slot));
+}
+
+export function removeHomeGinkaIntro(html){
+ const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
+ const block=DomUtils.findOne(node=>node.attribs?.id==='ginka-scenes',document.children);
+ if(!block)return html;
+ return html.slice(0,block.startIndex)+html.slice(block.endIndex+1);
+}

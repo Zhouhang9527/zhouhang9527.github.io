@@ -34,6 +34,7 @@ try{
  const cover=edge.locator('.journal-hero--art-only');
  assert.equal(await cover.locator('.journal-hero-copy,.journal-hero-edition,.journal-actions').count(),0);
  assert.equal(await edge.locator('.journal-cg-wall img.journal-hero-art').count(),1);
+ assert.equal(await edge.locator('#ginka-scenes').count(),0);
  const top=edge.locator('.main > .column > .header');
  const glassGeometry=el=>{
   const s=getComputedStyle(el,'::before'),r=el.getBoundingClientRect();
@@ -201,7 +202,7 @@ try{
  // A real in-site exit while the character is visible must also stop any voice.
  const realNav=page.waitForURL(u=>u.pathname==='/archives/');
  await page.locator('a[href="/archives/"]:visible').first().click();await realNav;
- await page.locator('.journal-cg-wall').waitFor({state:'detached'});
+ await page.locator('.journal-cg-wall--inner img[src="/images/ginka/ocean.webp"]').waitFor({state:'attached'});
  await page.locator('[data-ginka-mascot]').waitFor({state:'hidden'});
  assert.equal(await page.locator('[data-ginka-toggle]').getAttribute('aria-expanded'),'false');
  assert.equal(await page.evaluate(()=>!window.testAudio?.currentSrc.includes('/ginka-pack/voice/')||window.testAudio.paused),true);
@@ -267,6 +268,12 @@ try{
  assert.equal(await volume.getAttribute('data-level'),'0');
  assert.match(await canvasDock.getAttribute('data-state'),new RegExp('^child_'+pref.dress+'_'));
  await dock.close();
+ const errorPage=await browser.newPage();
+ await errorPage.goto(url+'/404.html');
+ assert.equal(await errorPage.locator('.journal-cg-wall,[data-ginka-widget],script').count(),0);
+ assert.equal(await errorPage.locator('main nav a').count(),3);
+ assert.equal((await fs.readFile(path.join(root,'404.html'),'utf8')).replace(/\r\n/g,'\n'),(await fs.readFile('../404.html','utf8')).replace(/\r\n/g,'\n'));
+ await errorPage.close();
  const hidpi=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2});
  await hidpi.goto(url+'/');
  await hidpi.locator('[data-ginka-toggle]').click();

@@ -4,6 +4,7 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow" /><title>银花对白 · mm9527</title></head>
 <body>
+<div class="dialogue-wall" aria-hidden="true"><img src="/images/ginka/ocean.webp" srcset="/images/ginka/responsive/ocean-640.webp 640w, /images/ginka/responsive/ocean-960.webp 960w, /images/ginka/ocean.webp 1000w" sizes="(orientation: portrait) 175vh, 100vw" alt="" fetchpriority="high" decoding="async" /></div>
 <main id="ginka">
   <nav><a href="/">← 返回博客</a><span>GINKA</span></nav>
   <header><h1>银花对白</h1><p>原作对白与立绘 · 语音可点播</p></header>
@@ -34,7 +35,12 @@
 <style is:global>
 :root{color-scheme:light dark;--paper:#f2f7f8;--surface:#fff;--ink:#153245;--quiet:#455f71;--line:#a3b9c7;--accent:#195679;--stage:#e0edf2;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
 @media(prefers-color-scheme:dark){:root{--paper:#182733;--surface:#1d3140;--ink:#ecf7ff;--quiet:#c1d3df;--line:#597688;--accent:#afe1ff;--stage:#314b62}}
-body{margin:0;background:var(--paper);color:var(--ink)}main{max-width:55rem;padding:1rem 1.1rem 2rem;margin:auto}
+body{margin:0;background:var(--paper);color:var(--ink);isolation:isolate}main{max-width:55rem;padding:1rem 1.1rem 2rem;margin:auto}
+.dialogue-wall{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.dialogue-wall img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.dialogue-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#eff7f9e8,#eff7f98c);}
+.controls select{max-width:min(100%,30rem)}
+@media(prefers-color-scheme:dark){.dialogue-wall::after{background:linear-gradient(90deg,#13232dec,#13232d95)}}
 nav{font-size:.9rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;padding-bottom:.75rem;align-items:center}
 a{color:var(--accent);text-underline-offset:.22em}header p{color:var(--quiet);margin:0 0 .8rem}h1{line-height:1.15;margin:1.1rem 0 .25rem;font-weight:650}
 .controls,.actions,.byline{display:flex;flex-wrap:wrap;gap:.45rem .75rem;align-items:center}.controls{margin:0 0 .5rem}.byline{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:.35rem}.byline span{font-size:.8rem;color:var(--quiet)}
