@@ -91,6 +91,10 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticOnly, directory=DIST)) 
             assert ('Sitemap: '+site_url+'/'+path).encode() in get('/robots.txt')
         assert get('/CNAME').decode().strip() == urlsplit(site_url).hostname
         assert get('/.nojekyll') == b''
+        worker = get('/sw.js')
+        assert worker == Path('src/compat/retire-sw.js').read_bytes()
+        assert b"addEventListener('fetch'" not in worker
+        assert b'serviceWorker.register(' not in get('/')
         print(f'Static HTTP verified {len(legacy)} legacy routes, {len(atom_links)} feed entries, sitemaps, 404 and private route exclusions.')
     finally:
         server.shutdown()
