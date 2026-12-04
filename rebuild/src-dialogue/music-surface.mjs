@@ -2,7 +2,7 @@
 const root=document.getElementById('music-player');
 const cover=root?.querySelector('#music-cover img');
 if(cover){
- const sync=()=>cover.toggleAttribute('data-cover-ready',cover.complete&&cover.naturalWidth>0);
+ const sync=()=>cover.toggleAttribute('data-cover-ready',Boolean(cover.getAttribute('src')&&cover.currentSrc===cover.src&&cover.complete&&cover.naturalWidth>0));
  cover.addEventListener('load',sync);cover.addEventListener('error',sync);
  new MutationObserver(sync).observe(cover,{attributes:true,attributeFilter:['src','srcset']});
  sync();

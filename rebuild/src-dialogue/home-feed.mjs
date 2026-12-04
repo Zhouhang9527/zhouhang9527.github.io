@@ -44,7 +44,13 @@ export function removeSidebarCover(html){
  if(!close)throw Error('Expected the sidebar close control');
  const header='<div class="journal-sidebar-header"><span>mm9527</span>'+html.slice(close.startIndex,close.endIndex+1)+'</div>';
  const page=html.slice(0,cover.startIndex)+header+html.slice(cover.endIndex+1);
- return page.replace(/(<button id="music-playlist-toggle"[^>]*)(>)(<i[^>]*><\/i>)(<\/button>)/,
+ return page.replace(/<h2 class="journal-music-heading">[^]*?<\/h2>/,'')
+  .replace('<div id="music-player"','<div id="music-player" role="group"')
+  .replace(/<img data-sidebar-src="" alt="在线音乐封面"([^>]*)>/,
+   (_,attrs)=>'<img alt=""'+attrs.replace(/\s+loading="lazy"/,'')+'>')
+  .replace('<span id="music-title">unhappy</span>','<span id="music-title">加载曲目…</span>')
+  .replace('<div class="music-artist">s0rrow / Single</div>','<div class="music-artist"></div>')
+  .replace(/(<button id="music-playlist-toggle"[^>]*)(>)(<i[^>]*><\/i>)(<\/button>)/,
   '$1 aria-expanded="false" aria-controls="music-playlist-panel"$2$3<span class="ginka-playlist-label">歌单</span>$4');
 }
 
