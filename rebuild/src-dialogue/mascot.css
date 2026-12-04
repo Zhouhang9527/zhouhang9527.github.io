@@ -56,8 +56,13 @@ body:has(.journal-cg-wall) .main,body:has(.journal-cg-wall) .ginka-home{backgrou
 .journal-cg-wall{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 body .journal-cg-wall .journal-hero-art{width:100%;height:100%;object-fit:cover;object-position:65% 42%;z-index:auto}
 .journal-cg-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e9f0f9bd 0%,#e9f0f977 40%,#edf3fa0d 100%)}
-body:has(.journal-cg-wall) .main>.column:has(>.header){background:transparent!important;border-bottom:1px solid #ffffff80}
-body:has(.journal-cg-wall) .main>.column>.header{background:#eaf2fa69!important;backdrop-filter:blur(10px)}
+body:has(.journal-cg-wall) .main>.column:has(>.header){background:transparent!important;border-bottom:0}
+body:has(.journal-cg-wall) .main>.column>.header{position:relative;z-index:1;background:transparent!important}
+body:has(.journal-cg-wall) .main>.column>.header::before{
+ content:"";position:absolute;inset-block:0;inset-inline:calc((100% - 100vw)/2);
+ z-index:-1;pointer-events:none;box-sizing:border-box;
+ background:#eaf2fa69;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff80;
+}
 body .ginka-home .journal-hero--art-only{height:clamp(220px,26vw,370px);min-height:0;border:none;background:transparent}
 body .ginka-home .journal-hero--art-only::before{display:none}
 body .ginka-home .journal-hero--art-only a.journal-hero-note{position:absolute!important;right:12px;bottom:9px;margin:0;padding:3px 7px;background:#17273cce;color:white!important;font-size:11px}
@@ -73,14 +78,14 @@ body:has([data-ginka-widget]) .sidebar-toggle .toggle-line{margin:0!important}
  body .ginka-home .journal-hero--art-only{height:clamp(200px,60vw,286px)}
  body .journal-cg-wall .journal-hero-art{object-position:64% 37%;top:-13vh;bottom:auto}
  .journal-cg-wall::after{background:linear-gradient(180deg,#eaf2fa24 8%,#eaf2fa55 35%,#e8edf5eb 67%,#e8edf5 86%)}
- body:has(.journal-cg-wall) .main>.column>.header{background:#e6f0fa6b!important}
+ body:has(.journal-cg-wall) .main>.column>.header::before{background:#e6f0fa6b}
  body .ginka-home .ginka-article-list{padding:5px 12px;backdrop-filter:none;background:#f8fbffe8}
 }
 @media(prefers-color-scheme:dark){
  body:has(.journal-cg-wall){background:#131f32!important}
  .journal-cg-wall::after{background:linear-gradient(100deg,#101929db,#10192933)}
  @media(max-width:700px){.journal-cg-wall::after{background:linear-gradient(180deg,#10192920,#10192970 41%,#131f32 86%)}}
- body:has(.journal-cg-wall) .main>.column>.header{background:#182943b8!important}
+ body:has(.journal-cg-wall) .main>.column>.header::before{background:#182943b8;border-color:#a4bdde50}
  body:has(.journal-cg-wall) .header .site-title{filter:brightness(0) invert(1)}
  body:has(.journal-cg-wall) .header .menu-item a,body:has(.journal-cg-wall) .header .popup-trigger{color:#e6f0ff!important}
  body:has(.journal-cg-wall) .header .menu-item a.menu-item-active,body:has(.journal-cg-wall) .header .menu-item a:hover{background:#233c59!important}

@@ -35,8 +35,15 @@ try{
  assert.equal(await cover.locator('.journal-hero-copy,.journal-hero-edition,.journal-actions').count(),0);
  assert.equal(await edge.locator('.journal-cg-wall img.journal-hero-art').count(),1);
  const top=edge.locator('.main > .column > .header');
- const topStyle=await top.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).backdropFilter]);
- assert.match(topStyle[0],/^rgba\(/);assert.equal(topStyle[1],'blur(10px)');
+ const glassGeometry=el=>{
+  const s=getComputedStyle(el,'::before'),r=el.getBoundingClientRect();
+  return {fill:s.backgroundColor,blur:s.backdropFilter,left:r.left+parseFloat(s.left),right:r.right-parseFloat(s.right),width:innerWidth};
+ };
+ function assertFullGlass(g){
+  assert.match(g.fill,/^rgba\(/);assert.equal(g.blur,'blur(10px)');
+  assert.ok(g.left<=1&&g.right>=g.width-1,JSON.stringify(g));
+ }
+ assertFullGlass(await top.evaluate(glassGeometry));
  assert.equal(await cover.locator('.journal-hero-note').count(),1);
  assert.ok((await cover.boundingBox()).height>=240);
 
@@ -62,6 +69,7 @@ try{
  await tap.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
  await tap.goto(url+'/',{waitUntil:'domcontentloaded'});
  assert.equal(await tap.locator('body').evaluate(el=>el.classList.contains('sidebar-active')),false);
+ assertFullGlass(await tap.locator('.main > .column > .header').evaluate(glassGeometry));
  assert.equal(await tap.locator('.sidebar-toggle').evaluate(el=>getComputedStyle(el,'::after').content),'none');
  await tap.locator('.sidebar-toggle').tap();await tap.locator('body.sidebar-active').waitFor();
  await tap.locator('.journal-sidebar-close').tap();await tap.locator('body:not(.sidebar-active)').waitFor();
