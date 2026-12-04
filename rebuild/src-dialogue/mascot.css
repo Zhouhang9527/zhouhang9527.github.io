@@ -95,7 +95,22 @@ body .ginka-home .journal-profile .journal-profile-link{
 body .ginka-home .journal-profile .journal-profile-link strong{font-size:17px;color:var(--profile-ink)}
 body .ginka-home .journal-profile a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
 body .ginka-home .ginka-article-list .journal-entry{padding:22px 4px;margin:0;gap:18px}
-body .ginka-home .ginka-article-list .journal-entry h3{margin-block:7px}
+body .ginka-home .ginka-article-list .journal-entry h3{margin-block:6px 7px;font-size:clamp(18px,1.5vw,22px);line-height:1.45}
+body .ginka-home .ginka-article-list .journal-date{align-self:start;border:0;padding-right:0;margin-top:4px}
+body .ginka-home .ginka-article-list .journal-entry-meta{gap:6px 10px;line-height:1.55}
+body .ginka-home .ginka-article-list .journal-entry-tags{gap:3px 12px}
+body .ginka-home .ginka-article-list .journal-entry-tags a{
+ display:inline-flex;align-items:center;padding:2px 0;border:0;
+ color:#476580;background:transparent;line-height:1.6;
+}
+body .ginka-home .ginka-article-list :is(.journal-entry-tags a,.journal-read):is(:hover,:focus-visible){
+ text-decoration:underline;text-underline-offset:3px;
+}
+body .ginka-home .ginka-article-list .journal-read span{padding-left:6px}
+body .ginka-home .ginka-article-list .journal-entry-content{padding-left:15px;border-left:1px solid #8da8bc5c}
+@media(max-width:767px){
+ body .ginka-home .ginka-article-list .journal-entry-content{padding:0;border:0}
+}
 body .ginka-home .ginka-article-list .journal-entry-content>p{margin-bottom:12px}
 @media(min-width:768px){
  body .ginka-home .ginka-article-list .journal-entry:has(.journal-date) .journal-entry-meta time{
@@ -126,7 +141,7 @@ body:has([data-ginka-widget]) .sidebar-toggle .toggle-line{margin:0!important}
  body .ginka-home .ginka-article-list .journal-entry h3 a{color:#e7f2fc!important}
  body .ginka-home .ginka-article-list .journal-entry h3 a:hover{color:#a9dcff!important}
  body .ginka-home .ginka-article-list .journal-date :is(span,small){color:#bed6ed}
- body .ginka-home .ginka-article-list .journal-entry-tags a{color:#d9eafa;background:#263e58;border-color:#496681}
+ body .ginka-home .ginka-article-list .journal-entry-tags a{color:#bad8ee;background:transparent}
 }
 @media print{.journal-cg-wall{display:none}}
 

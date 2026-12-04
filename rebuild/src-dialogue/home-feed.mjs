@@ -2,6 +2,10 @@ import {DomUtils,parseDocument} from 'htmlparser2';
 
 const has=(node,name)=>node.attribs?.class?.split(/\s+/).includes(name);
 
+export function removePublicationBadge(html){
+ return html.replace(/<span class="journal-new">\s*最新发布\s*<\/span>/g,'');
+}
+
 export function simplifyHomeFeed(html){
  const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
  const feed=DomUtils.findOne(node=>has(node,'journal-feed'),document.children);
@@ -15,7 +19,7 @@ export function simplifyHomeFeed(html){
  const markup=node=>html.slice(node.startIndex,node.endIndex+1);
  const endOpening=feed.startIndex+markup(feed).indexOf('>')+1;
  if(endOpening<=feed.startIndex)throw Error('Missing home-feed opening tag');
- // Preserve article cards verbatim, and keep pagination available outside the list.
+ // Keep article content and pagination outside the list intact.
  const start=html.slice(feed.startIndex,endOpening).replace('aria-labelledby="latest-title"','aria-label="最新文章"');
  return html.slice(0,feed.startIndex)+start+'<div class="ginka-article-list">'+entries.map(markup).join('')+'</div>'+pager.map(markup).join('')+'</section>'+html.slice(feed.endIndex+1);
 }
