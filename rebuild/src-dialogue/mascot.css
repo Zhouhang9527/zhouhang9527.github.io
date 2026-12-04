@@ -9,10 +9,20 @@
 [data-ginka-toggle] svg{width:22px;height:22px;fill:var(--gk-blue)}
 [data-ginka-toggle]:hover{border-color:var(--gk-blue)}
 [data-ginka-toggle][aria-expanded=true]{opacity:.89}
-[data-ginka-bubble]{position:absolute;right:calc(100% - 1px);top:19%;width:max-content;max-width:min(14rem,calc(100vw - var(--gk-width) - 35px));box-sizing:border-box;padding:.48rem .69rem;background:var(--gk-paper);border:1px solid var(--gk-edge);border-radius:8px;color:var(--gk-ink);font:500 .83rem/1.55 system-ui,"Microsoft YaHei",sans-serif;box-shadow:0 2px 8px #17385616;white-space:normal;overflow-wrap:anywhere}
-[data-ginka-bubble]::after{content:'';position:absolute;top:13px;right:-5px;width:8px;height:8px;background:var(--gk-paper);border-top:1px solid var(--gk-edge);border-right:1px solid var(--gk-edge);transform:rotate(45deg)}
 [data-theme=dark] [data-ginka-widget],.dark-mode [data-ginka-widget]{--gk-ink:#e5eff9;--gk-paper:#24394d;--gk-edge:#58748a;--gk-blue:#a4d3ed}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) [data-ginka-widget]{--gk-ink:#e5eff9;--gk-paper:#24394d;--gk-edge:#58748a;--gk-blue:#a4d3ed}}
-@media(max-width:700px){[data-ginka-widget]{--gk-width:90px;right:9px;bottom:calc(69px + env(safe-area-inset-bottom,0px))}[data-ginka-bubble]{top:14%}}
+@media(max-width:700px){[data-ginka-widget]{--gk-width:90px;right:9px;bottom:calc(69px + env(safe-area-inset-bottom,0px))}}
 @media(max-height:440px){[data-ginka-widget]{--gk-width:76px;bottom:calc(48px + env(safe-area-inset-bottom,0px))}}
 @media print{[data-ginka-widget]{display:none!important}}
+
+/* Use the production ATRI bubble rules; only adapt its anchor to this narrower portrait. */
+[data-ginka-dock]{position:relative}
+body [data-ginka-dock] #atri-message-box{top:auto;bottom:calc(100% + 8px);left:auto;right:0;transform:none;width:220px;max-width:calc(100vw - 32px);box-sizing:border-box;pointer-events:none}
+body [data-ginka-dock] #atri-message-box::after{left:calc(100% - 35px)}
+body.sidebar-active [data-ginka-widget]{visibility:hidden}
+@media(min-width:1440px){
+ body:has(.journal-outline) [data-ginka-widget]:has([aria-expanded=true]){left:12px;right:auto}
+ body:has(.journal-outline) [data-ginka-dock] #atri-message-box{left:0;right:auto}
+ body:has(.journal-outline) [data-ginka-dock] #atri-message-box::after{left:35px}
+}
+@media(prefers-reduced-motion:reduce){[data-ginka-dock] #atri-message-box{animation:none}}

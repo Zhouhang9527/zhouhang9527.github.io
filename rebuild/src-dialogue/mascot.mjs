@@ -1,3 +1,4 @@
+import {getPortrait,portraitKey} from './preference.mjs';
 import {renderer} from './scene.mjs';
 const widget=document.querySelector('[data-ginka-widget]');
 if(widget){
@@ -10,7 +11,10 @@ if(widget){
  function stop(){audio.pause();audio.removeAttribute('src');audio.load();hideBubble();}
  function start(){
   if(!ready)ready=(async()=>{
-   const r=await fetch('/ginka/mascot.json');if(!r.ok)throw Error('mascot data unavailable');
+   const prefs=getPortrait();
+   let r=prefs?await fetch('/ginka/portraits/'+portraitKey(prefs)+'.json'):null;
+   if(!r?.ok)r=await fetch('/ginka/mascot.json');
+   if(!r.ok)throw Error('mascot data unavailable');
    const pack=await r.json();if(pack.version!==2||!pack.idle||!pack.lines?.length)throw Error('invalid mascot data');
    draw=renderer(canvas,pack.layers,pack.forms);await draw.show(pack.idle);
    draw.preload(pack.lines[0].visual).catch(()=>{});return pack;

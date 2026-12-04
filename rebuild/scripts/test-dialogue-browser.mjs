@@ -122,7 +122,21 @@ try{
  await page.locator('[data-ginka-toggle]').click();assert.equal(await side.isHidden(),true);assert.equal(await bubble.isHidden(),true);
  await page.goto(url+'/archives/');
  assert.equal(await page.locator('[data-ginka-mascot]').isHidden(),true);
- await page.goto(url+'/ginka/');await selected(track[0].state);
+ await page.goto(url+'/ginka/');
+ await get('form').selectOption('adult');await get('dress').selectOption('d4');await get('period').selectOption('after');
+ const adultPref=await page.evaluate(()=>JSON.parse(localStorage.getItem('ginka-portrait-preference-v1')));
+ assert.deepEqual(adultPref,{form:'adult',period:'after',dress:'d4'});
+ await page.goto(url+'/');
+ assert.equal(await portrait.isHidden(),true);
+ await toggle.click();await portrait.locator('canvas[data-state^="adult_d4_"]').waitFor();
+ await portrait.click();await bubble.waitFor();
+ const css=await bubble.evaluate(el=>{const s=getComputedStyle(el);return [s.borderRadius,s.backgroundColor,s.paddingTop];});
+ assert.deepEqual(css,['10px','rgb(245, 248, 252)','10px']);
+ assert.match(await portrait.getAttribute('data-clip'),/^GINA/);
+ if(out)await page.screenshot({path:path.join(out,'ginka-live-style-bubble.png')});
+ await page.goto(url+'/ginka/');
+ await get('stand').waitFor();
+ assert.equal(await get('form').inputValue(),'adult');assert.equal(await get('dress').inputValue(),'d4');assert.equal(await get('period').inputValue(),'after');
  const verifiedArt=await page.evaluate(async art=>{
   for(let t=0;t<art.length;t+=12)await Promise.all(art.slice(t,t+12).map(async({url,rect})=>{
    const i=new Image();i.src='/ginka-pack/'+url;await i.decode();

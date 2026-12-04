@@ -1,3 +1,4 @@
+import {getPortrait,setPortrait} from './preference.mjs';
 import {lookFor,periods} from './period.mjs';
 const assetPath='/ginka-pack/';
 const lookup=(root,s)=>root.querySelector('#'+s);
@@ -81,8 +82,8 @@ export async function mount(root){
   faces=dressStates.filter(s=>s.pose===$('pose').value);
   opts($('face'),faces,x=>faces.indexOf(x),x=>x.face);debugChoice();
  }
- function sync(keep=false){
-  const retained=keep?current?.id:null, oldPeriod=p.value;
+ function sync(keep=false,{save=false,prefer=null}={}){
+  const retained=keep?current?.id:null, oldPeriod=prefer??p.value;
   draw.cancel();++serial;asked=cursor=0;
   if(!keep)stop();
   dressStates=states.filter(s=>s.form===f.value&&s.dress===d.value);
@@ -106,13 +107,16 @@ export async function mount(root){
    const s=dressStates[0];if(!s)return;
    track=[{id:s.id,from:'debug',state:s.id,text:'这套造型没有入选原声，仅显示原作立绘。'}];
   }
+  if(save&&track.some(line=>line.voice))setPortrait(f.value,p.value,d.value);
   const retainedIndex=track.findIndex(line=>line.id===retained);
   go(Math.max(0,retainedIndex));
  }
- function setForm(){
-  opts(d,Object.entries(pack.forms[f.value].dresses),x=>x[0],x=>x[1].label+(x[1].hasScene?'':'（仅定义）'));sync();
+ function setForm(prefs=null,save=false){
+  opts(d,Object.entries(pack.forms[f.value].dresses),x=>x[0],x=>x[1].label+(x[1].hasScene?'':'（仅定义）'));
+  if(prefs&&pack.forms[f.value].dresses[prefs.dress])d.value=prefs.dress;
+  sync(false,{save,prefer:prefs?.period});
  }
- f.onchange=setForm;d.onchange=()=>sync(true);m.onchange=()=>sync();p.onchange=()=>sync();$('pose').onchange=debugPose;$('face').onchange=debugChoice;
+ f.onchange=()=>setForm(null,true);d.onchange=()=>sync(true,{save:true});m.onchange=()=>sync();p.onchange=()=>sync(false,{save:true});$('pose').onchange=debugPose;$('face').onchange=debugChoice;
  $('voice-choice').onchange=()=>go(+$('voice-choice').value);
  $('next').onclick=$('advancePortrait').onclick=()=>go(asked+1);$('prev').onclick=()=>go(asked-1);
  $('listen').onclick=async()=>{
@@ -123,5 +127,7 @@ export async function mount(root){
  };
  $('silence').onclick=stop;audio.onended=()=>$('silence').hidden=true;
  window.addEventListener('pagehide',stop);
- setForm();
+ const prefs=getPortrait();
+ if(prefs&&pack.forms[prefs.form])f.value=prefs.form;
+ setForm(prefs);
 }

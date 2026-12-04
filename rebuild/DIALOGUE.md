@@ -4,7 +4,7 @@
 在 rebuild 目录、使用本项目要求的 Node 版本：
 1. 先用私有素材仓库自带的同记录导出器生成私有证据 JSON，再运行 node scripts/build-dialogue-pack.mjs <私有素材仓库> <仓库外的新目录> <证据 JSON>。
 2. 设置 GINKA_DIALOGUE_PACK 为上一步的绝对路径，运行 npx astro build --config astro.dialogue.config.mjs
-3. npx astro preview --config astro.dialogue.config.mjs --host 127.0.0.1。默认只显示蝴蝶；点击展开透明原作立绘，再点立绘才播放原声并短暂显示对应的原作字幕。再次点蝴蝶或按 Esc 收起并立即静音。换装、时期和选句仍在 /ginka/ 独立页。
+3. npx astro preview --config astro.dialogue.config.mjs --host 127.0.0.1。默认只显示蝴蝶；点击展开透明原作立绘，再点立绘才播放原声并短暂显示对应的原作字幕。再次点蝴蝶或按 Esc 收起并立即静音。气泡继承线上 ATRI 的 CSS。换装、时期和选句仍在 /ginka/ 独立页；带有原声的角色与服装选择会记在本浏览器，下次展开时使用。
 4. 可运行 node scripts/test-dialogue-browser.mjs；可选 CHROME_PATH 指定 Chrome，GINKA_TEST_OUT 指定保存截图的现有目录。
 
 原作层顺序来自中尺寸 PBD 行序和 SINFO；固定坐标构图，双缓冲提交原图，不插入过渡。场景快照并非画面可见性或整个动作时序的证明。只使用精选原作台词与同条原声，不再包含原创对白。优先保留读者主动打开、主动播放；没有悬浮唤醒。
