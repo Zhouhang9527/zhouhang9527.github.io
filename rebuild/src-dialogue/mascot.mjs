@@ -61,5 +61,7 @@ if(widget){
  audio.onended=()=>{if(!bubble.hidden)hideSoon(Math.max(500,2400-(Date.now()-showTime)));};
  audio.onloadedmetadata=()=>{if(!bubble.hidden&&Number.isFinite(audio.duration))hideSoon(Math.min(11000,Math.max(2500,audio.duration*1000+650)));};
  window.addEventListener('pagehide',()=>close());
+ // The existing blog keeps this dock mounted during PJAX page changes.
+ document.addEventListener('pjax:send',()=>close());
  widget.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.stopPropagation();close(true);}});
 }

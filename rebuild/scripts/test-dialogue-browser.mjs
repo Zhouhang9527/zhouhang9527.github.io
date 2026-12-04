@@ -119,13 +119,20 @@ try{
  assert.equal(await page.locator('[data-ginka-inline],iframe[src*="/ginka/"]').count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const hit=await side.boundingBox();
- assert.ok(hit.width<=90&&hit.x>240&&hit.y>550);
+ assert.ok(hit.width>=125&&hit.width<=145&&hit.x>230&&hit.y>450);
  await side.click();await bubble.waitFor();
  const bubbleBox=await bubble.boundingBox();assert.ok(bubbleBox.x>=4&&bubbleBox.x+bubbleBox.width<=390&&bubbleBox.y>0);
  if(out)await page.screenshot({path:path.join(out,'ginka-bubble-mobile.png')});
  await page.locator('[data-ginka-toggle]').click();assert.equal(await side.isHidden(),true);assert.equal(await bubble.isHidden(),true);
- await page.goto(url+'/archives/');
- assert.equal(await page.locator('[data-ginka-mascot]').isHidden(),true);
+ await page.locator('[data-ginka-toggle]').click();
+ await side.locator('canvas[data-state]').waitFor();
+ await side.click();await bubble.waitFor();
+ // A real in-site exit while the character is visible must also stop any voice.
+ const realNav=page.waitForURL(u=>u.pathname==='/archives/');
+ await page.locator('a[href="/archives/"]:visible').first().click();await realNav;
+ await page.locator('[data-ginka-mascot]').waitFor({state:'hidden'});
+ assert.equal(await page.locator('[data-ginka-toggle]').getAttribute('aria-expanded'),'false');
+ assert.equal(await page.evaluate(()=>!window.testAudio?.currentSrc.includes('/ginka-pack/voice/')||window.testAudio.paused),true);
  await page.goto(url+'/ginka/');
  await get('form').selectOption('adult');await get('dress').selectOption('d4');await get('period').selectOption('after');
  const adultPref=await page.evaluate(()=>JSON.parse(localStorage.getItem('ginka-portrait-preference-v1')));
