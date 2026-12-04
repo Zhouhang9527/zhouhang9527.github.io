@@ -7,7 +7,7 @@ import CommentArea from './CommentArea.astro';
 interface Props {post:Post}
 const {post}=Astro.props;
 const {Content,headings}=await render(post);
-const sections=headings.filter(h=>h.depth>=2&&h.depth<=4);
+const sections=headings.filter(h=>h.depth>=2&&h.depth<=6);
 const posts=await allPosts(),index=posts.findIndex(p=>p.id===post.id);
 const related=posts.filter(p=>p.id!==post.id).map(p=>[p,p.data.tags.filter(t=>post.data.tags.includes(t)).length] as const).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
 ---
@@ -21,10 +21,18 @@ const related=posts.filter(p=>p.id!==post.id).map(p=>[p,p.data.tags.filter(t=>po
   <div class="reader-controls" data-pagefind-ignore><button type="button" data-pref="wide" hidden>宽栏</button><button type="button" data-pref="focus" hidden>专注阅读</button>{post.data.comments!==false&&<a href="#comments-title">评论 ↓</a>}</div>
  </header>
  <div class="reading-layout">
+  {sections.length > 0 && <aside class="toc" data-pagefind-ignore>
+    <details data-reader-directory>
+      <summary id="article-directory"><span>文章目录</span><small aria-hidden="true">{sections.length} 节</small></summary>
+      <nav aria-label="本文目录"><ol>
+        {sections.map(h => <li data-depth={h.depth}><a href={'#'+encodeURIComponent(h.slug)}>{h.text.replace(/#$/,'')}</a></li>)}
+      </ol></nav>
+    </details>
+  </aside>}
   <article class="prose" data-reader-body data-pagefind-body><Content/></article>
-  {sections.length>0&&<aside class="toc"><details open><summary>文章目录</summary><nav aria-label="本文目录"><ol>{sections.map(h=><li data-depth={h.depth}><a href={'#'+encodeURIComponent(h.slug)}>{h.text.replace(/#$/,'')}</a></li>)}</ol></nav></details></aside>}
  </div>
  <div class="reader-end">
+  {sections.length > 0 && <a class="back-directory" data-back-directory href="#article-directory">返回目录 ↑</a>}
   <div class="tag-links">{post.data.tags.map(t=><a href={href('tags/'+tagSlug(t)+'/')}>#{t}</a>)}</div>
   <nav class="adjacent" aria-label="相邻文章">{[posts[index+1],posts[index-1]].map((p,i)=>p&&<a href={href(p.data.route)}><small>{i===0?'上一篇':'下一篇'}</small>{p.data.title}</a>)}</nav>
   {related.length>0&&<section class="related"><h2>相关文章</h2><ul>{related.map(([p])=><li><a href={href(p.data.route)}>{p.data.title}</a></li>)}</ul></section>}
