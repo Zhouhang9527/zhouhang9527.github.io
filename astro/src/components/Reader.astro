@@ -1,7 +1,8 @@
 ---
 import '../styles/reader-tools.css';
+import '../styles/article-layout.css';
 import {render} from 'astro:content';
-import {allPosts,href,tagSlug} from '../lib/site';
+import {allPosts,config,href,tagSlug} from '../lib/site';
 import type {Post} from '../lib/types';
 import CommentArea from './CommentArea.astro';
 interface Props {post:Post}
@@ -14,11 +15,26 @@ const related=posts.filter(p=>p.id!==post.id).map(p=>[p,p.data.tags.filter(t=>po
 <div class="reading-meter" aria-hidden="true"><i></i></div>
 <div class="frame reader-frame">
  <header class="reader-heading">
-  <nav class="article-crumb" aria-label="当前位置"><a href="/articles/">文章</a>{post.data.categories.map(c=><><span>/</span><a href={href('categories/'+tagSlug(c)+'/')}>{c}</a></>)}</nav>
+  <div class="reader-rail">
+   <nav class="article-crumb" aria-label="当前位置">
+    <a href="/articles/">文章</a>
+    {post.data.categories.map(c=><><span aria-hidden="true">/</span><a href={href('categories/'+tagSlug(c)+'/')}>{c}</a></>)}
+   </nav>
+   <div class="reader-meta"><time datetime={post.data.date}>{post.data.dateOnly}</time></div>
+  </div>
   <h1>{post.data.title}</h1>
-  <div class="reader-meta"><time datetime={post.data.date}>{post.data.dateOnly}</time>{post.data.updated&&<span>更新于 {post.data.updated.slice(0,10)}</span>}</div>
-  {post.data.description&&<p>{post.data.description}</p>}
-  <div class="reader-controls" data-pagefind-ignore><button type="button" data-pref="wide" hidden>宽栏</button><button type="button" data-pref="focus" hidden>专注阅读</button>{post.data.comments!==false&&<a href="#comments-title">评论 ↓</a>}</div>
+  {post.data.description&&<p class="reader-deck">{post.data.description}</p>}
+  <div class="reader-colophon">
+   <div class="reader-byline">
+    <a href="/about/">{config.author}</a>
+    {post.data.updated&&<span>更新于 <time datetime={post.data.updated}>{post.data.updated.slice(0,10)}</time></span>}
+   </div>
+   <div class="reader-controls" data-pagefind-ignore>
+    <button type="button" data-pref="wide" hidden>宽栏</button>
+    <button type="button" data-pref="focus" hidden>专注阅读</button>
+    {post.data.comments!==false&&<a href="#comments-title">评论 <span aria-hidden="true">↓</span></a>}
+   </div>
+  </div>
  </header>
  <div class="reading-layout">
   {sections.length > 0 && <aside class="toc" data-pagefind-ignore>
