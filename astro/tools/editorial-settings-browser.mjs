@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {chromium} from 'playwright';
+import {launchEditorialBrowser} from './launch-editorial-browser.mjs';
 
 const base = process.env.EDITORIAL_TEST_URL || 'http://127.0.0.1:4357';
 const folder = process.env.EDITORIAL_TEST_SHOTS || 'artifacts';
 await fs.mkdir(folder,{recursive:true});
-const browser = await chromium.launch({executablePath:process.env.EDITORIAL_TEST_CHROME,headless:true,args:['--mute-audio','--disable-background-networking']});
+const browser = await launchEditorialBrowser();
 const own = route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort();
 try {
   for (const width of [320,360,390,768,1440]) {
-    const page = await browser.newPage({viewport:{width,height:880},colorScheme:'light',reducedMotion:'reduce',timezoneId:'Asia/Shanghai',hasTouch:width<400});
+    const page = await browser.newPage({viewport:{width,height:880},colorScheme:'light',reducedMotion:width===1440?'no-preference':'reduce',timezoneId:'Asia/Shanghai',hasTouch:width<400});
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', own);
@@ -27,7 +27,14 @@ try {
     if(width<800){
       for (const target of await q('.masthead nav a,.head-tools a,.head-tools button').all()){
         const box=await target.boundingBox();
-        assert.ok(box.width>=44&&box.height>=44,'Small target at '+width);
+        const minimum=await target.evaluate(el=>{
+          const style=getComputedStyle(el);
+          return [parseFloat(style.minWidth),parseFloat(style.minHeight)];
+        });
+        assert.ok(minimum.every(size=>size>=44),'CSS must reserve a 44px target');
+        // Gecko exposes the difference of two rounded subpixel positions.
+        assert.ok(box&&box.width>=43.98&&box.height>=43.98,
+          'Small target at '+width+': '+(await target.getAttribute('aria-label')||await target.textContent())+' '+JSON.stringify(box));
       }
     }
     await page.keyboard.press('Tab');
@@ -71,6 +78,7 @@ try {
     assert.equal(await q('[data-font]').inputValue(),'24');
     assert.equal(await q('#setting-volume').inputValue(),'100');
     assert.equal(await q('[data-choice=reduceMotion]').isChecked(),true);
+    await q('[data-music-audio]').evaluate(el=>el.dataset.testNode='persisted');
     await q('.masthead nav a[href="/articles/"]').click();
     await q('h1').first().waitFor();
     const article=q('main .post-entry a').first();
@@ -85,6 +93,7 @@ try {
     await q('.settings-link').click();await q('[data-settings]').waitFor();
     assert.equal(await q('.masthead [data-music-open]').isVisible(),true);
     assert.equal(await q('[data-choice=focus]').isChecked(),true);
+    assert.equal(await q('[data-music-audio]').getAttribute('data-test-node'),'persisted');
     assert.deepEqual(errors, []);
     await page.close();
     console.log('Settings, music, focus, theme and touch targets passed on '+width);

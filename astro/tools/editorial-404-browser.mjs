@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {launchEditorialBrowser} from './launch-editorial-browser.mjs';
 
 const base = process.env.EDITORIAL_TEST_URL || 'http://127.0.0.1:4357';
 const folder = process.env.EDITORIAL_TEST_SHOTS;
-const browser = await chromium.launch({headless:true,executablePath:process.env.EDITORIAL_TEST_CHROME,
- args:['--mute-audio','--disable-background-networking']});
+const browser = await launchEditorialBrowser();
 if(folder) await fs.mkdir(folder,{recursive:true});
 const missing = '/ginka-404-verification/';
 try {

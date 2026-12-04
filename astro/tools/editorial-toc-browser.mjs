@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {chromium} from 'playwright';
+import {launchEditorialBrowser} from './launch-editorial-browser.mjs';
 
 const base = process.env.EDITORIAL_TEST_URL || 'http://127.0.0.1:4357';
 const path = '/2025/11/05/' + encodeURIComponent('[NSSCTF 2025 秋招赛]CodeRunner') + '/';
 const dir = process.env.EDITORIAL_TEST_SHOTS || 'artifacts';
-const browser = await chromium.launch({executablePath:process.env.EDITORIAL_TEST_CHROME,headless:true,args:['--mute-audio','--disable-background-networking']});
+const browser = await launchEditorialBrowser();
 await fs.mkdir(dir,{recursive:true});
 const routeLocal = route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort();
 try {

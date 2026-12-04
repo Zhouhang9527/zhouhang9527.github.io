@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {chromium} from 'playwright';
+import {launchEditorialBrowser} from './launch-editorial-browser.mjs';
 
 const base = process.env.EDITORIAL_TEST_URL || 'http://127.0.0.1:4357';
 const folder = process.env.EDITORIAL_TEST_SHOTS || 'artifacts';
 await fs.mkdir(folder, {recursive: true});
-const browser = await chromium.launch({
-  executablePath: process.env.EDITORIAL_TEST_CHROME, headless: true,
-  args: ['--mute-audio', '--disable-background-networking'],
-});
+const browser = await launchEditorialBrowser();
 const status = page => page.getByRole('status').and(page.locator('[data-search-status]'));
 const results = page => page.locator('[data-results] a');
 const input = page => page.getByRole('searchbox');

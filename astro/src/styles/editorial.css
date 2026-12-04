@@ -23,7 +23,7 @@ button{padding:.45em .85em}button:hover{border-color:var(--accent)}
 .masthead nav a,.head-tools a,.head-tools button{color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap}
 .masthead nav a{padding:22px 0 20px;border-bottom:2px solid transparent}
 .masthead nav a[aria-current],.masthead nav a:hover{border-bottom-color:var(--accent)}
-.head-tools{justify-content:flex-end;gap:14px}.head-tools svg{width:20px;margin-right:5px}.head-tools button{border:0;background:none;padding:1px 3px;font-size:20px}.settings-link{font-size:20px!important}
+.head-tools{justify-content:flex-end;gap:14px}.head-tools svg{width:20px;margin-right:5px}.head-tools button{border:0;background:none;padding:1px 3px;font-size:20px}.settings-link{font-size:20px!important}.settings-link svg{margin:0}
 .homepage{padding-block:35px 65px}
 .feature{display:grid;grid-template-columns:33% 67%;position:relative;min-height:clamp(250px,26vw,324px);isolation:isolate;background:var(--hero);border:1px solid var(--line);overflow:hidden}
 .feature-copy{position:relative;z-index:2;padding:clamp(26px,4vw,56px) 0 clamp(24px,3vw,46px) clamp(26px,5vw,78px);align-self:center}
