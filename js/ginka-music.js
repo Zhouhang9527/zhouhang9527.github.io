@@ -520,7 +520,10 @@
       const nodes = playlistItems.querySelectorAll('.music-playlist-item');
       nodes.forEach((node) => {
         const itemIndex = Number(node.getAttribute('data-index'));
-        node.classList.toggle('is-active', itemIndex === currentMusicIndex);
+        const current = itemIndex === currentMusicIndex;
+        node.classList.toggle('is-active', current);
+        if (current) node.setAttribute('aria-current', 'true');
+        else node.removeAttribute('aria-current');
       });
     }
   

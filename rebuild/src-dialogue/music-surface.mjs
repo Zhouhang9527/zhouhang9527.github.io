@@ -2,7 +2,15 @@
 const root=document.getElementById('music-player');
 const cover=root?.querySelector('#music-cover img');
 if(cover){
- const sync=()=>cover.toggleAttribute('data-cover-ready',Boolean(cover.getAttribute('src')&&cover.currentSrc===cover.src&&cover.complete&&cover.naturalWidth>0));
+ const main=root.querySelector('#music-player-main');
+ const sync=()=>{
+  const ready=Boolean(cover.getAttribute('src')&&cover.currentSrc===cover.src&&cover.complete&&cover.naturalWidth>0);
+  cover.toggleAttribute('data-cover-ready',ready);
+  if(!main)return;
+  main.toggleAttribute('data-cover-backdrop',ready);
+  if(ready)main.style.setProperty('--music-art','url('+JSON.stringify(cover.currentSrc)+')');
+  else main.style.removeProperty('--music-art');
+ };
  cover.addEventListener('load',sync);cover.addEventListener('error',sync);
  new MutationObserver(sync).observe(cover,{attributes:true,attributeFilter:['src','srcset']});
  sync();

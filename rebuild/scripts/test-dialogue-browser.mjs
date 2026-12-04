@@ -53,7 +53,8 @@ try{
  assert.equal(await edgeToggle.evaluate(el=>getComputedStyle(el).opacity),'0');
  assert.equal(await drawer.locator('.journal-sidebar-cover').count(),0);
  await drawer.locator('#music-toggle').waitFor();
- assert.equal(await drawer.locator('#music-playlist-toggle').innerText(),'歌单');
+ assert.equal(await drawer.locator('#music-playlist-toggle').innerText(),'');
+ assert.equal(await drawer.locator('#music-playlist-toggle').getAttribute('title'),'播放列表');
  assert.equal(await drawer.locator('#music-playlist-toggle').getAttribute('aria-expanded'),'false');
  assert.equal(await drawer.locator('#music-playlist-panel').isHidden(),true);
  const rail=await drawer.boundingBox(), musicRect=await drawer.locator('#music-player-main').boundingBox();

@@ -52,8 +52,10 @@ export function removeSidebarCover(html){
    (_,attrs)=>'<img alt=""'+attrs.replace(/\s+loading="lazy"/,'')+'>')
   .replace('<span id="music-title">unhappy</span>','<span id="music-title">加载曲目…</span>')
   .replace('<div class="music-artist">s0rrow / Single</div>','<div class="music-artist"></div>')
-  .replace(/(<button id="music-playlist-toggle"[^>]*)(>)(<i[^>]*><\/i>)(<\/button>)/,
-  '$1 aria-expanded="false" aria-controls="music-playlist-panel"$2$3<span class="ginka-playlist-label">歌单</span>$4');
+    .replace(/(<button id="music-playlist-toggle" [^>]*)(>)(<i[^>]*><\/i>)(<\/button>)/,
+  '$1 aria-expanded="false" aria-controls="music-playlist-panel"$2$3$4')
+  .replace('<div id="music-playlist-panel" aria-hidden="true">','<div id="music-playlist-panel" role="region" aria-label="播放列表" aria-hidden="true">')
+  .replace('<span><i class="fa fa-list-ul"></i> 播放列表</span> ','');
 }
 
 const backgroundSizes='(orientation: portrait) 175vh, 100vw';
