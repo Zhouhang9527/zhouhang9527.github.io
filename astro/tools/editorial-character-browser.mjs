@@ -23,11 +23,9 @@ try{
   await p.goto(base+'/');
   const details=p.locator(still+' details'),summary=details.locator('summary');
   const picture=details.getByRole('img',{name:'银花的原作立绘'});
-  if(width<800){
-   assert.equal(await details.getAttribute('open'),null);
-   assert.deepEqual(requests,[]);
-   await summary.focus();await summary.press('Enter');
-  }
+  assert.equal(await details.getAttribute('open'),null);
+  assert.deepEqual(requests,[]);
+  await summary.focus();await summary.press('Enter');
   await picture.waitFor();
   await p.waitForFunction(name=>performance.getEntriesByType('resource').some(r=>r.name.endsWith(name)),file(theme));
   assert.deepEqual(requests,[file(theme)]);
@@ -39,6 +37,7 @@ try{
  const desktop=await browser.newPage({viewport:{width:1440,height:910},colorScheme:'light'});
  await routeLocal(desktop);const requests=record(desktop);
  await desktop.goto(base+'/');
+ await desktop.locator(still+' summary').click();
  await desktop.locator(still+' figure').waitFor();
  await desktop.locator('[data-theme-cycle]').click();
  await desktop.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('ginka-portrait-night.webp')));
@@ -55,6 +54,7 @@ try{
  assert.equal(await checkbox.isChecked(),true);
  await checkbox.uncheck();
  await desktop.getByRole('link',{name:'首页',exact:true}).click();
+ await desktop.locator(still+' summary').click();
  await desktop.locator(still+' figure').waitFor();
  await desktop.locator('.post-entry a').first().click();
  await desktop.locator('[data-reader-body]').waitFor();

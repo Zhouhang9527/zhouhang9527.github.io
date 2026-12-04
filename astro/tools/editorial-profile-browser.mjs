@@ -3,7 +3,6 @@ import fs from 'node:fs/promises';
 import {chromium} from 'playwright';
 
 const base = process.env.EDITORIAL_TEST_URL || 'http://127.0.0.1:4357';
-const original = process.env.EDITORIAL_TEST_ORIGINAL === '1';
 const out = process.env.EDITORIAL_TEST_SHOTS || 'artifacts';
 await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.EDITORIAL_TEST_CHROME,headless:true,args:['--mute-audio','--disable-background-networking']});
@@ -22,7 +21,7 @@ try{
   assert.equal(ico.readUInt16LE(2),1,'Legacy friend icon is a valid ICO');
   await api.close();
 
-  for (const width of [360,390,768,1024,1440,1920,2560]) {
+  for (const width of [360,390,430,768,1024,1440,1920,2560]) {
     for(const scheme of ['light','dark']){
       const p=await browser.newPage({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce'});
       const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -30,23 +29,25 @@ try{
       const fit=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
       const q=s=>p.locator(s);
       const shot=async label=>{
-        if([390,1440].includes(width)) await p.screenshot({path:out+'/'+(original?'native':'public')+'-'+label+'-'+width+'-'+scheme+'.jpg',type:'jpeg',quality:89,fullPage:label!=='home'});
+        if([390,1440].includes(width)) await p.screenshot({path:out+'/'+'public'+'-'+label+'-'+width+'-'+scheme+'.jpg',type:'jpeg',quality:89,fullPage:label!=='home'});
       };
       await p.goto(base+'/');
       await p.locator('html[data-theme='+(scheme==='light'?'day':'night')+']').waitFor();
       const background=await q('.feature-image').evaluate(e=>getComputedStyle(e).backgroundImage);
-      assert.ok(background.includes(original?'/__editorial_private__/':'/covers/'));
+      assert.ok(background.includes('/covers/ginka-torii-'+(scheme==='light'?'day':'night')+(width<800?'-small':'')+'.webp'));
       const first=await q('.post-entry h3 a').first().boundingBox();
       assert.ok(first.y<620,'First article not immediately visible: '+width);
-      if(width>=1024)assert.ok((await q('.feature').boundingBox()).height<340);
+      const imageHeight=(await q('.feature-image').boundingBox()).height;
+      if(width>=1440)assert.ok(imageHeight>=260&&imageHeight<=300,'Desktop panorama height');
+      if(width<=430)assert.ok(imageHeight>=140&&imageHeight<=170,'Mobile panorama height');
       assert.ok(await fit());
       const layout=await q('.feature').evaluate(e=>{
         const title=e.querySelector('h1').getBoundingClientRect();
         const art=e.querySelector('.feature-image').getBoundingClientRect();
-        return {titleRight:title.right, titleBottom:title.bottom, artTop:art.top, artLeft:art.left};
+        return {titleBottom:title.bottom, artTop:art.top};
       });
-      assert.ok(width<576 ? layout.titleBottom<layout.artTop : layout.titleRight<=layout.artLeft,'Title overlaps illustration');
-      assert.equal(await q('.feature-plate figcaption a').getAttribute('href'),'/gallery/');
+      assert.ok(layout.titleBottom<layout.artTop,'Title overlaps illustration');
+      assert.equal(await q('.feature-plate figcaption a').getAttribute('href'),'/gallery/#plate-torii');
       assert.equal(await q('.feature-author a').getAttribute('href'),'/about/');
       await shot('home');
 
@@ -84,7 +85,7 @@ try{
   await plain.route('**/*',own);
   await plain.goto(base+'/');
   await plain.locator('.feature-plate figcaption a').click();
-  await plain.waitForURL('**/gallery/');
+  await plain.waitForURL('**/gallery/#plate-torii');
   await plain.goto(base+'/');
   await plain.locator('.post-entry h3 a').first().click();
   await plain.waitForSelector('[data-reader-body]');

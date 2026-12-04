@@ -7,15 +7,6 @@
   </figure>
  </details>
 </ginka-still>
-<script>
- class GinkaStill extends HTMLElement {
-  connectedCallback(){
-   const disclosure=this.querySelector('details');
-   if(disclosure&&matchMedia('(min-width: 800px)').matches&&document.documentElement.dataset.portraitHidden!=='true')disclosure.open=true;
-  }
- }
- if(!customElements.get('ginka-still'))customElements.define('ginka-still',GinkaStill);
-</script>
 <style>
  .character-still{display:block;margin-bottom:18px;border-bottom:1px solid var(--line);min-width:0}
  :global(html[data-portrait-hidden=true]) .character-still{display:none}

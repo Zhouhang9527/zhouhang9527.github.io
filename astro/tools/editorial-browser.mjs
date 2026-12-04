@@ -19,7 +19,7 @@ try{
   const first=page.locator('.post-entry h3 a').first();assert.ok((await first.boundingBox()).y<height);
   assert.equal(await page.locator('[data-vn-title]').count(),0);
   let bg=await page.locator('.feature-image').evaluate(e=>getComputedStyle(e).backgroundImage);
-  assert.ok(bg.includes(original?'__editorial_private__':'/covers/'));
+  assert.ok(bg.includes('/covers/ginka-torii-day'));
   await photo('home-day');await page.locator('[data-theme-cycle]').click();await page.locator('html[data-theme=night]').waitFor();
   assert.notEqual(bg,await page.locator('.feature-image').evaluate(e=>getComputedStyle(e).backgroundImage));
   await photo('home-night');await first.click();await page.locator('[data-reader-body]').waitFor();await fit();await photo('article-night');
