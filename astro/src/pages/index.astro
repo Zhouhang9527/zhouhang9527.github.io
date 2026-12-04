@@ -13,22 +13,23 @@ const img=(key:string,small=false)=>original?'/__editorial_private__/'+key+'.web
  <div class="frame homepage">
   <section class="feature" aria-labelledby="home-title">
    <div class="feature-copy">
-    <p class="feature-author">{config.author}<span aria-hidden="true"></span>技术博客</p>
     <h1 id="home-title">{config.name}</h1>
+    <p class="feature-author"><a href="/about/">{config.author}</a> 的技术博客</p>
     <p class="feature-intro">{config.description}</p>
    </div>
-   <div class="feature-image" data-game-title={!original ? true : undefined}
-    style={`--feature-day:url('${img('day')}');--feature-night:url('${img('night')}');--feature-day-sm:url('${img('day',true)}');--feature-night-sm:url('${img('night',true)}')`}
-    aria-hidden="true"></div>
-   <small class="art-credit">插画 © Frontwing / bushiroad</small>
+   <figure class="feature-plate">
+    <div class="feature-image" data-game-title={!original ? true : undefined}
+     style={`--feature-day:url('${img('day')}');--feature-night:url('${img('night')}');--feature-day-sm:url('${img('day',true)}');--feature-night-sm:url('${img('night',true)}')`}
+     aria-hidden="true"></div>
+    <figcaption class="art-credit"><a href="/gallery/">原作画廊 <span aria-hidden="true">↗</span></a><span>© Frontwing / bushiroad</span></figcaption>
+   </figure>
   </section>
   <div class="home-grid">
-   <section aria-labelledby="latest"><div class="section-title"><h2 id="latest">最新文章</h2><a href="/articles/">全部文章 <span aria-hidden="true">↗</span></a></div><PostList posts={posts.slice(0,7)}/><a class="more" href="/articles/">查看全部 {posts.length} 篇文章 →</a></section>
+   <section class="home-articles" aria-labelledby="latest"><div class="section-title"><h2 id="latest">最新文章</h2><a href="/articles/">全部文章 <span aria-hidden="true">↗</span></a></div><PostList posts={posts.slice(0,7)}/><a class="more" href="/articles/">查看全部 {posts.length} 篇文章 →</a></section>
    <aside class="sidebar" aria-label="博客索引">
-    <section class="home-byline"><div class="author-profile"><img src="/images/avatar.jpg" alt="" decoding="async" loading="lazy" width="42" height="42"/><p class="author-name">{config.author}</p></div><p>逆向工程、Android 与二进制安全。</p><a href="/about/">关于我 <span aria-hidden="true">↗</span></a></section>
-    <Portrait/>
     <section><h2>分类</h2><ul>{taxonomy(posts,'categories').map(c=><li><a href={href('categories/'+tagSlug(c)+'/')}>{c}<span>{posts.filter(p=>p.data.categories.includes(c)).length}</span></a></li>)}</ul></section>
     <section><h2>标签</h2><div class="tag-links">{taxonomy(posts,'tags').filter(t=>posts.filter(p=>p.data.tags.includes(t)).length>1).slice(0,10).map(t=><a href={href('tags/'+tagSlug(t)+'/')}>{t}</a>)}</div><a href="/tags/">全部标签 ↗</a></section>
+    <Portrait/>
    </aside>
   </div>
  </div>

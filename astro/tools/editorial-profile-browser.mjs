@@ -22,7 +22,7 @@ try{
   assert.equal(ico.readUInt16LE(2),1,'Legacy friend icon is a valid ICO');
   await api.close();
 
-  for (const width of [360,390,768,1440,2560]) {
+  for (const width of [360,390,768,1024,1440,1920,2560]) {
     for(const scheme of ['light','dark']){
       const p=await browser.newPage({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce'});
       const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -40,6 +40,14 @@ try{
       assert.ok(first.y<620,'First article not immediately visible: '+width);
       if(width>=1024)assert.ok((await q('.feature').boundingBox()).height<340);
       assert.ok(await fit());
+      const layout=await q('.feature').evaluate(e=>{
+        const title=e.querySelector('h1').getBoundingClientRect();
+        const art=e.querySelector('.feature-image').getBoundingClientRect();
+        return {titleRight:title.right, titleBottom:title.bottom, artTop:art.top, artLeft:art.left};
+      });
+      assert.ok(width<576 ? layout.titleBottom<layout.artTop : layout.titleRight<=layout.artLeft,'Title overlaps illustration');
+      assert.equal(await q('.feature-plate figcaption a').getAttribute('href'),'/gallery/');
+      assert.equal(await q('.feature-author a').getAttribute('href'),'/about/');
       await shot('home');
 
       await q('.masthead nav a[href="/about/"]').click();
@@ -74,6 +82,12 @@ try{
 
   const plain=await browser.newPage({viewport:{width:390,height:840},javaScriptEnabled:false});
   await plain.route('**/*',own);
+  await plain.goto(base+'/');
+  await plain.locator('.feature-plate figcaption a').click();
+  await plain.waitForURL('**/gallery/');
+  await plain.goto(base+'/');
+  await plain.locator('.post-entry h3 a').first().click();
+  await plain.waitForSelector('[data-reader-body]');
   await plain.goto(base+'/links/');
   assert.equal(await plain.locator('.link-info a').isVisible(),true);
   assert.equal(await plain.locator('.journal-contact-card').isVisible(),true);
