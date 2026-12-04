@@ -22,8 +22,9 @@ try {
    const art=page.locator('.lost-art');
    const artwork=await art.evaluate(el=>getComputedStyle(el).backgroundImage);
    const theme=colorScheme==='light'?'day':'night';
-   assert.ok(artwork.includes('/covers/'+theme+'.svg'));
-   assert.deepEqual(assets,[theme+'.svg']);
+   const filename='shore-'+theme+(width<=660?'-small':'')+'.webp';
+   assert.ok(artwork.includes('/covers/'+filename));
+   assert.deepEqual(assets,[filename]);
    const fit=await page.evaluate(()=>({
     width:document.documentElement.scrollWidth<=innerWidth,
     bottom:document.querySelector('.site-footer').getBoundingClientRect().bottom>=innerHeight-1,

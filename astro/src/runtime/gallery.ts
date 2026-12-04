@@ -50,6 +50,8 @@ class ArtCatalog extends HTMLElement{
    if(!day||!night)return;
    event.preventDefault();source={day,night};opener=target;title.textContent=group.dataset.title??'图像预览';
    selected=document.documentElement.dataset.theme==='night'?'night':'day';
+   const aspect=Number(group.dataset.aspect);
+   dialog.style.setProperty('--gallery-aspect',String(aspect>0?aspect:16/9));
    resetExpand();slider.value='50';updateSplit();setMode((target.dataset.galleryImage as Variant|undefined)??'compare');
    dialog.showModal();
   },opts);
