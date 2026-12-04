@@ -135,7 +135,7 @@ export function refineArticleChrome(html){
  const stats='<span class="post-meta-item journal-reading-stat" data-reading-stats></span>';
  const metaClose=html.lastIndexOf('</div>',meta.endIndex);
  if(metaClose<=meta.startIndex)return html;
- const back='<nav class="journal-reading-nav journal-reader-back" aria-label="阅读导航"><a href="/archives/"><span aria-hidden="true">←</span> 返回归档</a></nav>';
+ const back='<nav class="journal-reading-nav journal-reader-back" aria-label="阅读导航"><a href="/archives/" aria-label="返回归档" title="返回归档"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7 7-7-7 7-7"/></svg></a></nav>';
  const patches=[[metaClose,metaClose,stats],[duplicated.startIndex,duplicated.endIndex+1,''],[nav.startIndex,nav.endIndex+1,back]];
  for(const [start,end,markup] of patches.sort((a,b)=>b[0]-a[0]))html=html.slice(0,start)+markup+html.slice(end);
  return html;

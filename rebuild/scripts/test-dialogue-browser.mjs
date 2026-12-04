@@ -198,6 +198,9 @@ try{
  const article='/2026/03/20/va-to-pa-walk/';
  await page.goto(url+article);
  assert.equal(await page.locator('.journal-reader-back a').getAttribute('href'),'/archives/');
+ assert.equal(await page.locator('.journal-reader-back a').textContent(),'');
+ assert.equal(await page.locator('.journal-reader-back a').getAttribute('aria-label'),'返回归档');
+ assert.equal(await page.locator('.journal-reader-back').evaluate(n=>getComputedStyle(n).backgroundColor),'rgba(0, 0, 0, 0)');
  assert.equal(await page.locator('.journal-post-meta').count(),0);
  assert.equal(await page.locator('.post-meta [data-reading-stats]').count(),1);
  assert.equal(await page.locator('.post-meta time[itemprop=dateModified]').count(),1);
