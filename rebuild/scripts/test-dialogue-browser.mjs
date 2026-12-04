@@ -24,6 +24,8 @@ try{
  await page.goto(url+'/');const portrait=page.locator('[data-ginka-mascot]'),toggle=page.locator('[data-ginka-toggle]'),bubble=page.locator('[data-ginka-bubble]');
  assert.equal(await portrait.isHidden(),true);assert.equal(await bubble.isHidden(),true);
  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+ assert.equal(await toggle.locator('img').getAttribute('src'),'/images/ginka/butterfly.png');
+ assert.equal(await toggle.locator('img').evaluate(async i=>{await i.decode();return i.naturalWidth;}),86);
  assert.equal(requests.filter(p=>p.startsWith('/ginka-pack/')||p==='/ginka/mascot.json').length,0);
  if(out)await page.screenshot({path:path.join(out,'ginka-butterfly-closed.png')});
  await toggle.press('Enter');await portrait.locator('canvas[data-state]').waitFor();
@@ -40,6 +42,8 @@ try{
  assert.notEqual(await portrait.locator('canvas').getAttribute('data-state'),idle);
  await portrait.click();await page.waitForFunction(id=>document.querySelector('[data-ginka-mascot]').dataset.clip!==id,firstClip);
  await portrait.press('Escape');assert.equal(await portrait.isHidden(),true); assert.equal(await bubble.isHidden(),true); assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+ assert.equal(await toggle.locator('img').getAttribute('src'),'/images/ginka/butterfly.png');
+ assert.equal(await toggle.locator('img').evaluate(async i=>{await i.decode();return i.naturalWidth;}),86);
  assert.equal(await page.evaluate(()=>window.testAudio.paused),true);
  await page.goto(url+'/ginka/');
  const get=s=>page.locator('#'+s), selected=async id=>page.waitForFunction(x=>document.querySelector('#stand').dataset.state===x,id);

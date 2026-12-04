@@ -6,7 +6,7 @@
 [data-ginka-mascot] canvas{display:block;width:100%;height:auto;pointer-events:none;image-rendering:auto}
 [data-ginka-widget] button:focus-visible{outline:2px solid var(--gk-blue);outline-offset:3px}
 [data-ginka-toggle]{display:grid;place-items:center;width:42px;height:42px;margin-left:auto;padding:0;border:1px solid var(--gk-edge);border-radius:50%;background:var(--gk-paper);box-shadow:0 2px 8px #17385616}
-[data-ginka-toggle] svg{width:22px;height:22px;fill:var(--gk-blue)}
+[data-ginka-toggle] img{display:block;width:24px;height:24px;object-fit:contain;pointer-events:none}
 [data-ginka-toggle]:hover{border-color:var(--gk-blue)}
 [data-ginka-toggle][aria-expanded=true]{opacity:.89}
 [data-theme=dark] [data-ginka-widget],.dark-mode [data-ginka-widget]{--gk-ink:#e5eff9;--gk-paper:#24394d;--gk-edge:#58748a;--gk-blue:#a4d3ed}
