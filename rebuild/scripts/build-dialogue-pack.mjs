@@ -11,8 +11,10 @@ if(within(repo,path.join(parent,path.basename(output)))||within(root,path.join(p
 if(fs.existsSync(output))throw Error('Pack target exists; choose a new folder.');
 const read=p=>JSON.parse(fs.readFileSync(path.join(root,'reference/mascot',p),'utf8'));
 const {characters}=read('catalog/stand-catalog.json'), observed=read('catalog/stand-observed.json').characters, original=read('manifest.json');
+// Manually curated context-light original clips. No subtitle or audio is written here.
+const selection=new Set(['GINC_scn002_009','GINC_scn002_011','GINC_scn002_012','GINC_scn002_013','GINC_scn008_002','GINA_scn101_022','GINA_scn103_037']);
 const names={child:['便服','室内服','泳装','巫女服'],adult:['常服','装备','持械','室内服','室内服·持械','诅咒·常服','诅咒·装备','诅咒·持械']};
-const forms={},players={},states={},layers={},lines=[],files=new Map(), gaps=[];
+const forms={},states={},layers={},lines=[],files=new Map(), gaps=[];
 const blob=buf=>createHash('sha1').update('blob '+buf.length+'\0').update(buf).digest('hex');
 function safe(root0,rel){const file=fs.realpathSync(path.join(root0,rel));assert.ok(within(root,file));return file}
 function install(ch,row){
@@ -59,6 +61,7 @@ for(const [ch,c] of Object.entries(characters)){
 }
 let exactVoice=0;
 for(const line of original.lines){
+ if(!selection.has(line.id))continue;
  const p=original.poses[line.pose]; if(!p?.verified||!line.verified)continue;
  const ch=p.character,c=characters[ch],dress=p.outfit.split('_').at(-1);
  const id=s=>+path.basename(s,'.png'),ids=[id(p.base),...p.layers.map(l=>id(l.image))];
@@ -78,24 +81,7 @@ for(const line of original.lines){
 }
 lines.sort((a,b)=>a.id.localeCompare(b.id,'en'));
 const sceneStates=Object.values(states).filter(s=>s.source.kind==='snapshot');
-assert.ok(sceneStates.length>600);assert.equal(exactVoice,20);
-const events=[
- ['first','第一次来吗？先随便看看吧。'],['return','你回来啦。上次看到哪儿了？'],
- ['click','嗯？找我有什么事？'],['repeat','连续叫我，我也只回答一次呀。'],
- ['article','这篇可以慢慢读，不用急。'],['navigate','换一页看看吧。'],
- ['idle','歇一歇也可以。'],['day','天亮了，今天想看哪一篇？'],
- ['night','天黑了，屏幕别开得太亮。'],['date','新的一年，想从哪一篇开始？'],
- ['dress','这一套怎么样？'],['form','那就这样打个招呼吧。'],
-];
-for(const ch of Object.keys(forms))for(const dress of Object.keys(forms[ch].dresses)){
- const pool=sceneStates.filter(s=>s.form===ch&&s.dress===dress).sort((a,b)=>b.source.count-a.source.count||a.id.localeCompare(b.id));
- if(!pool.length)continue;
- let last; players[ch+'-'+dress]=events.map(([event,text],i)=>{
-  const choices=pool.filter(s=>s.pose!==last?.pose);
-  const s=(choices.length?choices:pool)[i%(choices.length||pool.length)];last=s;
-  return {id:ch+'-'+dress+'-'+event,from:'blog',event,speaker:'银花',text,state:s.id,voice:null};
- });
-}
+assert.ok(sceneStates.length>600);assert.equal(exactVoice,selection.size);assert.equal(lines.length,selection.size);
 fs.mkdirSync(output);for(const [name,b] of files){const f=path.join(output,name);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,b);}
-fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify({version:1,forms,players,states,layers,lines,gaps,coverage:{observed:Object.values(observed).reduce((n,x)=>n+x.length,0),states:Object.keys(states).length,voice:exactVoice}}));
-console.log(JSON.stringify({files:files.size,definedOutfits:Object.values(forms).reduce((n,x)=>n+Object.keys(x.dresses).length,0),states:Object.keys(states).length,voice:exactVoice,blogTracks:Object.keys(players).length}));
+fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify({version:2,forms,states,layers,lines,gaps,coverage:{observed:Object.values(observed).reduce((n,x)=>n+x.length,0),states:Object.keys(states).length,voice:exactVoice}}));
+console.log(JSON.stringify({files:files.size,definedOutfits:Object.values(forms).reduce((n,x)=>n+Object.keys(x.dresses).length,0),states:Object.keys(states).length,voice:exactVoice}));
