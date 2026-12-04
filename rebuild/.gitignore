@@ -3,3 +3,5 @@ node_modules/
 .generated/
 public/
 dist/
+dist-live/
+.live-public/

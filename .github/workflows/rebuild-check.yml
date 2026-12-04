@@ -1,4 +1,4 @@
-name: Independent Astro rebuild
+name: Astro production parity
 on:
   push:
     branches: [dot/ginka-rebuild]
@@ -22,5 +22,6 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
       - run: npm run build
+      - run: npm run verify:baseline
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/verify-browser.mjs
+      - run: npm run verify:live -- --offline

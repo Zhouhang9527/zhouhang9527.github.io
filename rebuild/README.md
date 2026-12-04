@@ -1,8 +1,22 @@
-# GINKA / mm9527：从空白工程重建
+# GINKA 博客：Astro 迁移
 
-此目录是独立的新项目，不导入既有前端。仓库根目录是作为基线保存的原生产静态文件；本站构建产物只在 rebuild/dist，不将根目录或旧运行时代码混进新站。source 下是从 Hexo 源分支取回的原始 Markdown 与附件。
+默认目标是截至 2026-12-04 线上版的 1:1 迁移，不套用之前的重设计。现在由 Astro 从原站的 site-source/pages.json、页面片段和共用模板生成 65 个页面（含 15 篇文章），并重新生成原站的搜索索引、文章索引及站点版本号。构建不调用原来的 Python 页面生成器，也不复制已经生成的文章 HTML。
 
-- Node 22.23.5，进入 rebuild 后运行 npm ci、npm run check、npm run build。
-- 本机预览：npm run preview -- --host 127.0.0.1 --port 4361。
-- data/legacy.json 保存旧路径及 Atom 公布时间，data/media.json 对原附件做哈希比对。配置中的 Giscus 和音乐值是待恢复的原站配置，不代表功能已经接通。
-- 当前按线上 mm9527.top 重建首页；对照与选图见 DESIGN.md。阅读页、全文搜索和订阅已可运行，评论、随身听及其他线上交互尚未补齐。未经明确授权不得部署。
+## 运行
+
+在此目录使用 Node 22.23.5：
+
+    npm ci --ignore-scripts
+    npm run check
+    npm run build
+    npm run preview -- --host 127.0.0.1
+
+默认产物是 dist-live/。本地 npm run dev 会先构建再预览完整站点，重新编辑后需要重跑构建。原站的 HTML 片段、布局、样式和交互脚本仍是维护源码。项目没有改写原站文章、变更文章路径或替换评论仓库与音乐服务。Atom、站点地图、404 页面和已有静态资源沿用原站内容。
+
+## 验收
+
+- npm run verify:baseline 检查当前迁移产物与目前保存的线上原版是否相同。日常改版后不要求它继续等于旧快照。
+- npm run verify:live 进行实际浏览器对照；需要可用的 Playwright Chromium（或设置 EDITORIAL_TEST_CHROME）和 Python HTTP 测试服务器。CI 使用 --offline，不依赖线上响应。
+- [EXACT-PREVIEW.md](EXACT-PREVIEW.md) 说明如何导出原始发布文件做独立参考。它不是本项目的 Astro 产物。
+- 早期实验性的重设计仍可用 npm run build:editorial 单独生成到 dist/，不是迁移产物。
+- 迁移分支不会自动部署或修改现有域名；未经明确授权不发布。
