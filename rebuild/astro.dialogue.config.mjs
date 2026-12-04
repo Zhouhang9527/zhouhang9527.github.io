@@ -5,7 +5,7 @@ import path from 'node:path';
 import live from './astro.live.config.mjs';
 import {lookFor} from './src-dialogue/period.mjs';
 import {copyLiveAssets} from './scripts/live-assets.mjs';
-import {simplifyHomeFeed,simplifyHomeCover,removeSidebarCover,addInnerBackdrop,sectionBackdrops,removeHomeGinkaIntro} from './src-dialogue/home-feed.mjs';
+import {simplifyHomeFeed,simplifyHomeCover,simplifyHomeProfile,removeSidebarCover,addInnerBackdrop,sectionBackdrops,removeHomeGinkaIntro} from './src-dialogue/home-feed.mjs';
 const out=fileURLToPath(new URL('./dist-dialogue/',import.meta.url));
 const pack=process.env.GINKA_DIALOGUE_PACK;
 if(!pack||!path.isAbsolute(pack))throw Error('Set GINKA_DIALOGUE_PACK to an absolute private pack path.');
@@ -83,7 +83,9 @@ export default defineConfig({
      if(!hadLegacy.test(raw))continue;
      // Install in the old mascot's slot without inserting content into the reading flow.
      const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><div data-ginka-widget><div data-ginka-dock><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div id="atri-message-box" data-ginka-bubble hidden role="status"><span class="atri-message-content"></span><span data-ginka-original lang="ja" hidden></span></div>'+tools+'</div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><img src="/images/ginka/butterfly.png" width="38" height="38" alt="" decoding="async"></button></div><script type="module" src="/ginka/mascot.mjs"></script><script type="module" src="/ginka/sidebar-edge.mjs"></script><script type="module" src="/ginka/music-surface.mjs"></script>';
-     const page=removeSidebarCover(raw.replace(hadLegacy,portrait));
+     let page=removeSidebarCover(raw.replace(hadLegacy,portrait));
+     if(file==='index.html'||/^page\/\d+\/index\.html$/.test(file))page=simplifyHomeProfile(page);
+     if(file==='about/index.html')page=page.replaceAll('，主要学习逆向工程与二进制安全。这个博客用来整理','。这个博客用来整理');
      await fs.writeFile(target,file==='index.html'?removeHomeGinkaIntro(simplifyHomeCover(simplifyHomeFeed(page))):addInnerBackdrop(page,file,availableBackdrops));
     }
    }

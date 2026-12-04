@@ -34,6 +34,8 @@ try{
  const cover=edge.locator('.journal-hero--art-only');
  assert.equal(await cover.locator('.journal-hero-copy,.journal-hero-edition,.journal-actions').count(),0);
  assert.equal(await edge.locator('.journal-cg-wall img.journal-hero-art').count(),1);
+ assert.equal(await edge.locator('.journal-profile p,.journal-aside .journal-game-note').count(),0);
+ assert.equal(await edge.locator('.journal-profile a[href="/archives/"]').count(),1);
  assert.equal(await edge.locator('#ginka-scenes').count(),0);
  const top=edge.locator('.main > .column > .header');
  const glassGeometry=el=>{

@@ -36,6 +36,22 @@ export function simplifyHomeCover(html){
  return html.slice(0,hero.startIndex)+cover+html.slice(end+1);
 }
 
+export function simplifyHomeProfile(html){
+ const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
+ const aside=DomUtils.findOne(node=>has(node,'journal-aside'),document.children);
+ if(!aside)return html;
+ const profile=DomUtils.getChildren(aside).find(node=>has(node,'journal-profile'));
+ if(!profile)return html;
+ const cuts=DomUtils.getChildren(profile).filter(node=>has(node,'journal-eyebrow')||
+  (node.name==='p'&&DomUtils.textContent(node).startsWith('主要学习逆向工程')));
+ const archive=DomUtils.getChildren(aside).find(node=>has(node,'journal-archive-link'));
+ if(archive&&DomUtils.getChildren(profile).some(node=>has(node,'journal-profile-link')))cuts.push(archive);
+ const scene=DomUtils.getChildren(aside).find(node=>has(node,'journal-game-note'));
+ if(scene)cuts.push(scene);
+ for(const cut of cuts.sort((a,b)=>b.startIndex-a.startIndex))html=html.slice(0,cut.startIndex)+html.slice(cut.endIndex+1);
+ return html.replace(' 在 GitHub 找到我 ',' GitHub ');
+}
+
 export function removeSidebarCover(html){
  const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
  const cover=DomUtils.findOne(node=>has(node,'journal-sidebar-cover'),document.children);
@@ -46,6 +62,7 @@ export function removeSidebarCover(html){
  const page=html.slice(0,cover.startIndex)+header+html.slice(cover.endIndex+1);
  return page.replace('<div id="custom-context-menu">','<div id="custom-context-menu" style="display:none">')
   .replace(/<div class="context-menu-item" data-action="atri">[^]*?<\/div>/,'')
+  .replace(/<div class="site-description" itemprop="description">专注于逆向工程和二进制安全研究<\/div>/,'')
   .replace(/<h2 class="journal-music-heading">[^]*?<\/h2>/,'')
   .replace('<div id="music-player"','<div id="music-player" role="group"')
   .replace(/<img data-sidebar-src="" alt="在线音乐封面"([^>]*)>/,
