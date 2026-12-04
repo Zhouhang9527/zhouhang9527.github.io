@@ -173,8 +173,13 @@ try{
  await hiCanvas.waitFor();
  const checkHi=()=>hiCanvas.evaluate(el=>el.width===Math.round(el.getBoundingClientRect().width*devicePixelRatio));
  assert.ok(await checkHi());
+ assert.equal((await hiCanvas.boundingBox()).width,288);
  await hidpi.setViewportSize({width:1024,height:768});
  await hidpi.waitForFunction(()=>{const el=document.querySelector('[data-ginka-mascot] canvas');return el.width===Math.round(el.getBoundingClientRect().width*devicePixelRatio)});
+ await hidpi.setViewportSize({width:1366,height:540});
+ await hidpi.locator('[data-ginka-mascot]').click();
+ const shortBubble=await hidpi.locator('[data-ginka-bubble]').boundingBox();
+ assert.ok(shortBubble && shortBubble.y>=0 && shortBubble.x+shortBubble.width<=1366);
  await hidpi.close();
  assert.deepEqual(error,[]);
  console.log(JSON.stringify({realAssets:pack.coverage,voiceClipsDecoded:decoded.length,desktop:true,mobile:true,atomicMissingAssetFallback:true}));
