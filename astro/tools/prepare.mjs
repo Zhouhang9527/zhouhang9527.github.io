@@ -63,6 +63,10 @@ fs.mkdirSync('public/covers',{recursive:true}); for(const key of ['day','night']
 for (const time of ['day','night']) for (const size of ['', '-small']) {
  const file='shore-'+time+size+'.webp';fs.copyFileSync('src/art/'+file,'public/covers/'+file);
 }
+// Explicit public selection; never copy from a game extraction or local preview directory.
+for (const file of ['ginka-title.webp','ginka-title-small.webp','ginka-island-night.webp','ginka-island-night-small.webp','ginka-system.webp','ginka-sound.webp']) {
+ fs.copyFileSync('src/art/'+file,'public/covers/'+file);
+}
 fs.writeFileSync('public/.nojekyll','');
 fs.copyFileSync('src/compat/retire-sw.js','public/sw.js');
 console.log('Prepared '+seen.size+' original posts with reviewed attachments');

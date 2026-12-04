@@ -1,11 +1,12 @@
 ---
 import config from '../../config/site.json';
+import '../styles/music-panel.css';
 ---
 <aside id="site-music" class="music-panel" aria-labelledby="music-title" data-music-panel data-source={JSON.stringify(config.music)} transition:persist="editorial-audio" hidden>
  <audio data-music-audio preload="none"></audio>
  <div class="music-head"><h2 id="music-title">音乐</h2><button type="button" data-music-close aria-label="收起播放器">×</button></div>
  <p data-music-status role="status"></p>
- <div class="track-info"><span class="album-art" aria-hidden="true"><span>♫</span><img width="56" height="56" alt="" data-music-art hidden/></span><div><strong data-music-title>尚未播放</strong><small data-music-artist></small></div></div>
+ <div class="track-info"><span class="album-art" aria-hidden="true"><img width="56" height="56" alt="" data-music-art hidden/></span><div><strong data-music-title>尚未播放</strong><small data-music-artist></small></div></div>
  <div class="music-transport">
   <button type="button" data-music-action="previous" aria-label="上一首">‹</button><button type="button" data-music-action="toggle">播放</button><button type="button" data-music-action="next" aria-label="下一首">›</button><button type="button" data-music-action="mode">顺序</button>
  </div>

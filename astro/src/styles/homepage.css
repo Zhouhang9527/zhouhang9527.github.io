@@ -8,7 +8,8 @@
   grid-area:cover; mask-image:none; min-height:100%;
   background-size:cover; background-position:center 44%;
 }
-.homepage .feature-image[data-authored] { background-position:center 47%; }
+.homepage .feature-image[data-game-title] { background-position:center 6%; }
+[data-theme=night] .homepage .feature-image[data-game-title] { background-position:center 49%; }
 .homepage .feature-copy {
   grid-area:cover; align-self:end; z-index:2; width:max-content; max-width:100%;
   color:#fff; padding:22px clamp(18px,3.5vw,48px) clamp(20px,2.8vw,38px);
@@ -54,13 +55,15 @@
   .homepage .feature { min-height:clamp(189px,32vw,245px); }
   .homepage .feature-image { background-image:var(--feature-day-sm); }
   [data-theme=night] .homepage .feature-image { background-image:var(--feature-night-sm); }
-  .homepage .feature-image[data-authored] { background-position:71% 49%; }
+  .homepage .feature-image[data-game-title] { background-position:97% 24%; }
+  [data-theme=night] .homepage .feature-image[data-game-title] { background-position:62% 48%; }
   .homepage .home-grid { grid-template-columns:minmax(0,1fr); margin-top:24px; gap:31px; }
   .homepage .sidebar { padding-inline-start:0; }
   .homepage .post-list > li:first-child { padding-top:16px; }
 }
 @media (max-width:420px) {
-  .homepage .feature-copy { padding:18px 14px; }
+  .homepage .feature-copy { padding:18px 14px 23px; }
+  .homepage .art-credit { right:6px; bottom:4px; font-size:9px; }
   .homepage .feature::after { background:radial-gradient(ellipse 330px 240px at 5% 108%,#0c2535f5 12%,#112937dc 39%,#142c3a30 78%,transparent 100%); }
   .homepage .feature h1 { font-size:44px; }
   .homepage .feature-intro { font-size:13px; }

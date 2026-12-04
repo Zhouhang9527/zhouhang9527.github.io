@@ -75,6 +75,17 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticOnly, directory=DIST)) 
         for private in ['/__editorial_private__/', '/__editorial_portrait__/', '/site-source/']:
             get(private, 404)
 
+        selected_art = {
+            'ginka-title.webp', 'ginka-title-small.webp',
+            'ginka-island-night.webp', 'ginka-island-night-small.webp',
+            'ginka-system.webp', 'ginka-sound.webp',
+        }
+        assert {p.name for p in Path('dist/covers').glob('ginka-*')} == selected_art
+        for filename in selected_art:
+            image = get('/covers/' + filename)
+            assert image[:4] == b'RIFF' and image[8:12] == b'WEBP'
+            assert image == Path('src/art', filename).read_bytes()
+
         atom = ElementTree.fromstring(get('/atom.xml'))
         atom_entries = atom.findall(f'{ATOM}entry')
         atom_links = {entry.find(f'{ATOM}link').attrib['href'] for entry in atom_entries}
