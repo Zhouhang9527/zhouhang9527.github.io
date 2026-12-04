@@ -29,6 +29,9 @@ export function simplifyHomeCover(html){
  const credit=children.find(node=>node.name==='a'&&has(node,'journal-hero-note'));
  if(!artwork||!credit)throw Error('Expected original cover artwork and credit');
  const markup=node=>html.slice(node.startIndex,node.endIndex+1);
- const cover='<section class="journal-hero journal-hero--art-only" aria-label="GINKA 封面"><h1 class="ginka-sr">mm9527</h1>'+markup(artwork)+markup(credit)+'</section>';
- return html.slice(0,hero.startIndex)+cover+html.slice(hero.endIndex+1);
+ const image=markup(artwork).replace(/\bsizes="[^"]*"/,'sizes="(orientation: portrait) 175vh, 100vw"');
+ const cover='<div class="journal-cg-wall" aria-hidden="true">'+image+'</div><section class="journal-hero journal-hero--art-only" aria-label="GINKA 封面"><h1 class="ginka-sr">mm9527</h1>'+markup(credit)+'</section>';
+ const chapters=DomUtils.getChildren(hero.parent).find(node=>has(node,'journal-chapters'));
+ const end=chapters?.prev===hero?chapters.endIndex:hero.endIndex;
+ return html.slice(0,hero.startIndex)+cover+html.slice(end+1);
 }

@@ -33,7 +33,10 @@ try{
  assert.ok(await edge.locator('header a[href="/archives/"]').count());
  const cover=edge.locator('.journal-hero--art-only');
  assert.equal(await cover.locator('.journal-hero-copy,.journal-hero-edition,.journal-actions').count(),0);
- assert.equal(await cover.locator('img.journal-hero-art').count(),1);
+ assert.equal(await edge.locator('.journal-cg-wall img.journal-hero-art').count(),1);
+ const top=edge.locator('.main > .column > .header');
+ const topStyle=await top.evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).backdropFilter]);
+ assert.match(topStyle[0],/^rgba\(/);assert.equal(topStyle[1],'blur(10px)');
  assert.equal(await cover.locator('.journal-hero-note').count(),1);
  assert.ok((await cover.boundingBox()).height>=240);
 
@@ -59,6 +62,7 @@ try{
  await tap.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
  await tap.goto(url+'/',{waitUntil:'domcontentloaded'});
  assert.equal(await tap.locator('body').evaluate(el=>el.classList.contains('sidebar-active')),false);
+ assert.equal(await tap.locator('.sidebar-toggle').evaluate(el=>getComputedStyle(el,'::after').content),'none');
  await tap.locator('.sidebar-toggle').tap();await tap.locator('body.sidebar-active').waitFor();
  await tap.locator('.journal-sidebar-close').tap();await tap.locator('body:not(.sidebar-active)').waitFor();
  await tap.close();
@@ -185,6 +189,7 @@ try{
  // A real in-site exit while the character is visible must also stop any voice.
  const realNav=page.waitForURL(u=>u.pathname==='/archives/');
  await page.locator('a[href="/archives/"]:visible').first().click();await realNav;
+ await page.locator('.journal-cg-wall').waitFor({state:'detached'});
  await page.locator('[data-ginka-mascot]').waitFor({state:'hidden'});
  assert.equal(await page.locator('[data-ginka-toggle]').getAttribute('aria-expanded'),'false');
  assert.equal(await page.evaluate(()=>!window.testAudio?.currentSrc.includes('/ginka-pack/voice/')||window.testAudio.paused),true);

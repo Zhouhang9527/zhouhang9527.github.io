@@ -49,12 +49,42 @@ body.sidebar-active [data-ginka-widget]{visibility:hidden}
  }
 }
 
-/* Art-only cover: no veil for headline contrast when there is no headline. */
-body .ginka-home .journal-hero--art-only{height:clamp(240px,24vw,355px);min-height:0}
+
+/* The viewport backdrop is inside the PJAX content, so it follows the home route. */
+body:has(.journal-cg-wall){isolation:isolate;background:#e8edf5!important}
+body:has(.journal-cg-wall) .main,body:has(.journal-cg-wall) .ginka-home{background:transparent!important}
+.journal-cg-wall{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+body .journal-cg-wall .journal-hero-art{width:100%;height:100%;object-fit:cover;object-position:65% 42%;z-index:auto}
+.journal-cg-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e9f0f9bd 0%,#e9f0f977 40%,#edf3fa0d 100%)}
+body:has(.journal-cg-wall) .main>.column:has(>.header){background:transparent!important;border-bottom:1px solid #ffffff80}
+body:has(.journal-cg-wall) .main>.column>.header{background:#eaf2fa69!important;backdrop-filter:blur(10px)}
+body .ginka-home .journal-hero--art-only{height:clamp(220px,26vw,370px);min-height:0;border:none;background:transparent}
 body .ginka-home .journal-hero--art-only::before{display:none}
-body .ginka-home .journal-hero--art-only .journal-hero-art{height:100%;object-position:50% 44%}
-body .ginka-home .journal-hero--art-only a.journal-hero-note{position:absolute!important;right:12px;bottom:12px;margin:0;padding:3px 7px;background:#17273cce;color:white!important;font-size:11px}
+body .ginka-home .journal-hero--art-only a.journal-hero-note{position:absolute!important;right:12px;bottom:9px;margin:0;padding:3px 7px;background:#17273cce;color:white!important;font-size:11px}
+body .ginka-home .journal-layout{margin-top:12px}
+body .ginka-home .ginka-article-list{padding:8px 22px;box-sizing:border-box;border:1px solid #fff9;border-radius:14px;background:#f6faffd6;backdrop-filter:blur(12px)}
+body .ginka-home .ginka-article-list .journal-entry{border:0;border-bottom:1px solid #8da8bc5c;border-radius:0;background:transparent;box-shadow:none}
+body .ginka-home .ginka-article-list .journal-entry:last-child{border-bottom:0}
+body .ginka-home :is(.journal-profile,.journal-note){background:#f6faffd6}
+body:has([data-ginka-widget]) .sidebar-toggle::after{content:none!important;display:none!important}
+body:has([data-ginka-widget]) .sidebar-toggle{width:44px!important;height:44px!important;min-height:44px!important;display:flex!important;flex-direction:column;box-sizing:border-box;align-items:center;justify-content:center;gap:4px}
+body:has([data-ginka-widget]) .sidebar-toggle .toggle-line{margin:0!important}
 @media(max-width:700px){
- body .ginka-home .journal-hero--art-only{height:clamp(185px,55vw,260px)}
- body .ginka-home .journal-hero--art-only .journal-hero-art{object-position:63% 44%}
+ body .ginka-home .journal-hero--art-only{height:clamp(200px,60vw,286px)}
+ body .journal-cg-wall .journal-hero-art{object-position:64% 37%;top:-13vh;bottom:auto}
+ .journal-cg-wall::after{background:linear-gradient(180deg,#eaf2fa24 8%,#eaf2fa55 35%,#e8edf5eb 67%,#e8edf5 86%)}
+ body:has(.journal-cg-wall) .main>.column>.header{background:#e6f0fa6b!important}
+ body .ginka-home .ginka-article-list{padding:5px 12px;backdrop-filter:none;background:#f8fbffe8}
 }
+@media(prefers-color-scheme:dark){
+ body:has(.journal-cg-wall){background:#131f32!important}
+ .journal-cg-wall::after{background:linear-gradient(100deg,#101929db,#10192933)}
+ @media(max-width:700px){.journal-cg-wall::after{background:linear-gradient(180deg,#10192920,#10192970 41%,#131f32 86%)}}
+ body:has(.journal-cg-wall) .main>.column>.header{background:#182943b8!important}
+ body:has(.journal-cg-wall) .header .site-title{filter:brightness(0) invert(1)}
+ body:has(.journal-cg-wall) .header .menu-item a,body:has(.journal-cg-wall) .header .popup-trigger{color:#e6f0ff!important}
+ body:has(.journal-cg-wall) .header .menu-item a.menu-item-active,body:has(.journal-cg-wall) .header .menu-item a:hover{background:#233c59!important}
+ body .ginka-home .ginka-article-list,body .ginka-home :is(.journal-profile,.journal-note){background:#182b42ef;color:#dbe9f8}
+ body .ginka-home .ginka-article-list :is(h2,h3,a,p,time,.journal-entry-meta,.journal-date){color:#dbe9f8}
+}
+@media print{.journal-cg-wall{display:none}}
