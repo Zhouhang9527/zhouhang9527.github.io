@@ -9,14 +9,16 @@ const {title,description,canonical=Astro.url.pathname,noindex=false,wide=false}=
  <meta name="viewport" content="width=device-width,initial-scale=1"/>
  <title>{title ? title+' · '+site.name : site.name+' · '+site.author}</title>
  <meta name="description" content={description??site.description}/>
+ <link rel="alternate" type="application/atom+xml" title={site.name} href="/atom.xml"/>
+ <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml"/>
  {noindex?<meta name="robots" content="noindex"/>:<link rel="canonical" href={new URL(canonical,site.url)}/>}
 </head>
 <body>
  <a class="skip" href="#main">跳到内容</a>
  <header><a href="/" class="brand" aria-label={site.name+" 首页"}>{site.name}</a>
- <nav aria-label="主要导航">{[['/','首页'],['/archives/','归档'],['/categories/','分类'],['/tags/','标签'],['/about/','关于']].map(([path,label])=><a href={path} aria-current={canonical===path?'page':undefined}>{label}</a>)}</nav></header>
+ <nav aria-label="主要导航">{[['/','首页'],['/archives/','归档'],['/categories/','分类'],['/tags/','标签'],['/search/','搜索'],['/about/','关于']].map(([path,label])=><a href={path} aria-current={canonical===path?'page':undefined}>{label}</a>)}</nav></header>
  <main id="main" class:list={{"wide":wide}}><slot/></main>
- <footer><a href="/links/">友链</a><a href="https://github.com/Zhouhang9527">GitHub</a></footer>
+ <footer><a href="/links/">友链</a><a href="/atom.xml">Atom</a><a href="/rss.xml">RSS</a><a href="https://github.com/Zhouhang9527">GitHub</a></footer>
 </body>
 </html>
 <style is:global>

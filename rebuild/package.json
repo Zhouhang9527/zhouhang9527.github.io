@@ -10,13 +10,14 @@
     "prepare:content": "node scripts/import-content.mjs",
     "dev": "npm run prepare:content && astro dev",
     "check": "npm run prepare:content && astro check",
-    "build": "npm run prepare:content && astro build && node scripts/verify.mjs",
+    "build": "npm run prepare:content && astro build && pagefind --site dist && node scripts/verify.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",
     "astro": "7.4.14",
-    "gray-matter": "4.0.3"
+    "gray-matter": "4.0.3",
+    "pagefind": "1.4.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

@@ -1,0 +1,22 @@
+.search-page { margin-block:clamp(14px,4vw,47px) clamp(27px,6vw,75px);max-width:47rem;min-width:0; }
+.search-page h1 { margin:0;font:700 clamp(32px,5vw,50px)/1.2 var(--serif);letter-spacing:.025em; }
+.search-intro { margin:8px 0 19px;color:var(--muted); }
+.search-label { display:block;font-size:13px;color:var(--muted);margin-bottom:6px; }
+.search-controls { display:grid;grid-template-columns:minmax(0,1fr) auto; }
+.search-controls :is(input,button) { min-height:46px;border:1px solid var(--line);padding:5px 12px;font:inherit; }
+.search-controls input { color:var(--ink);background:var(--canvas);min-width:0;border-radius:0; }
+.search-controls input::placeholder { color:var(--muted); }
+.search-controls button { color:var(--ink);background:color-mix(in srgb,var(--accent) 9%,var(--canvas));border-inline-start:0;cursor:pointer;white-space:nowrap; }
+.search-controls button:hover { background:color-mix(in srgb,var(--accent) 17%,var(--canvas)); }
+.search-page :is(input,button):focus-visible { outline:2px solid var(--accent);outline-offset:2px;z-index:1; }
+.search-page [role=status] { font-size:14px;color:var(--muted);margin:19px 0 9px; }
+.search-page [aria-label="其他查找方式"] { margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:14px; }
+.search-page nav a { display:inline-flex;align-items:center;min-height:40px; }
+.search-page ol { margin:0;padding:0;list-style:none; }
+.search-page li { padding:15px 0;border-top:1px solid var(--line); }
+.search-page li h2 { font:700 clamp(18px,2.2vw,23px)/1.35 var(--serif);margin:0; }
+.search-page li h2 a { color:var(--ink);text-decoration:none; }
+.search-page li h2 a:hover { text-decoration:underline; }
+.search-page li small { color:var(--muted);margin-top:6px;display:inline-block; }
+.search-page li p { margin:5px 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere; }
+.search-page mark { color:var(--ink);background:color-mix(in srgb,var(--accent) 19%,var(--canvas)); }

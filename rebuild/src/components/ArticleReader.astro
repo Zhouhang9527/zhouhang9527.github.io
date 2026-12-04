@@ -11,12 +11,12 @@ const {Content,headings}=await render(post);
 const sections=headings.filter(h=>h.depth>=2&&h.depth<=6);
 ---
 <article class="reader" aria-labelledby="article-title">
- <div class="reader-title">
-  <div class="reader-meta"><a href="/archives/">文章归档</a>
-   {data.categories.map(label=><a href={link('categories/'+key(label))}>{label}</a>)}
+ <div class="reader-title" data-pagefind-body>
+  <div class="reader-meta" data-pagefind-ignore><a href="/archives/">文章归档</a>
+   {data.categories.map((label,i)=><a data-pagefind-meta={i===0?'category':undefined} href={link('categories/'+key(label))}>{label}</a>)}
    <time datetime={data.published}>{data.day}</time>
   </div>
-  <h1 id="article-title">{data.title}</h1>
+  <h1 id="article-title" data-pagefind-meta="title">{data.title}</h1>
   {data.description&&<p class="reader-intro">{data.description}</p>}
  </div>
  <div class:list={['reader-grid',{'has-contents':sections.length>0}]}>

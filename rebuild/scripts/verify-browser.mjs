@@ -114,7 +114,86 @@ try {
    }
    await page.close();
  }
- console.log('Verified all legacy URLs over HTTP, actual first and image-heavy posts, 7 widths without JS, exact old anchors, native mobile contents, code wrap/copy, and real 404');
+ const search=await browser.newPage({viewport:{width:390,height:850},colorScheme:'light'});
+ const indexed=[];
+ search.on('request',req=>{if(req.url().includes('/pagefind/'))indexed.push(req.url());});
+ await search.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+ await search.goto(base+'/');
+ assert.deepEqual(indexed,[]);
+ await search.getByRole('link',{name:'搜索',exact:true}).click();
+ await search.waitForURL('**/search/');
+ const field=search.getByRole('searchbox');
+ await field.waitFor();
+ assert.deepEqual(indexed,[]);
+ await field.fill('反调试');
+ const matches=search.locator('[data-search-results] li');
+ await matches.first().waitFor();
+ assert.ok(await matches.count()>0);
+ assert.ok(await matches.locator('mark').count()>0);
+ assert.ok(await matches.locator('small').count()>0);
+ assert.equal(new URL(search.url()).searchParams.get('q'),'反调试');
+ await field.press('ArrowDown');
+ assert.equal(await matches.first().locator('a').evaluate(a=>a===document.activeElement),true);
+ await search.keyboard.press('ArrowUp');
+ assert.equal(await field.evaluate(el=>el===document.activeElement),true);
+ if(shots)await search.screenshot({path:path.join(shots,'search-390-light.jpg'),quality:90});
+ await field.fill('CodeRunner');
+ await search.waitForFunction(()=>[...document.querySelectorAll('[data-search-results] mark')].some(mark=>mark.textContent.toLowerCase()==='coderunner'));
+ await field.press('ArrowDown');await search.keyboard.press('Enter');
+ await search.locator('article h1').waitFor();
+ await search.goBack();
+ assert.equal(new URL(search.url()).searchParams.get('q'),'CodeRunner');
+ await search.locator('[data-search-results] li').first().waitFor();
+ await field.dispatchEvent('compositionstart',{data:'unmatched'});
+ await field.fill('"qxvpkjwnrfzbzz"');
+ await search.waitForTimeout(220);
+ assert.equal(new URL(search.url()).searchParams.get('q'),'CodeRunner');
+ await field.dispatchEvent('compositionend',{data:'"qxvpkjwnrfzbzz"'});
+ await search.waitForFunction(()=>document.querySelector('[data-search-status]')?.textContent.includes('没有找到'));
+ assert.equal(await matches.count(),0);
+ await search.close();
+
+ const error=await browser.newPage({viewport:{width:1440,height:950},colorScheme:'dark'});
+ await error.route('**/pagefind/**',r=>r.abort());
+ await error.goto(base+'/search/?q=Android');
+ await error.waitForFunction(()=>document.querySelector('[data-search-status]')?.textContent.includes('暂时无法加载'));
+ assert.ok(await error.getByRole('link',{name:'文章归档'}).isVisible());
+ await error.close();
+ const desktopResults=await browser.newPage({viewport:{width:1440,height:950},colorScheme:'dark'});
+ await desktopResults.goto(base+'/search/?q=Android');
+ await desktopResults.locator('[data-search-results] li').first().waitFor();
+ assert.ok(await desktopResults.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ if(shots)await desktopResults.screenshot({path:path.join(shots,'search-1440-dark.jpg'),quality:90});
+ await desktopResults.close();
+ const plain=await browser.newPage({javaScriptEnabled:false});
+ await plain.goto(base+'/search/');
+ assert.equal(await plain.locator('form').isVisible(),false);
+ assert.ok(await plain.getByRole('link',{name:'文章归档'}).isVisible());
+ await plain.close();
+
+ const paths=['/atom.xml','/rss.xml','/sitemap.xml','/baidusitemap.xml','/robots.txt'];
+ const pub={};
+ for(const file of paths){const response=await fetch(base+file);assert.equal(response.status,200,file);pub[file]=await response.text();}
+ const xmlProbe=await browser.newPage();
+ const views=await xmlProbe.evaluate(p=>{
+   const parse=txt=>{const d=new DOMParser().parseFromString(txt,'application/xml');if(d.querySelector('parsererror'))throw new Error('Invalid XML');return d;};
+   const nodes=(d,tag)=>[...d.getElementsByTagNameNS('*',tag)];
+   return {
+     ids:nodes(parse(p['/atom.xml']),'entry').map(n=>nodes(n,'id')[0].textContent),
+     atom:nodes(parse(p['/atom.xml']),'entry').map(n=>nodes(n,'link')[0].getAttribute('href')),
+     rss:nodes(parse(p['/rss.xml']),'item').map(n=>nodes(n,'link')[0].textContent),
+     baidu:nodes(parse(p['/baidusitemap.xml']),'loc').map(n=>n.textContent),
+     sitemap:nodes(parse(p['/sitemap.xml']),'loc').map(n=>n.textContent),
+   };
+ },pub);
+ assert.deepEqual(new Set(views.ids),new Set(Object.values(legacy.posts).map(p=>p.atomId)));
+ assert.equal(views.atom.length,15);
+ assert.deepEqual(new Set(views.rss),new Set(views.atom));
+ assert.deepEqual(new Set(views.baidu),new Set(views.atom));
+ assert.ok(views.atom.every(u=>views.sitemap.includes(u)));
+ assert.ok(pub['/robots.txt'].includes('Sitemap: https://www.mm9527.top/sitemap.xml'));
+ await xmlProbe.close();
+ console.log('Verified all legacy URLs over HTTP, actual first and image-heavy posts, 7 widths without JS, exact old anchors, native mobile contents, code wrap/copy, real 404, Chinese/English full-text search, and exact Atom identities');
 } finally{
  await browser?.close();
  server.kill();

@@ -1,0 +1,22 @@
+---
+import Document from '../layouts/Document.astro';
+import '../styles/search.css';
+---
+<Document title="搜索" noindex>
+ <section class="search-page" aria-labelledby="search-title">
+  <h1 id="search-title">搜索文章</h1>
+  <p class="search-intro">按标题、摘要或正文查找。</p>
+  <form hidden data-search-form role="search" aria-label="站内文章" action="/search/">
+   <label class="search-label" for="search-q">文章关键词</label>
+   <div class="search-controls">
+    <input id="search-q" name="q" type="search" placeholder="输入关键词" maxlength="160" enterkeyhint="search" autocomplete="off" required/>
+    <button type="submit">搜索</button>
+   </div>
+  </form>
+  <noscript><p>全文搜索需要 JavaScript。下方的文章归档仍可正常浏览。</p></noscript>
+  <p data-search-status role="status"></p>
+  <ol data-search-results aria-label="搜索结果"></ol>
+  <nav aria-label="其他查找方式"><a href="/archives/">文章归档</a><a href="/categories/">分类</a><a href="/tags/">标签</a></nav>
+ </section>
+</Document>
+<script>import '../runtime/search';</script>
