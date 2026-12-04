@@ -11,7 +11,7 @@ function repaint(){
  if(doc.dataset.theme!==theme)doc.dataset.theme=theme;
  const size=Number(data('font')??'17');
  if(size>=14&&size<=24)doc.style.setProperty('--read-size',size+'px');
- for(const key of ['wide','focus','reduceMotion'] as const){
+ for(const key of ['wide','focus','reduceMotion','portraitHidden'] as const){
   const value=String(data(key)==='true');
   if(doc.dataset[key]!==value)doc.dataset[key]=value;
  }
@@ -34,7 +34,7 @@ function controls(){
 }
 document.addEventListener('astro:before-swap',event=>{
  const next=(event as Event&{newDocument:Document}).newDocument.documentElement;
- for(const key of ['theme','themePref','wide','focus','reduceMotion'])if(doc.dataset[key])next.dataset[key]=doc.dataset[key];
+ for(const key of ['theme','themePref','wide','focus','reduceMotion','portraitHidden'])if(doc.dataset[key])next.dataset[key]=doc.dataset[key];
  const value=doc.style.getPropertyValue('--read-size');if(value)next.style.setProperty('--read-size',value);
 });
 document.addEventListener('astro:page-load',controls);

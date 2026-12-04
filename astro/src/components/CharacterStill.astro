@@ -1,0 +1,33 @@
+<ginka-still class="character-still" aria-label="《GINKA》角色">
+ <details>
+  <summary><span>银花</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 6 8 10.5 12.5 6"/></svg></summary>
+  <figure>
+   <div class="character-image" role="img" aria-label="银花的原作立绘"></div>
+   <figcaption><span>《GINKA》立绘</span><span>© Frontwing / bushiroad</span></figcaption>
+  </figure>
+ </details>
+</ginka-still>
+<script>
+ class GinkaStill extends HTMLElement {
+  connectedCallback(){
+   const disclosure=this.querySelector('details');
+   if(disclosure&&matchMedia('(min-width: 800px)').matches&&document.documentElement.dataset.portraitHidden!=='true')disclosure.open=true;
+  }
+ }
+ if(!customElements.get('ginka-still'))customElements.define('ginka-still',GinkaStill);
+</script>
+<style>
+ .character-still{display:block;margin-bottom:18px;border-bottom:1px solid var(--line);min-width:0}
+ :global(html[data-portrait-hidden=true]) .character-still{display:none}
+ .character-still summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;color:var(--ink);font:700 20px/1.2 var(--serif)}
+ .character-still summary::-webkit-details-marker{display:none}
+ .character-still summary:hover{color:var(--accent)}
+ .character-still svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;flex:none}
+ .character-still details[open] svg{transform:rotate(180deg)}
+ .character-still figure{margin:0}
+ .character-image{height:clamp(155px,19vw,213px);background-color:var(--surface);border-block:1px solid var(--line-soft)}
+ .character-still details[open] .character-image{background-image:url('/covers/ginka-portrait-day.webp');background-repeat:no-repeat;background-size:auto 112%;background-position:center top}
+ :global(html[data-theme=night]) .character-still details[open] .character-image{background-image:url('/covers/ginka-portrait-night.webp')}
+ .character-still figcaption{display:flex;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;align-items:baseline;color:var(--muted);font-size:.68rem;padding:7px 0 11px}
+ @media(max-width:799px){.character-still{grid-column:1/-1}.character-image{height:192px}}
+</style>

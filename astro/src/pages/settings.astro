@@ -54,13 +54,13 @@ const themes = [
           </div>}
         </div>
       </section>
-      {portrait && <section class="preference" aria-labelledby="portrait-preferences">
+      <section class="preference" aria-labelledby="portrait-preferences">
         <header><span aria-hidden="true">04</span><h2 id="portrait-preferences">银花</h2></header>
         <div class="preference-body">
           <label class="toggle-row"><input type="checkbox" data-choice="portraitHidden"/><span><strong>隐藏首页银花</strong><small>不会改变文章或导航。</small></span></label>
-          <label class="toggle-row"><input type="checkbox" data-choice="voiceMute"/><span><strong>关闭角色语音</strong><small>不影响播放器。</small></span></label>
+          {portrait&&<label class="toggle-row"><input type="checkbox" data-choice="voiceMute"/><span><strong>关闭角色语音</strong><small>不影响播放器。</small></span></label>}
         </div>
-      </section>}
+      </section>
     </div>
   </section>
 </Site>

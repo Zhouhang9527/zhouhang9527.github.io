@@ -64,7 +64,7 @@ for (const time of ['day','night']) for (const size of ['', '-small']) {
  const file='shore-'+time+size+'.webp';fs.copyFileSync('src/art/'+file,'public/covers/'+file);
 }
 // Explicit public selection; never copy from a game extraction or local preview directory.
-for (const file of ['ginka-title.webp','ginka-title-small.webp','ginka-island-night.webp','ginka-island-night-small.webp','ginka-island-day.webp','ginka-island-day-small.webp','ginka-torii-day.webp','ginka-torii-day-small.webp','ginka-torii-night.webp','ginka-torii-night-small.webp','ginka-system.webp','ginka-sound.webp']) {
+for (const file of ['ginka-title.webp','ginka-title-small.webp','ginka-island-night.webp','ginka-island-night-small.webp','ginka-island-day.webp','ginka-island-day-small.webp','ginka-torii-day.webp','ginka-torii-day-small.webp','ginka-torii-night.webp','ginka-torii-night-small.webp','ginka-system.webp','ginka-sound.webp','ginka-portrait-day.webp','ginka-portrait-night.webp']) {
  fs.copyFileSync('src/art/'+file,'public/covers/'+file);
 }
 fs.writeFileSync('public/.nojekyll','');

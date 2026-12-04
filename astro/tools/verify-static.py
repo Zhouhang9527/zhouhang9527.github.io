@@ -82,6 +82,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticOnly, directory=DIST)) 
             'ginka-torii-day.webp', 'ginka-torii-day-small.webp',
             'ginka-torii-night.webp', 'ginka-torii-night-small.webp',
             'ginka-system.webp', 'ginka-sound.webp',
+            'ginka-portrait-day.webp', 'ginka-portrait-night.webp',
         }
         assert {p.name for p in Path('dist/covers').glob('ginka-*')} == selected_art
         for filename in selected_art:

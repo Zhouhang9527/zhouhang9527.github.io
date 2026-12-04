@@ -1,7 +1,8 @@
 ---
+import CharacterStill from './CharacterStill.astro';
 const available=import.meta.env.DEV&&!!process.env.GINKA_EDITORIAL_MASCOT&&!!process.env.GINKA_EDITORIAL_CUES;
 ---
-{available&&<section class="portrait-panel" data-portrait data-manifest="/__editorial_portrait__/manifest.json" hidden>
+{available?<section class="portrait-panel" data-portrait data-manifest="/__editorial_portrait__/manifest.json" hidden>
  <details>
   <summary>银花</summary>
   <figure class="portrait-art" aria-label="原作银花立绘"><canvas width="610" height="1058" aria-label="银花"></canvas></figure>
@@ -9,5 +10,5 @@ const available=import.meta.env.DEV&&!!process.env.GINKA_EDITORIAL_MASCOT&&!!pro
   <div class="portrait-tools"><button type="button" data-portrait-play disabled>播放原声</button><label><input type="checkbox" data-portrait-muted/> 静音</label></div>
   <details class="voice-history"><summary>对话历史</summary><ol aria-label="已播放的原声记录"></ol></details>
  </details>
-</section>}
+</section>:<CharacterStill/>}
 <script>if(import.meta.env.DEV)void import('../runtime/portrait');</script>
