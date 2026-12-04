@@ -43,7 +43,9 @@ export function removeSidebarCover(html){
  const close=DomUtils.getChildren(cover).find(node=>has(node,'journal-sidebar-close'));
  if(!close)throw Error('Expected the sidebar close control');
  const header='<div class="journal-sidebar-header"><span>mm9527</span>'+html.slice(close.startIndex,close.endIndex+1)+'</div>';
- return html.slice(0,cover.startIndex)+header+html.slice(cover.endIndex+1);
+ const page=html.slice(0,cover.startIndex)+header+html.slice(cover.endIndex+1);
+ return page.replace(/(<button id="music-playlist-toggle"[^>]*)(>)(<i[^>]*><\/i>)(<\/button>)/,
+  '$1 aria-expanded="false" aria-controls="music-playlist-panel"$2$3<span class="ginka-playlist-label">歌单</span>$4');
 }
 
 const backgroundSizes='(orientation: portrait) 175vh, 100vw';

@@ -7,6 +7,15 @@ if(cover){
  new MutationObserver(sync).observe(cover,{attributes:true,attributeFilter:['src','srcset']});
  sync();
 }
+const list=root?.querySelector('#music-playlist-panel'),listToggle=root?.querySelector('#music-playlist-toggle');
+if(list&&listToggle){
+ const syncList=()=>listToggle.setAttribute('aria-expanded',String(list.classList.contains('is-open')));
+ new MutationObserver(syncList).observe(list,{attributes:true,attributeFilter:['class']});
+ syncList();
+ window.addEventListener('sidebar:hide',()=>{
+  if(list.classList.contains('is-open')&&window.__ginkaMusicBooted)listToggle.click();
+ });
+}
 let launching=false;
 root?.addEventListener('click',event=>{
  const button=event.target.closest('#music-playlist-toggle,#music-next,#music-play-mode-toggle,#music-volume-toggle');

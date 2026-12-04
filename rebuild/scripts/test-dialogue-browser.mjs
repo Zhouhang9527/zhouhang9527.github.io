@@ -53,6 +53,12 @@ try{
  assert.equal(await edgeToggle.evaluate(el=>getComputedStyle(el).opacity),'0');
  assert.equal(await drawer.locator('.journal-sidebar-cover').count(),0);
  await drawer.locator('#music-toggle').waitFor();
+ assert.equal(await drawer.locator('#music-playlist-toggle').innerText(),'歌单');
+ assert.equal(await drawer.locator('#music-playlist-toggle').getAttribute('aria-expanded'),'false');
+ assert.equal(await drawer.locator('#music-playlist-panel').isHidden(),true);
+ const rail=await drawer.boundingBox(), musicRect=await drawer.locator('#music-player-main').boundingBox();
+ assert.ok(Math.abs(rail.width-musicRect.width)<=1&&Math.abs(rail.x-musicRect.x)<=1);
+ assert.equal(await drawer.locator('#music-player-main').evaluate(el=>getComputedStyle(el).borderRadius),'0px');
  assert.equal(await drawer.locator('#bg-music').evaluate(el=>el.paused),true);
  if(out){await edge.waitForTimeout(400);await edge.screenshot({path:path.join(out,'sidebar-desktop-welcome.png')});}
  await edge.locator('body:not(.sidebar-active)').waitFor();

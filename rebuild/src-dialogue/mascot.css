@@ -122,31 +122,50 @@ body .journal-cg-wall--inner::after{background:linear-gradient(110deg,#eaf2faad,
  body:has(.journal-cg-wall--inner) .post-block{background:#f9fbff}
 }
 
-/* One compact music card: track info first, transport second, sound level last. */
-body #journal-sidebar #music-player-main{
- padding:10px !important;gap:5px 4px !important;
- grid-template-rows:46px 42px 24px;align-items:center;
- background:linear-gradient(150deg,#ffffff,#f3f8fe) !important;
- border:1px solid #d2e0ee !important;border-radius:11px !important;
+/* Edge-to-edge sidebar player: one restrained rectangle, two rows of controls. */
+body #journal-sidebar #music-player{
+ margin:0;box-sizing:border-box;width:100%!important;
+ background:#eaf1f9;
+ border-bottom:1px solid #cbd9e8;
 }
-body #journal-sidebar .journal-music-heading{margin:12px 0 7px;font-size:12px;letter-spacing:.045em}
+body #journal-sidebar .journal-music-heading{margin:0;padding:10px 14px 1px;font-size:11px;letter-spacing:.08em}
 body #journal-sidebar .journal-music-heading span{display:none}
-body #journal-sidebar #music-cover{justify-self:start;width:43px!important;height:43px!important;border-radius:7px!important}
-body #journal-sidebar #music-info{padding-left:1px;gap:3px!important}
-body #journal-sidebar .music-info-row{display:flex;justify-content:space-between;flex-wrap:nowrap!important;gap:5px!important}
+body #journal-sidebar #music-player-main{
+ grid-template-columns:44px 27px minmax(26px,1fr) 36px 36px 54px;
+ grid-template-rows:48px 39px;
+ gap:5px 3px!important;align-items:center;padding:5px 13px 7px!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;
+}
+body #journal-sidebar #music-cover{grid-row:1;grid-column:1;justify-self:start;width:40px!important;height:40px!important;border-radius:4px!important}
+body #journal-sidebar #music-info{grid-row:1;grid-column:2/6;padding-left:1px;gap:3px!important}
+body #journal-sidebar .music-info-row{display:flex;justify-content:space-between;flex-wrap:nowrap!important;gap:4px!important}
 body #journal-sidebar #music-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px!important;font-weight:700}
 body #journal-sidebar #music-time{font-size:10px!important;font-variant-numeric:tabular-nums}
 body #journal-sidebar .music-artist{font-size:11px}
 body #journal-sidebar #music-progress{height:5px!important;margin-top:2px}
-body #journal-sidebar #music-player-main>button{width:40px!important;height:40px!important}
-body #journal-sidebar #music-player-main>#music-toggle{width:38px!important;height:38px!important;background:#385e83!important}
-body #journal-sidebar #music-player-main>#music-volume-toggle{height:24px!important}
-body #journal-sidebar #music-volume-slider-wrap{height:24px;margin:0}
-body #journal-sidebar #music-playlist-panel.is-open{margin-top:6px;border-radius:9px!important}
+body #journal-sidebar #music-player-main>button{width:100%!important;height:38px!important;max-width:100%;align-items:center;justify-content:center}
+body #journal-sidebar #music-player #music-player-main>#music-toggle{
+ grid-row:1;grid-column:6;width:39px!important;height:39px!important;
+ border-radius:50%!important;background:#365d83!important;
+}
+body #journal-sidebar #music-player-main>#music-volume-toggle{grid-row:2;grid-column:1}
+body #journal-sidebar #music-volume-slider-wrap{grid-row:2;grid-column:2/4;min-width:0;height:25px;margin:0}
+body #journal-sidebar #music-player-main>#music-next{grid-row:2;grid-column:4}
+body #journal-sidebar #music-player-main>#music-play-mode-toggle{grid-row:2;grid-column:5}
+body #journal-sidebar #music-player-main>#music-playlist-toggle{
+ grid-row:2;grid-column:6;gap:4px;font:650 11px system-ui,"Microsoft YaHei",sans-serif;
+ color:#355978!important;background:#d7e5f4!important;border-radius:5px!important;
+}
+body #journal-sidebar #music-player-main>#music-playlist-toggle[aria-expanded=true]{color:#244c73!important;background:#c8dcf0!important}
+body #journal-sidebar #music-playlist-panel.is-open{
+ margin-top:0;border:0!important;border-top:1px solid #cbd9e8!important;border-radius:0!important;background:#f4f8fd!important;
+}
 body #journal-sidebar .music-playlist-item{padding-block:8px;border-radius:6px!important}
 @media(prefers-color-scheme:dark){
- body #journal-sidebar #music-player-main{background:linear-gradient(145deg,#233a51,#192c44)!important;border-color:#536d87!important}
- body #journal-sidebar :is(#music-title,#music-time,.music-artist){color:#dce9f8!important}
+ body #journal-sidebar #music-player{background:#22374f;border-color:#536d87}
+ body #journal-sidebar :is(#music-title,#music-time,.music-artist,.journal-music-heading){color:#dce9f8!important}
  body #journal-sidebar #music-player-main>button i{color:#b9d0e8!important}
  body #journal-sidebar #music-player-main>#music-toggle i{color:white!important}
+ body #journal-sidebar #music-player-main>#music-playlist-toggle{color:#e1efff!important;background:#304e6b!important}
 }
