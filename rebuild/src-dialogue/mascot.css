@@ -93,3 +93,13 @@ body:has([data-ginka-widget]) .sidebar-toggle .toggle-line{margin:0!important}
  body .ginka-home .ginka-article-list :is(h2,h3,a,p,time,.journal-entry-meta,.journal-date){color:#dbe9f8}
 }
 @media print{.journal-cg-wall{display:none}}
+
+/* Keep the idle music controls available before the player script loads. */
+body #journal-sidebar #music-player{display:block!important}
+body #journal-sidebar .journal-sidebar-header{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:0 16px 0 20px;border-bottom:1px solid #a0b4c04d;font-size:14px;font-weight:650}
+body #journal-sidebar .journal-sidebar-header .journal-sidebar-close{position:static}
+body #journal-sidebar .journal-music-heading{margin-top:13px}
+body #journal-sidebar #music-cover:has(img:not([data-cover-ready])){display:grid!important;place-items:center;background:#e5edf8}
+body #journal-sidebar #music-cover:has(img:not([data-cover-ready]))::before{content:"♪";color:#547797}
+body #journal-sidebar #music-cover img:not([data-cover-ready]){display:none}
+@media print{body #journal-sidebar #music-player{display:none!important}}

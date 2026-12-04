@@ -35,3 +35,13 @@ export function simplifyHomeCover(html){
  const end=chapters?.prev===hero?chapters.endIndex:hero.endIndex;
  return html.slice(0,hero.startIndex)+cover+html.slice(end+1);
 }
+
+export function removeSidebarCover(html){
+ const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
+ const cover=DomUtils.findOne(node=>has(node,'journal-sidebar-cover'),document.children);
+ if(!cover)return html;
+ const close=DomUtils.getChildren(cover).find(node=>has(node,'journal-sidebar-close'));
+ if(!close)throw Error('Expected the sidebar close control');
+ const header='<div class="journal-sidebar-header"><span>mm9527</span>'+html.slice(close.startIndex,close.endIndex+1)+'</div>';
+ return html.slice(0,cover.startIndex)+header+html.slice(cover.endIndex+1);
+}

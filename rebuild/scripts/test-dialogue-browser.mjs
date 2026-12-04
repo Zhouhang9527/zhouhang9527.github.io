@@ -50,6 +50,9 @@ try{
 
  await edge.locator('body.sidebar-active').waitFor();
  assert.equal(await edgeToggle.evaluate(el=>getComputedStyle(el).opacity),'0');
+ assert.equal(await drawer.locator('.journal-sidebar-cover').count(),0);
+ await drawer.locator('#music-toggle').waitFor();
+ assert.equal(await drawer.locator('#bg-music').evaluate(el=>el.paused),true);
  if(out){await edge.waitForTimeout(400);await edge.screenshot({path:path.join(out,'sidebar-desktop-welcome.png')});}
  await edge.locator('body:not(.sidebar-active)').waitFor();
  const initial=await edge.evaluate(()=>window.drawerEvents.slice(0,2));
@@ -72,6 +75,7 @@ try{
  assertFullGlass(await tap.locator('.main > .column > .header').evaluate(glassGeometry));
  assert.equal(await tap.locator('.sidebar-toggle').evaluate(el=>getComputedStyle(el,'::after').content),'none');
  await tap.locator('.sidebar-toggle').tap();await tap.locator('body.sidebar-active').waitFor();
+ await tap.locator('#music-toggle').waitFor();
  await tap.locator('.journal-sidebar-close').tap();await tap.locator('body:not(.sidebar-active)').waitFor();
  await tap.close();
  const page=await browser.newPage({viewport:{width:1280,height:940}}),error=[];
