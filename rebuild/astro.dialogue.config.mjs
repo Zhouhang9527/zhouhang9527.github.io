@@ -22,11 +22,11 @@ export default defineConfig({
     const data=JSON.parse(await fs.readFile(path.join(pack,'manifest.json'),'utf8'));
     const idle=Object.values(data.states).find(s=>s.form==='child'&&s.dress==='d1'&&s.pose==='p1'&&s.face==='眉1:目1:口1:頬0');
     if(!idle)throw Error('No original default portrait');
-    const lines=data.lines.filter(l=>data.states[l.state].form==='child'&&l.period==='main').map(l=>({id:l.id,voice:l.voice,visual:lookFor(data,l,'d1')})).filter(l=>l.visual);
+    const lines=data.lines.filter(l=>data.states[l.state].form==='child'&&l.period==='main').map(l=>({id:l.id,text:l.text,language:l.language,voice:l.voice,visual:lookFor(data,l,'d1')})).filter(l=>l.visual);
     if(!lines.length)throw Error('No original main-period voices for the portrait');
     const ids=new Set([idle,...lines.map(l=>l.visual)].flatMap(s=>s.layers));
     const layers=Object.fromEntries([...ids].map(id=>[id,data.layers[id]]));
-    await fs.writeFile(path.join(out,'ginka','mascot.json'),JSON.stringify({version:1,idle,lines,layers,forms:{child:data.forms.child}}));
+    await fs.writeFile(path.join(out,'ginka','mascot.json'),JSON.stringify({version:2,idle,lines,layers,forms:{child:data.forms.child}}));
     const pages=await fs.readdir(out,{recursive:true});
     for(const rel of pages){
      const file=rel.replaceAll('\\','/');
@@ -35,7 +35,7 @@ export default defineConfig({
      const hadLegacy=/<script\b(?=[^>]*\bsrc=["']\/js\/ginka-atri-loader\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/g;
      if(!hadLegacy.test(raw))continue;
      // Install in the old mascot's slot. There is no panel, iframe, or inserted reading content.
-     const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><button hidden type="button" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><script type="module" src="/ginka/mascot.mjs"></script>';
+     const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><div data-ginka-widget><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div data-ginka-bubble hidden role="status"><span></span></div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.4 10C9.6 6 5.4 3.8 2.2 4.7c-.9.3-.9 1.6-.7 3 .6 3.6 2.6 5.8 5.8 6.3-2.6 1-3.1 2.7-2.1 4.3 1.3 2 4.5.7 5.8-1.6.7-1.2.9-3.2 1-4.8.1 1.6.3 3.6 1 4.8 1.3 2.3 4.5 3.6 5.8 1.6 1-1.6.5-3.3-2.1-4.3 3.2-.5 5.2-2.7 5.8-6.3.2-1.4.2-2.7-.7-3-3.2-.9-7.4 1.3-9.2 5.3l-.3-1.6a.32.32 0 0 0-.6 0Z"/></svg></button></div><script type="module" src="/ginka/mascot.mjs"></script>';
      await fs.writeFile(target,raw.replace(hadLegacy,portrait));
     }
    }

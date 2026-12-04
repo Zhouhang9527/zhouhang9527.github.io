@@ -21,8 +21,13 @@ try{
  page.on('pageerror',e=>error.push(String(e)));
  await page.addInitScript(()=>{const NativeAudio=window.Audio;window.Audio=function(...args){const a=new NativeAudio(...args);window.testAudio=a;return a;};});
  const requests=[];page.on('request',r=>requests.push(new URL(r.url()).pathname));
- await page.goto(url+'/');const portrait=page.locator('[data-ginka-mascot]');
- await portrait.locator('canvas[data-state]').waitFor();
+ await page.goto(url+'/');const portrait=page.locator('[data-ginka-mascot]'),toggle=page.locator('[data-ginka-toggle]'),bubble=page.locator('[data-ginka-bubble]');
+ assert.equal(await portrait.isHidden(),true);assert.equal(await bubble.isHidden(),true);
+ assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+ assert.equal(requests.filter(p=>p.startsWith('/ginka-pack/')||p==='/ginka/mascot.json').length,0);
+ if(out)await page.screenshot({path:path.join(out,'ginka-butterfly-closed.png')});
+ await toggle.press('Enter');await portrait.locator('canvas[data-state]').waitFor();
+ assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await bubble.isHidden(),true);
  assert.equal(await portrait.count(),1);
  assert.equal(await page.locator('[data-ginka-inline],iframe[src*="/ginka/"],script[src*="ginka-atri-loader"]').count(),0);
  assert.equal(requests.filter(p=>p==='/ginka-pack/manifest.json'||p.startsWith('/ginka-pack/voice/')).length,0);
@@ -30,9 +35,11 @@ try{
  if(out)await page.screenshot({path:path.join(out,'ginka-portrait-home.png')});
  await portrait.click();await page.waitForFunction(()=>window.testAudio.currentTime>0&&window.testAudio.duration>0);
  const firstClip=await portrait.getAttribute('data-clip');
+ const firstLine=pack.lines.find(l=>l.id===firstClip);assert.ok(firstLine);
+ assert.equal(await bubble.innerText(),firstLine.text.replace(/^"|"$/g,''));await bubble.waitFor({state:'hidden'});
  assert.notEqual(await portrait.locator('canvas').getAttribute('data-state'),idle);
  await portrait.click();await page.waitForFunction(id=>document.querySelector('[data-ginka-mascot]').dataset.clip!==id,firstClip);
- await portrait.press('Escape');assert.equal(await portrait.isHidden(),true);
+ await portrait.press('Escape');assert.equal(await portrait.isHidden(),true); assert.equal(await bubble.isHidden(),true); assert.equal(await toggle.getAttribute('aria-expanded'),'false');
  assert.equal(await page.evaluate(()=>window.testAudio.paused),true);
  await page.goto(url+'/ginka/');
  const get=s=>page.locator('#'+s), selected=async id=>page.waitForFunction(x=>document.querySelector('#stand').dataset.state===x,id);
@@ -102,15 +109,19 @@ try{
  const article='/2026/03/20/va-to-pa-walk/';
  await page.goto(url+article);
  const side=page.locator('[data-ginka-mascot]');
- await side.locator('canvas[data-state]').waitFor();
+ assert.equal(await side.isHidden(),true);
+ await page.locator('[data-ginka-toggle]').click(); await side.locator('canvas[data-state]').waitFor();
  assert.equal(new URL(page.url()).pathname,article);
  assert.equal(await page.locator('[data-ginka-inline],iframe[src*="/ginka/"]').count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const hit=await side.boundingBox();
  assert.ok(hit.width<=90&&hit.x>240&&hit.y>550);
- if(out)await page.screenshot({path:path.join(out,'ginka-portrait-mobile.png')});
+ await side.click();await bubble.waitFor();
+ const bubbleBox=await bubble.boundingBox();assert.ok(bubbleBox.x>=4&&bubbleBox.x+bubbleBox.width<=390&&bubbleBox.y>0);
+ if(out)await page.screenshot({path:path.join(out,'ginka-bubble-mobile.png')});
+ await page.locator('[data-ginka-toggle]').click();assert.equal(await side.isHidden(),true);assert.equal(await bubble.isHidden(),true);
  await page.goto(url+'/archives/');
- await page.locator('[data-ginka-mascot] canvas[data-state]').waitFor();
+ assert.equal(await page.locator('[data-ginka-mascot]').isHidden(),true);
  await page.goto(url+'/ginka/');await selected(track[0].state);
  const verifiedArt=await page.evaluate(async art=>{
   for(let t=0;t<art.length;t+=12)await Promise.all(art.slice(t,t+12).map(async({url,rect})=>{
