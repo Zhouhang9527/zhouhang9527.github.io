@@ -7,6 +7,11 @@ import mathStyles from 'katex/dist/katex.min.css?url';
 interface Props {title?:string;description?:string;article?:boolean;noindex?:boolean;math?:boolean}
 const {title,description=config.description,article=false,noindex=false,math=false}=Astro.props;
 const path=Astro.url.pathname;
+const encodeSegment=(part:string)=>{
+  try { return encodeURIComponent(decodeURIComponent(part)); }
+  catch { return encodeURIComponent(part); }
+};
+const canonical=noindex?undefined:new URL(path.split('/').map(encodeSegment).join('/'),config.url);
 const navigation=[['/','首页'],['/articles/','文章'],['/archives/','归档'],['/links/','友链'],['/about/','关于']];
 const navCurrent=(url:string)=>path===url?'page':(url!=='/'&&path.startsWith(url))||(article&&url==='/articles/')?'location':undefined;
 const themeInit=`(()=>{let p='system',size='',wide=false,focus=false,motion=false;try{p=localStorage.getItem('ginka.editorial.theme')||p;size=localStorage.getItem('ginka.editorial.font')||'';wide=localStorage.getItem('ginka.editorial.wide')==='true';focus=localStorage.getItem('ginka.editorial.focus')==='true';motion=localStorage.getItem('ginka.editorial.reduceMotion')==='true';}catch{}const h=new Date().getHours();const d=document.documentElement;d.dataset.themePref=p;d.dataset.theme=(p==='night'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)||(p==='auto'&&(h>=19||h<6)))?'night':'day';if(size&&Number(size)>=14&&Number(size)<=24)d.style.setProperty('--read-size',size+'px');if(wide)d.dataset.wide='true';if(focus)d.dataset.focus='true';if(motion)d.dataset.reduceMotion='true';})();`;
@@ -21,7 +26,7 @@ const themeInit=`(()=>{let p='system',size='',wide=false,focus=false,motion=fals
 <title>{title?title+' · '+config.name:config.name+' · '+config.author}</title>
 <link rel="icon" type="image/jpeg" href="/images/favicon.jpg"/><meta name="description" content={description}/><meta property="og:type" content={article?'article':'website'}/>
 <meta property="og:title" content={title||config.name}/><meta property="og:description" content={description}/>
-<link rel="canonical" href={new URL(path,config.url)}/><link rel="alternate" type="application/rss+xml" title={config.name} href="/rss.xml"/>
+{canonical&&<link rel="canonical" href={canonical}/>}<link rel="alternate" type="application/atom+xml" title={config.name} href="/atom.xml"/><link rel="alternate" type="application/rss+xml" title={config.name} href="/rss.xml"/>
 {noindex&&<meta name="robots" content="noindex"/>}
 </head>
 <body data-article={article ? 'true' : undefined}>

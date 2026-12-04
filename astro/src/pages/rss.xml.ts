@@ -1,3 +1,12 @@
-import {allPosts,config,href} from '../lib/site';
-const xml=(s:string)=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]||c));
-export async function GET(){const posts=await allPosts();return new Response('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>'+xml(config.name)+'</title><link>'+config.url+'</link><description>'+xml(config.description)+'</description>'+posts.map(p=>{const url=new URL(href(p.data.route),config.url).href;return '<item><title>'+xml(p.data.title)+'</title><link>'+xml(url)+'</link><guid>'+xml(url)+'</guid><pubDate>'+new Date(p.data.date).toUTCString()+'</pubDate><description>'+xml(p.data.description||'')+'</description></item>';}).join('')+'</channel></rss>',{headers:{'Content-Type':'application/rss+xml; charset=utf-8'}});}
+import {config} from '../lib/site';
+import {feedPosts, siteRoot, xml, xmlHeader} from '../lib/feeds';
+
+export async function GET() {
+  const posts = await feedPosts();
+  const items = posts.map(post => '<item><title>'+xml(post.title)+'</title>'
+    +'<link>'+xml(post.url)+'</link><guid>'+xml(post.url)+'</guid>'
+    +'<pubDate>'+post.date.toUTCString()+'</pubDate><description>'+xml(post.summary)+'</description></item>').join('');
+  return new Response(xmlHeader+'<rss version="2.0"><channel><title>'+xml(config.name)+'</title>'
+    +'<link>'+xml(siteRoot)+'</link><description>'+xml(config.description)+'</description>'
+    +items+'</channel></rss>',{headers:{'Content-Type':'application/rss+xml; charset=utf-8'}});
+}
