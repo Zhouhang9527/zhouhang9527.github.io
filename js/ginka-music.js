@@ -20,7 +20,7 @@
     };
     const PRE_PLAY_LYRIC_TEXT = '加载中...';
     const MUSIC_VOICE_COOLDOWN_MS = 5000;
-    const PLAYLIST_CACHE_VERSION = 2;
+    const PLAYLIST_CACHE_VERSION = 3;
     const STORAGE = {
       index: 'music_current_index',
       source: 'music_current_source',
@@ -224,9 +224,7 @@
         album: String(value.album || ''),
         src: playbackUrl,
         resolverUrl: playbackUrl,
-        cover: /^https:\/\//i.test(configuredCover)
-          ? configuredCover
-          : String(musicConfig.default_cover || assetUrl('music/unhappy.jpg')),
+        cover: configuredCover,
         lyricsSrc: /^https:\/\//i.test(configuredLyrics) ? configuredLyrics : String(metingUrl('lrc', id) || '')
       };
     };
@@ -522,7 +520,10 @@
       const nodes = playlistItems.querySelectorAll('.music-playlist-item');
       nodes.forEach((node) => {
         const itemIndex = Number(node.getAttribute('data-index'));
-        node.classList.toggle('is-active', itemIndex === currentMusicIndex);
+        const current = itemIndex === currentMusicIndex;
+        node.classList.toggle('is-active', current);
+        if (current) node.setAttribute('aria-current', 'true');
+        else node.removeAttribute('aria-current');
       });
     }
   
@@ -576,16 +577,13 @@
   
       musicTitle.textContent = music.title;
       if (musicArtist) {
-        musicArtist.textContent = `${music.artist} / ${music.album}`;
+        musicArtist.textContent = [music.artist, music.album].filter(Boolean).join(' / ');
       }
       if (musicCover) {
         musicCover.removeAttribute('data-sidebar-src');
-        musicCover.src = music.cover;
-        musicCover.alt = `${music.title} - ${music.artist}`;
-        musicCover.onerror = function () {
-          this.style.objectFit = 'contain';
-          this.style.padding = '6px';
-        };
+        musicCover.alt = '';
+        if (music.cover) musicCover.src = music.cover;
+        else musicCover.removeAttribute('src');
       }
   
       currentMusicIndex = normalized;
@@ -1294,7 +1292,7 @@
     currentPlayMode = normalizePlayMode(storageGet(STORAGE.playMode));
     const wasPlaying = storageGet(STORAGE.playing) === 'true';
     const wasHidden = !musicRoot.closest('#journal-sidebar') && storageGet(STORAGE.hidden) !== 'false';
-    const wasPlaylistExpanded = storageGet(STORAGE.playlistExpanded) === 'true';
+    const wasPlaylistExpanded = !musicRoot.closest('#journal-sidebar') && storageGet(STORAGE.playlistExpanded) === 'true';
     hasStartedPlayback = !audio.paused;
   
     autoGainFactor = 1;
