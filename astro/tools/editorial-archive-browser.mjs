@@ -7,6 +7,7 @@ try{
   await p.goto(base+'/archives/');const form=p.locator('[data-archive-filters]');
   await form.waitFor();assert.equal(await p.locator('[data-archive-facet]:visible').count(),15);
   await form.locator('select[name=month]').selectOption('2026-09');assert.equal(await p.locator('[data-archive-facet]:visible').count(),1);
+  assert.equal(await p.locator('[data-archive-year-count]:visible').allTextContents().then(t=>t.join()),'1 篇');
   assert.ok(p.url().endsWith('?month=2026-09'));await p.reload();await form.waitFor();assert.equal(await p.locator('[data-archive-facet]:visible').count(),1);
   await form.locator('select[name=tag]').selectOption('t:linux');assert.equal(await p.locator('[data-archive-facet]:visible').count(),0);
   await form.locator('button[type=reset]').click();await p.waitForFunction(()=>!location.search);assert.equal(await p.locator('[data-archive-facet]:visible').count(),15);

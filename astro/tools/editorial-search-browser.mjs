@@ -109,16 +109,27 @@ try {
   await offline.route('**/pagefind/pagefind.js', route => route.abort());
   await offline.goto(base + '/search/?q=Android');
   await status(offline).filter({hasText:'全文索引暂不可用'}).waitFor();
-  await offline.getByRole('link', {name:'浏览归档'}).click();
+  await offline.getByRole('link', {name:'时间归档',exact:true}).click();
   await offline.waitForURL('**/archives/');
   await offline.close();
+
+  const examples = await browser.newPage();
+  await examples.route('**/*', noThirdParty);
+  for(const q of ['Android','CTF']){
+    await examples.goto(base+'/search/');
+    await examples.locator('.search-examples').getByRole('link',{name:q,exact:true}).click();
+    await results(examples).first().waitFor();
+    assert.equal(await input(examples).inputValue(),q);
+  }
+  await examples.close();
 
   const plain = await browser.newPage({javaScriptEnabled:false});
   await plain.route('**/*', noThirdParty);
   await plain.goto(base + '/search/');
   assert.equal(await plain.locator('noscript').isVisible(), true);
-  assert.equal(await plain.locator('noscript').textContent(), '全文搜索需要 JavaScript。');
-  await plain.getByRole('link', {name:'浏览归档'}).click();
+  assert.equal(await plain.locator('.search-column noscript').innerText(),'全文搜索需要 JavaScript。你仍可通过上方索引浏览文章。');
+  assert.equal(await input(plain).isVisible(),false);
+  await plain.getByRole('link', {name:'时间归档',exact:true}).click();
   await plain.waitForURL('**/archives/');
   console.log('Search: actual Pagefind CJK/code excerpts, keyboard, history, IME, latest query, offline and no-JS passed.');
 } finally {

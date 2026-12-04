@@ -5,6 +5,7 @@ import Site from '../layouts/Site.astro';
 import Reader from '../components/Reader.astro';
 import PostList from '../components/PostList.astro';
 import Archive from '../components/Archive.astro';
+import DiscoveryHeader from '../components/DiscoveryHeader.astro';
 import ProfilePages from '../components/ProfilePages.astro';
 import type {RouteProps} from '../lib/types';
 type Props=RouteProps;
@@ -13,16 +14,18 @@ const props=Astro.props;
 const plain=props.kind==='about'||props.kind==='links';
 const entry=plain?await getEntry('pages',props.kind):undefined;
 const staticPage=entry?await render(entry):undefined;const Body=staticPage?.Content;
+const active=props.kind==='archive'?'archives':props.kind;
+const details='posts' in props && props.base!=='archives/' ? (props.names?props.names.length+' 个主题':props.posts.length+' 篇文章') : undefined;
 const title=props.kind==='post'?props.post.data.title:props.title;
 const math=props.kind==='post'?(props.post.rendered?.metadata?.frontmatter as {editorialMath?:boolean}|undefined)?.editorialMath===true:staticPage?.remarkPluginFrontmatter.editorialMath===true;
 ---
 <Site title={title} math={math} article={props.kind==='post'} description={props.kind==='post'?props.post.data.description:undefined}>
 {props.kind==='post'?<Reader post={props.post}/>:Body&&(props.kind==='about'||props.kind==='links')?<ProfilePages title={title} kind={props.kind}><Body/></ProfilePages>:
- <section class="frame page-section"><div class="page-heading"><h1>{title}</h1></div>
+ <section class="frame page-section discovery"><DiscoveryHeader title={title} active={active} details={details}/>
  {props.kind==='archive'&&props.base==='archives/'&&props.page===1?<Archive/>:!('posts' in props)?null:
- <><nav class="section-nav" aria-label="索引"><a href="/articles/">全部文章</a><a href="/archives/">时间归档</a><a href="/categories/">分类</a><a href="/tags/">标签</a></nav>
+ <>
  {props.names?<ul class="tax-list">{props.names.map(n=><li><a href={href(props.kind+'/'+tagSlug(n)+'/')}>{n}<span>{props.posts.filter(p=>(props.kind==='tags'?p.data.tags:p.data.categories).includes(n)).length} 篇</span></a></li>)}</ul>:
- <>{props.kind==='archive'&&<nav class="section-nav" aria-label="年份与月份">{[...new Set(props.posts.map(p=>p.data.dateOnly.slice(0,7)))].map(d=><a href={'/archives/'+d.replace('-','/')+'/'}>{d}</a>)}</nav>}<PostList posts={props.posts}/></>}
+ <>{props.kind==='archive'&&<nav class="section-nav" aria-label="年份与月份">{[...new Set(props.posts.map(p=>p.data.dateOnly.slice(0,7)))].map(d=><a href={'/archives/'+d.replace('-','/')+'/'}>{d}</a>)}</nav>}<PostList posts={props.posts} level="h2"/></>}
  {props.totalPages&&props.totalPages>1&&<nav class="section-nav" aria-label="分页">{Array.from({length:props.totalPages},(_,i)=><a href={href((props.base||'')+(i===0?'':'page/'+(i+1)+'/'))} aria-current={props.page===i+1?'page':undefined}>{i+1}</a>)}</nav>}</>}
  </section>}
 </Site>

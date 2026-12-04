@@ -1,7 +1,13 @@
 ---
 import Site from '../layouts/Site.astro';
 import PostList from '../components/PostList.astro';
+import DiscoveryHeader from '../components/DiscoveryHeader.astro';
 import {allPosts} from '../lib/site';
 const posts=await allPosts();
 ---
-<Site title="文章"><section class="frame page-section"><div class="page-heading"><h1>文章</h1><p>{posts.length} 篇文章</p></div><nav class="section-nav" aria-label="文章索引"><a href="/archives/">按时间</a><a href="/categories/">按分类</a><a href="/tags/">按标签</a></nav><PostList posts={posts}/></section></Site>
+<Site title="文章">
+ <section class="frame page-section discovery discovery-articles">
+  <DiscoveryHeader title="文章" active="articles" details={posts.length+' 篇 · 按发布时间'}/>
+  <PostList posts={posts} level="h2"/>
+ </section>
+</Site>

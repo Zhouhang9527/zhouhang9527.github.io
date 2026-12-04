@@ -6,16 +6,16 @@ const years=[...new Set(posts.map(p=>p.data.dateOnly.slice(0,4)))];
 const months=[...new Set(posts.map(p=>p.data.dateOnly.slice(0,7)))];
 const options=(t:typeof posts[number])=>[t.data.dateOnly.slice(0,4),t.data.dateOnly.slice(0,7),...t.data.categories.map(n=>'c:'+tagSlug(n)),...t.data.tags.map(n=>'t:'+tagSlug(n))];
 ---
-<nav class="archive-links" aria-label="按年份浏览">{years.map(y=><a href={href('archives/'+y+'/')}>{y} 年</a>)}</nav>
+<nav class="archive-links" aria-label="按年份浏览">{years.map(y=><a href={href('archives/'+y+'/')}>{y} 年 <span>{posts.filter(p=>p.data.dateOnly.startsWith(y)).length} 篇</span></a>)}</nav>
 <form class="archive-filters" data-archive-filters hidden>
  <label>月份<select name="month"><option value="">全部月份</option>{months.map(d=><option value={d}>{d}</option>)}</select></label>
  <label>分类<select name="category"><option value="">全部分类</option>{taxonomy(posts,'categories').map(t=><option value={'c:'+tagSlug(t)}>{t}</option>)}</select></label>
  <label>标签<select name="tag"><option value="">全部标签</option>{taxonomy(posts,'tags').map(t=><option value={'t:'+tagSlug(t)}>{t}</option>)}</select></label>
- <button type="reset">清除</button><output aria-live="polite">{posts.length} 篇</output>
+ <div class="archive-filter-tools"><output aria-live="polite">{posts.length} 篇</output><button type="reset">清除筛选</button></div>
 </form>
 <p data-archive-empty hidden>没有符合这些筛选条件的文章。可以更换条件或清除筛选。</p>
 <div data-archive-items>
- {years.map(year=>{const items=posts.filter(p=>p.data.dateOnly.startsWith(year));return <section class="archive-year" data-archive-year><h2>{year}<small>{items.length} 篇</small></h2><PostList posts={items} facets={options}/></section>;})}
+ {years.map(year=>{const items=posts.filter(p=>p.data.dateOnly.startsWith(year));return <section class="archive-year" data-archive-year><h2>{year}<small data-archive-year-count>{items.length} 篇</small></h2><PostList posts={items} facets={options}/></section>;})}
 </div>
 <script>
  function mountArchive(){
@@ -29,7 +29,11 @@ const options=(t:typeof posts[number])=>[t.data.dateOnly.slice(0,4),t.data.dateO
    for(const row of document.querySelectorAll<HTMLElement>('[data-archive-facet]')){
     const facets=JSON.parse(row.dataset.archiveFacet||'[]');row.hidden=!values.every(v=>facets.includes(v));if(!row.hidden)count++;
    }
-   for(const year of document.querySelectorAll<HTMLElement>('[data-archive-year]'))year.hidden=!year.querySelector('[data-archive-facet]:not([hidden])');
+   for(const year of document.querySelectorAll<HTMLElement>('[data-archive-year]')){
+    const matches=year.querySelectorAll('[data-archive-facet]:not([hidden])').length;
+    year.hidden=matches===0;
+    const label=year.querySelector('[data-archive-year-count]');if(label)label.textContent=matches+' 篇';
+   }
    if(output)output.value=count+' 篇';
    const empty=document.querySelector<HTMLElement>('[data-archive-empty]');if(empty)empty.hidden=count!==0;
    if(write){const url=new URL(location.href);for(const menu of menus){if(menu.value)url.searchParams.set(menu.name,menu.value);else url.searchParams.delete(menu.name);}history.replaceState(history.state,'',url);}

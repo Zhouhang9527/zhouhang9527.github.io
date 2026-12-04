@@ -1,26 +1,27 @@
 ---
 import Site from '../layouts/Site.astro';
+import DiscoveryHeader from '../components/DiscoveryHeader.astro';
 ---
 <Site title="搜索" noindex>
-  <section class="frame page-section search" data-site-search>
-    <div class="page-heading"><h1>搜索</h1></div>
+  <section class="frame page-section discovery search" data-site-search>
+    <DiscoveryHeader title="搜索" active="search" details="检索文章正文"/>
     <div class="search-column">
       <form role="search" action="/search/">
         <label for="query">搜索文章全文</label>
         <div class="search-controls">
-          <input type="search" id="query" name="q" placeholder="例如：Android、反调试、attachBaseContext" maxlength="160"
+          <input type="search" id="query" name="q" placeholder="输入标题或正文关键词" maxlength="160"
             autocomplete="off" enterkeyhint="search" spellcheck="false" aria-describedby="search-help"/>
           <button type="submit">搜索</button>
           <button type="button" data-clear-search hidden>清除</button>
         </div>
       </form>
       <div class="search-assist" id="search-help">
-        <a href="/archives/">浏览归档</a>
+        <div class="search-examples"><span>试试</span> <a href="/search/?q=Android">Android</a> <a href="/search/?q=CTF">CTF</a></div>
         <span class="search-keys"><kbd>↑</kbd> <kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 阅读</span>
       </div>
       <p class="search-status" role="status" data-search-status></p>
       <ol class="search-list" aria-label="搜索结果" data-results></ol>
-      <noscript>全文搜索需要 JavaScript。</noscript>
+      <noscript><style is:inline>.search form,.search-assist{display:none!important}</style><p>全文搜索需要 JavaScript。你仍可通过上方索引浏览文章。</p></noscript>
     </div>
   </section>
 </Site>
@@ -208,23 +209,32 @@ import Site from '../layouts/Site.astro';
   document.addEventListener('astro:page-load', mountSearch);
 </script>
 <style>
-  .search-column { max-width: 48rem; }
-  .search form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-  label { font-weight: 600; }
-  .search-controls { display: flex; align-items: stretch; gap: .5rem; }
-  .search input { width: 0; min-width: 0; flex: 1 1 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .65rem .8rem; }
-  .search input::-webkit-search-cancel-button { display: none; }
-  .search input::placeholder { color: var(--muted); }
-  .search button { min-height: 44px; white-space: nowrap; }
-  .search-assist { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .75rem 1.4rem; font-size: .85rem; color: var(--muted); }
-  .search-keys kbd { font: inherit; border: 1px solid var(--line); padding: .05rem .28rem; }
-  .search-status { color: var(--muted); font-size: .9rem; margin: 0; }
-  .search-status:empty { display: none; }
-  .search-list { padding: 0; list-style: none; margin-top: .65rem; }
-  .search-list :global(li) { border-block-end: 1px solid var(--line-soft); padding-block: .8rem 1rem; overflow-wrap: anywhere; }
-  .search-list :global(a) { display: inline-block; color: var(--ink); font-weight: 650; padding-block: .2rem; line-height: 1.5; }
-  .search-list :global(a:hover) { color: var(--accent); text-decoration: underline; }
-  .search-list :global(p) { line-height: 1.65; margin: .25rem 0 0; color: var(--muted); font-size: .92rem; }
-  @media (pointer: coarse) { .search-keys { display: none; } }
-  @media (max-width: 430px) { .search input { font-size: 1rem; padding-inline: .55rem; } .search button { padding-inline: .6rem; } }
+  .search-column { max-width: 55rem; margin-inline:auto; padding-block-start:clamp(6px,1.6vw,24px); }
+  .search form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  label { font-weight: 600; color:var(--muted); font-size:14px; }
+  .search-controls { display:flex; align-items:stretch; gap:0; }
+  .search input { min-height:52px; width:0; min-width:0; flex:1 1 0; border:1px solid var(--line); border-radius:0; background:var(--paper); color:var(--ink); padding:.63rem .85rem; font-size:17px; }
+  .search input::-webkit-search-cancel-button { display:none; }
+  .search input::placeholder { color:var(--muted); }
+  .search button { min-height:44px; white-space:nowrap; border-radius:0; border-inline-start:0; padding-inline:clamp(10px,1.6vw,24px); }
+  .search button[type=submit] { background:var(--soft); color:var(--accent); font-weight:600; }
+  .search button:focus-visible,.search input:focus-visible { z-index:1; }
+  .search-assist { display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 .65rem; align-items:center; margin-block:.1rem 1.35rem; font-size:.85rem; color:var(--muted); }
+  .search-examples { display:flex; gap:clamp(.5rem,1.2vw,1rem); align-items:center; }
+  .search-examples a { display:inline-flex; align-items:center; min-height:44px; font-family:var(--mono); }
+  .search-keys kbd { font:inherit; border:1px solid var(--line); padding:.05rem .28rem; }
+  .search-status { color:var(--muted); border-bottom:1px solid var(--line); font-size:.9rem; padding-bottom:.5rem; margin:0; }
+  .search-status:empty,.search-list:empty { display:none; }
+  .search-list { list-style:none; padding:0; margin:0; counter-reset:search-hit; }
+  .search-list :global(li) { counter-increment:search-hit; position:relative; border-block-end:1px solid var(--line-soft); padding:clamp(.75rem,1.45vw,1.15rem) 0 clamp(.85rem,1.5vw,1.3rem) 2.4rem; overflow-wrap:anywhere; }
+  .search-list :global(li)::before { content:counter(search-hit,decimal-leading-zero); position:absolute; inset-inline-start:0; inset-block-start:clamp(1rem,1.65vw,1.42rem); color:var(--accent); font:400 14px/1.6 var(--mono); }
+  .search-list :global(a) { display:inline-block; color:var(--ink); font:700 clamp(18px,2.3vw,24px)/1.4 var(--serif); text-decoration:none; }
+  .search-list :global(a:hover) { color:var(--accent); text-decoration:underline; }
+  .search-list :global(p) { line-height:1.65; margin:.33rem 0 0; color:var(--muted); font-size:.92rem; }
+  .search-list :global(mark) { color:var(--ink); background:var(--soft); text-decoration:underline var(--accent); text-underline-offset:.22em; }
+  @media (pointer:coarse),(max-width:570px) { .search-keys { display:none; } }
+  @media (max-width:430px) {
+    .search input { font-size:16px; padding-inline:.55rem; }
+    .search-list :global(li) { padding-inline-start:1.85rem; }
+  }
 </style>

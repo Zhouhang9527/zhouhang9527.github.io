@@ -1,0 +1,13 @@
+---
+import '../styles/discovery.css';
+interface Props {title:string; active?:string; details?:string}
+const {title,active,details}=Astro.props;
+const nav=[['articles','全部文章'],['archives','时间归档'],['categories','分类'],['tags','标签'],['search','全文搜索']];
+---
+<header class="discovery-heading">
+ <h1>{title}</h1>
+ {details&&<p>{details}</p>}
+</header>
+<nav class="discovery-nav" aria-label="文章索引">
+ {nav.map(([id,label])=><a href={'/'+id+'/'} aria-current={active===id?'page':undefined}>{label}</a>)}
+</nav>
