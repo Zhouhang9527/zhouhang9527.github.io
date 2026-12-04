@@ -21,7 +21,7 @@
   <div class="stage"><canvas width="1142" height="1100" id="stand" aria-label="银花原作立绘"></canvas><button id="advancePortrait" aria-label="点击银花推进对白"></button></div>
   <section class="dialogue" aria-label="对白">
     <div class="byline"><strong id="speaker">银花</strong><span id="source"></span></div>
-    <p id="line" aria-live="polite">正在读取角色素材。</p>
+    <div aria-live="polite"><p id="line">正在读取角色素材。</p><p id="line-original" lang="ja" hidden></p></div>
     <div class="actions"><button id="prev">上一句</button><button id="next">下一句</button><button id="listen" hidden>播放原声</button><button id="silence" hidden>停止语音</button></div>
   </section>
   <p id="status" role="status"></p>
@@ -41,7 +41,7 @@ a{color:var(--accent);text-underline-offset:.22em}header p{color:var(--quiet);ma
 button,select{font:inherit;min-height:2.35rem;border:1px solid var(--line);border-radius:.25rem;background:var(--surface);color:var(--ink);padding:.12rem .65rem;max-width:100%}#voice-picker label{max-width:100%}#voice-choice{max-width:min(100%,30rem);width:auto}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
 .stage{position:relative;display:grid;place-items:start center;background:var(--stage);border:1px solid var(--line);height:min(46vh,450px);min-height:225px;overflow:hidden}
 .stage canvas{height:auto;width:min(100%,440px);display:block;align-self:start}.stage button{position:absolute;inset:0;padding:0;border:0;border-radius:0;background:transparent}.stage button:focus-visible{outline-offset:-3px}
-.dialogue{border:1px solid var(--line);border-top:0;background:var(--surface);padding:.7rem 1rem}#line{min-height:2.4rem;margin:.6rem 0;overflow-wrap:anywhere}#next{color:var(--accent)}#status{color:var(--quiet);margin:.4rem 0;font-size:.85rem}pre{overflow:auto}
+.dialogue{border:1px solid var(--line);border-top:0;background:var(--surface);padding:.7rem 1rem}#line{margin:.6rem 0;overflow-wrap:anywhere}#line-original{margin:-.35rem 0 .65rem;color:var(--quiet);font-size:.92rem;overflow-wrap:anywhere}#next{color:var(--accent)}#status{color:var(--quiet);margin:.4rem 0;font-size:.85rem}pre{overflow:auto}
 [hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:430px){main{padding:.7rem .75rem}label{font-size:.89rem}.controls{gap:.4rem}.stage{height:min(42vh,340px)}}
 </style>

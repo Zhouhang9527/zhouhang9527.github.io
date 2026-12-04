@@ -3,10 +3,10 @@ import {renderer} from './scene.mjs';
 const widget=document.querySelector('[data-ginka-widget]');
 if(widget){
  const toggle=widget.querySelector('[data-ginka-toggle]'),mount=widget.querySelector('[data-ginka-mascot]');
- const canvas=mount.querySelector('canvas'),bubble=widget.querySelector('[data-ginka-bubble]'),caption=bubble.firstElementChild;
+ const canvas=mount.querySelector('canvas'),bubble=widget.querySelector('[data-ginka-bubble]'),caption=bubble.firstElementChild,original=bubble.querySelector('[data-ginka-original]');
  const audio=new Audio();audio.preload='none';
  let ready=null,draw=null,index=-1,revision=0,open=false,timer=0,showTime=0;
- const hideBubble=()=>{clearTimeout(timer);bubble.hidden=true;caption.textContent='';};
+ const hideBubble=()=>{clearTimeout(timer);bubble.hidden=true;caption.textContent='';original.textContent='';original.hidden=true;};
  const hideSoon=ms=>{clearTimeout(timer);timer=setTimeout(hideBubble,ms);};
  function stop(){audio.pause();audio.removeAttribute('src');audio.load();hideBubble();}
  function start(){
@@ -16,7 +16,7 @@ if(widget){
    if(!r?.ok)r=await fetch('/ginka/mascot.json');
    if(!r.ok)throw Error('mascot data unavailable');
    const pack=await r.json();if(pack.version!==2||!pack.idle||!pack.lines?.length)throw Error('invalid mascot data');
-   draw=renderer(canvas,pack.layers,pack.forms);await draw.show(pack.idle);
+   draw=renderer(canvas,pack.layers,pack.forms,{displayWidth:()=>widget.getBoundingClientRect().width});await draw.show(pack.idle);
    draw.preload(pack.lines[0].visual).catch(()=>{});return pack;
   })().catch(error=>{ready=null;throw error;});
   return ready;
@@ -51,6 +51,7 @@ if(widget){
    stop();
    const changed=await draw.show(line.visual,()=>{
     mount.dataset.clip=line.id;caption.lang=line.language==='ja'?'ja':'zh-CN';
+    original.textContent=line.language==='ja'?'':(line.originalJapanese??'');original.hidden=!original.textContent;
     caption.textContent=line.text.startsWith('"')&&line.text.endsWith('"')?line.text.slice(1,-1):line.text;bubble.hidden=false;showTime=Date.now();hideSoon(4500);
    });
    if(!changed||call!==revision||!open)return;

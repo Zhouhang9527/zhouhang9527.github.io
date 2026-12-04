@@ -41,7 +41,10 @@ try{
  await portrait.click();await page.waitForFunction(()=>window.testAudio.currentTime>0&&window.testAudio.duration>0);
  const firstClip=await portrait.getAttribute('data-clip');
  const firstLine=pack.lines.find(l=>l.id===firstClip);assert.ok(firstLine);
- assert.equal(await bubble.innerText(),firstLine.text.replace(/^"|"$/g,''));await bubble.waitFor({state:'hidden'});
+ assert.equal(await bubble.locator('.atri-message-content').innerText(),firstLine.text.replace(/^"|"$/g,''));
+ assert.equal(await bubble.locator('[lang=ja]').innerText(),firstLine.originalJapanese);
+ assert.ok((await portrait.boundingBox()).width>=200);
+ assert.equal(await portrait.locator('canvas').evaluate(el=>el.width),Math.round((await portrait.boundingBox()).width));await bubble.waitFor({state:'hidden'});
  assert.notEqual(await portrait.locator('canvas').getAttribute('data-state'),idle);
  await portrait.click();await page.waitForFunction(id=>document.querySelector('[data-ginka-mascot]').dataset.clip!==id,firstClip);
  await portrait.press('Escape');assert.equal(await portrait.isHidden(),true); assert.equal(await bubble.isHidden(),true); assert.equal(await toggle.getAttribute('aria-expanded'),'false');
@@ -59,6 +62,7 @@ try{
  const track=pack.lines.filter(l=>pack.states[l.state].form==='child'&&l.period==='main');
  await selected(track[0].state);
  assert.equal(await get('line').innerText(),track[0].text);
+ assert.equal(await get('line-original').innerText(),track[0].originalJapanese);
  assert.equal(await get('source').innerText(),'精选原作对白');
  const a=await pixels();await get('next').click();await selected(track[1].state);assert.notEqual(a,await pixels());
  await get('prev').click();await selected(track[0].state);assert.equal(a,await pixels());
@@ -100,6 +104,7 @@ try{
  await get('form').selectOption('child');await get('dress').selectOption('d4');
  await get('period').selectOption('promo');
  await page.waitForFunction(()=>document.querySelector('#line').lang==='ja');
+ assert.equal(await get('line-original').isHidden(),true);
  await get('form').selectOption('adult');
  await get('mode').selectOption('debug');
  await get('dress').selectOption('d6');assert.equal(await get('pose').locator('option').count(),4);
@@ -161,6 +166,16 @@ try{
   return art.length;
  },Object.values(pack.layers));
  assert.equal(verifiedArt,Object.keys(pack.layers).length);
+ const hidpi=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2});
+ await hidpi.goto(url+'/');
+ await hidpi.locator('[data-ginka-toggle]').click();
+ const hiCanvas=hidpi.locator('[data-ginka-mascot] canvas[data-state]');
+ await hiCanvas.waitFor();
+ const checkHi=()=>hiCanvas.evaluate(el=>el.width===Math.round(el.getBoundingClientRect().width*devicePixelRatio));
+ assert.ok(await checkHi());
+ await hidpi.setViewportSize({width:1024,height:768});
+ await hidpi.waitForFunction(()=>{const el=document.querySelector('[data-ginka-mascot] canvas');return el.width===Math.round(el.getBoundingClientRect().width*devicePixelRatio)});
+ await hidpi.close();
  assert.deepEqual(error,[]);
  console.log(JSON.stringify({realAssets:pack.coverage,voiceClipsDecoded:decoded.length,desktop:true,mobile:true,atomicMissingAssetFallback:true}));
 }finally{await browser.close();await new Promise(r=>serve.close(r));}

@@ -171,7 +171,7 @@ for(const id of selection){
  const period=scenePeriod(r.scenario);assert.ok(period,id+' unknown scene period: '+r.scenario);
  (((looks[ch]??={})[period]??={})[dress]??=new Set()).add(state);
  const text=typeof zh==='string'&&zh.trim()?zh:jp;
- lines.push({id,from:'original',speaker:r.textVariants?.[2]?.[0]||'银花',text,language:text===jp?'ja':'zh',state,scene:r.scenario,period,voice});
+ lines.push({id,from:'original',speaker:r.textVariants?.[2]?.[0]||'银花',text,originalJapanese:jp,language:text===jp?'ja':'zh',state,scene:r.scenario,period,voice});
 }
 const exactVoice=lines.length;
 const sceneStates=Object.values(states).filter(s=>s.source.kind==='snapshot');

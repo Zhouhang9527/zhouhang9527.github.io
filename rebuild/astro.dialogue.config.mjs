@@ -33,7 +33,7 @@ export default defineConfig({
       const neutral='眉1:目1:口1:頬0';
       const available=poses.map(id=>data.states[id]);
       const idle=available.find(s=>s.pose==='p1'&&s.face===neutral)??available.find(s=>s.face===neutral)??available[0];
-      const lines=source.map(l=>({id:l.id,text:l.text,language:l.language,voice:l.voice,visual:lookFor(data,l,dress)})).filter(l=>l.visual);
+      const lines=source.map(l=>({id:l.id,text:l.text,language:l.language,originalJapanese:l.originalJapanese,voice:l.voice,visual:lookFor(data,l,dress)})).filter(l=>l.visual);
       if(!idle||!lines.length)continue;
       const ids=new Set([idle,...lines.map(l=>l.visual)].flatMap(s=>s.layers));
       const layers=Object.fromEntries([...ids].map(id=>[id,data.layers[id]]));
@@ -52,7 +52,7 @@ export default defineConfig({
      const hadLegacy=/<script\b(?=[^>]*\bsrc=["']\/js\/ginka-atri-loader\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/g;
      if(!hadLegacy.test(raw))continue;
      // Install in the old mascot's slot. There is no panel, iframe, or inserted reading content.
-     const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><div data-ginka-widget><div data-ginka-dock><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div id="atri-message-box" data-ginka-bubble hidden role="status"><span class="atri-message-content"></span></div></div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><img src="/images/ginka/butterfly.png" width="24" height="24" alt="" decoding="async"></button></div><script type="module" src="/ginka/mascot.mjs"></script>';
+     const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><div data-ginka-widget><div data-ginka-dock><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div id="atri-message-box" data-ginka-bubble hidden role="status"><span class="atri-message-content"></span><span data-ginka-original lang="ja" hidden></span></div></div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><img src="/images/ginka/butterfly.png" width="24" height="24" alt="" decoding="async"></button></div><script type="module" src="/ginka/mascot.mjs"></script>';
      await fs.writeFile(target,raw.replace(hadLegacy,portrait));
     }
    }

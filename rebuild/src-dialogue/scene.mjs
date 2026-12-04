@@ -2,11 +2,29 @@ import {getPortrait,setPortrait} from './preference.mjs';
 import {lookFor,periods} from './period.mjs';
 const assetPath='/ginka-pack/';
 const lookup=(root,s)=>root.querySelector('#'+s);
-export function renderer(canvas,layers,forms,{load}={}){
+export function renderer(canvas,layers,forms,{load,displayWidth}={}){
  const front=canvas.getContext('2d'),cache=new Map(), back=document.createElement('canvas');back.width=canvas.width;back.height=canvas.height;
  const scratch=back.getContext('2d'); if(!front||!scratch)throw Error('Canvas 2D unavailable');
  load??=(path=>{const i=new Image();i.src=path;return i.decode().then(()=>i)});
- let revision=0;
+ // Preserve original layer coordinates, then filter the finished frame
+ // down to the backing size actually needed by the display.
+ const smaller=[document.createElement('canvas'),document.createElement('canvas')];
+ let revision=0, painted=false;
+ const targetWidth=()=>Math.min(back.width,Math.round((displayWidth?.()||0)*(window.devicePixelRatio||1))||back.width);
+ function present(){
+  const target=targetWidth(),height=Math.round(back.height*target/back.width);
+  let src=back, step=0;
+  while(src.width>target*2){
+   const dest=smaller[step++%2];dest.width=Math.ceil(src.width/2);dest.height=Math.ceil(src.height/2);
+   const c=dest.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(src,0,0,dest.width,dest.height);src=dest;
+  }
+  if(canvas.width!==target||canvas.height!==height){canvas.width=target;canvas.height=height;}
+  front.imageSmoothingQuality='high';front.globalCompositeOperation='copy';front.drawImage(src,0,0,target,height);front.globalCompositeOperation='source-over';
+ }
+ if(displayWidth&&typeof ResizeObserver!=='undefined'){
+  const watch=new ResizeObserver(()=>{if(painted&&canvas.getBoundingClientRect().width>0&&canvas.width!==targetWidth())present();});
+  watch.observe(canvas,{box:'device-pixel-content-box'});
+ }
  function image(id){
   if(!layers[id])return Promise.reject(Error('missing layer '+id));
   if(!cache.has(id)){
@@ -23,15 +41,17 @@ export function renderer(canvas,layers,forms,{load}={}){
   async show(state,commit){
    const token=++revision, images=await prepare(state);
    if(token!==revision)return false;
-   scratch.clearRect(0,0,back.width,back.height);
-   const dx=Math.floor((canvas.width-forms[state.form].canvas.width)/2);
+   const dx=Math.floor((back.width-forms[state.form].canvas.width)/2);
    state.layers.forEach((id,i)=>{
     const [x,y,w,h]=layers[id].rect,bitmap=images[i];
     if(bitmap.naturalWidth!==w||bitmap.naturalHeight!==h)throw Error('invalid dimensions '+id);
-    scratch.drawImage(bitmap,x+dx,y); // source coordinates and opacity, no resampling
    });
-   // Copy the completed stage and update the text in the same JS task.
-   front.globalCompositeOperation='copy';front.drawImage(back,0,0);front.globalCompositeOperation='source-over';
+   scratch.clearRect(0,0,back.width,back.height);
+   state.layers.forEach((id,i)=>{
+    const [x,y]=layers[id].rect;scratch.drawImage(images[i],x+dx,y);
+   });
+   // Present the completed frame and update the text in the same JS task.
+   painted=true;present();
    canvas.dataset.state=state.id;commit?.();return true;
   },
  };
@@ -43,7 +63,7 @@ export async function mount(root){
  try{
   const r=await fetch(assetPath+'manifest.json');if(!r.ok)throw Error('pack missing');pack=await r.json();if(pack.version!==3)throw Error('pack schema');
  }catch{ $('line').textContent='没有加载私有角色素材。阅读博客不受影响。';return; }
- const states=Object.values(pack.states),draw=renderer($('stand'),pack.layers,pack.forms),audio=new Audio();
+ const states=Object.values(pack.states),draw=renderer($('stand'),pack.layers,pack.forms,{displayWidth:()=>$('stand').getBoundingClientRect().width}),audio=new Audio();
  audio.preload='none';
  let track=[],dressStates=[],faces=[],cursor=0,asked=0,current=null,serial=0;
  const opts=(select,rows,k,l)=>select.replaceChildren(...rows.map(item=>new Option(l(item),k(item))));
@@ -63,7 +83,7 @@ export async function mount(root){
   try{
    const done=await draw.show(state,()=>{
     cursor=index;current=line; if(line.voice){$('voice-choice').value=String(index);} $('line').lang=line.language==='ja'?'ja':'zh-CN';$('speaker').textContent=line.speaker||'银花';
-    $('line').textContent=line.text;$('source').textContent=line.from==='original'?(state.id===line.state?'精选原作对白':'同阶段原声 · 换装立绘'):note(state);
+    $('line').textContent=line.text;const original=$('line-original');original.textContent=line.language==='ja'?'':(line.originalJapanese??'');original.hidden=!original.textContent;$('source').textContent=line.from==='original'?(state.id===line.state?'精选原作对白':'同阶段原声 · 换装立绘'):note(state);
     $('listen').hidden=!(line.from==='original'&&line.voice);$('details').textContent=[note(state),state.face,...state.layers.map(id=>id+'  ['+pack.layers[id].rect.join(', ')+']  '+pack.layers[id].blob)].join('\n');
     status(m.value==='debug'?'姿势 '+state.pose+' · '+(state.eye??'无眼部记录')+' / '+(state.mouth??'无嘴部记录'):line.voice?(index+1)+' / '+track.length:'');
    });
