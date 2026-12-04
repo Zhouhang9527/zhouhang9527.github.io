@@ -49,7 +49,10 @@ for(const f of markdown){
 }
 for(const slug of ['about','links']){
  const {content,data}=matter(await fs.readFile(path.resolve('../source',slug,'index.md'),'utf8'));
- await fs.writeFile(path.join(outputs.pages,slug+'.md'),matter.stringify(content,{title:String(data.title)}));
+ // Use the current public avatar target, and keep the linked email as one HTML block.
+ const body=slug==='links'?content.replace('/images/avatar.png','/images/avatar.jpg')
+   .replace(/^(<a class="journal-contact-card" .*?<\/a>)$/m,'<div>$1</div>'):content;
+ await fs.writeFile(path.join(outputs.pages,slug+'.md'),matter.stringify(body,{title:String(data.title)}));
 }
 for(const asset of ['CNAME','images/avatar.jpg','images/nssctf.ico']){
  try {

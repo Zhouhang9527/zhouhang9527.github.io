@@ -1,6 +1,7 @@
 ---
+import '../styles/live-baseline.css';
 import site from '../../data/site.json';
-const {title,description,canonical=Astro.url.pathname,noindex=false,wide=false,liveHome=false}=Astro.props;
+const {title,description,canonical=Astro.url.pathname,noindex=false,wide=false,liveHome=false,liveSections=false}=Astro.props;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -13,7 +14,7 @@ const {title,description,canonical=Astro.url.pathname,noindex=false,wide=false,l
  <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml"/>
  {noindex?<meta name="robots" content="noindex"/>:<link rel="canonical" href={new URL(canonical,site.url)}/>}
 </head>
-<body class:list={{"live-home":liveHome}}>
+<body class:list={{"live-baseline":liveHome||liveSections,"live-home":liveHome,"live-sections":liveSections}}>
  <a class="skip" href="#main">跳到内容</a>
  <header class="site-header"><a href="/" class="brand" aria-label={site.name+" 首页"}><img src="/art/live/header-logo.png" alt="" width="132" height="32"/></a>
  <nav aria-label="主要导航">

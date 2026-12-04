@@ -1,0 +1,20 @@
+---
+import '../styles/live-sections.css';
+interface Props { variant:'about'|'links';title:string }
+const {variant,title}=Astro.props;
+const about=variant==='about';
+const stem=about?'sunset':'reunion';
+const candidates=[320,640,960].map(w=>'/art/live/'+stem+'-'+w+'.webp '+w+'w').join(', ');
+---
+<article class="public-page">
+ <header class="page-cover">
+  <div>
+   <a href="/" class="breadcrumb">GINKA / mm9527</a>
+   <p class="label">{about?'ABOUT / 关于博客':'FRIENDS / 友情链接'}</p>
+   <h1>{title}</h1>
+   <p>{about?'mm9527 的技术笔记与个人记录。':'一起学习，互相分享。'}</p>
+  </div>
+  <img src={'/art/live/'+stem+'-640.webp'} srcset={candidates} sizes="(max-width:640px) 268px, 389px" width="640" height="380" alt="" decoding="async"/>
+ </header>
+ <div class="page-content"><slot/></div>
+</article>

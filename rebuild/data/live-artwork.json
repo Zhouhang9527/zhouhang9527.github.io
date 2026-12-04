@@ -79,5 +79,59 @@
     "sha256": "aad8faca3362588a59f127dc6fe384041192a52d14d2ad7f6705e632b8738609",
     "origin": "mm9527.top public homepage",
     "credit": "© Frontwing / bushiroad"
+  },
+  {
+    "name": "sunset-320.webp",
+    "source": "images/ginka/responsive/sunset-320.webp",
+    "width": 320,
+    "height": 180,
+    "sha256": "ca9e7f16146d0ad6e9d4578bef2b474c25990636d2977101a5e61258a3c46ed0",
+    "origin": "mm9527.top public About / Links page",
+    "credit": "© Frontwing / bushiroad"
+  },
+  {
+    "name": "sunset-640.webp",
+    "source": "images/ginka/responsive/sunset-640.webp",
+    "width": 640,
+    "height": 360,
+    "sha256": "d2cab25160fc72264ff6e4454c8510273a8af4dc46ba06595365eba2385ab363",
+    "origin": "mm9527.top public About / Links page",
+    "credit": "© Frontwing / bushiroad"
+  },
+  {
+    "name": "sunset-960.webp",
+    "source": "images/ginka/responsive/sunset-960.webp",
+    "width": 960,
+    "height": 540,
+    "sha256": "b2e4adf53c8b59fbe4a2d938e0136b17502d2980abce8ec81c49586fd64b2816",
+    "origin": "mm9527.top public About / Links page",
+    "credit": "© Frontwing / bushiroad"
+  },
+  {
+    "name": "reunion-320.webp",
+    "source": "images/ginka/responsive/reunion-320.webp",
+    "width": 320,
+    "height": 180,
+    "sha256": "6a8fa9a0af0aa928e29fc2bbe8df49c5f3c175cc130a3bec96525300d4cbda67",
+    "origin": "mm9527.top public About / Links page",
+    "credit": "© Frontwing / bushiroad"
+  },
+  {
+    "name": "reunion-640.webp",
+    "source": "images/ginka/responsive/reunion-640.webp",
+    "width": 640,
+    "height": 360,
+    "sha256": "c7001cff36c85245a0288cacb59b8c60fd41a1a04e7a5cfb978d106d1ed9f866",
+    "origin": "mm9527.top public About / Links page",
+    "credit": "© Frontwing / bushiroad"
+  },
+  {
+    "name": "reunion-960.webp",
+    "source": "images/ginka/responsive/reunion-960.webp",
+    "width": 960,
+    "height": 540,
+    "sha256": "13ca5a42e1157a51bce8453efd62cab0b194d82c93d42e4c91924e98f8ef30ee",
+    "origin": "mm9527.top public About / Links page",
+    "credit": "© Frontwing / bushiroad"
   }
 ]

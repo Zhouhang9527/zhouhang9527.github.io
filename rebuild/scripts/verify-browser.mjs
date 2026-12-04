@@ -127,6 +127,24 @@ try {
    }
    await page.close();
  }
+ for(const [slug,artName] of [['about','sunset'],['links','reunion']])for(const width of [360,390,1440]){
+   const page=await browser.newPage({javaScriptEnabled:false,viewport:{width,height:850}});
+   await page.goto(base+'/'+slug+'/');
+   assert.ok(await page.locator('.page-cover h1').isVisible());
+   assert.ok(await page.locator('.page-cover img').evaluate((img,stem)=>img.decode().then(()=>img.currentSrc.includes('/'+stem+'-')),artName));
+   const content=page.locator('.page-content');
+   assert.equal(await content.locator('a[href^="mailto:"]').count(),1,'One contiguous contact link');
+   const links=slug==='about'?content.locator('a[href="https://github.com/Zhouhang9527"]'):content.locator('a[href="https://www.nssctf.cn/"]');
+   assert.ok(await links.isVisible());
+   if(slug==='links'){
+     assert.equal(await content.locator('table tbody tr').count(),4);
+     assert.equal(await content.locator('a[href$="images/avatar.jpg"]').count(),1);
+     assert.equal((await page.request.get(base+'/images/nssctf.ico')).status(),200);
+   }
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),slug+' overflow at '+width);
+   if(shots&&width!==360)await page.screenshot({path:path.join(shots,slug+'-'+width+'.jpg'),quality:90});
+   await page.close();
+ }
  const search=await browser.newPage({viewport:{width:390,height:850},colorScheme:'light'});
  const indexed=[];
  search.on('request',req=>{if(req.url().includes('/pagefind/'))indexed.push(req.url());});
