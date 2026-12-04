@@ -1,34 +1,21 @@
 ---
 import config from '../../config/site.json';
-const g=config.giscus;
+const g = config.giscus;
 ---
 <section class="comments" aria-labelledby="comments-title" data-comments data-config={JSON.stringify(g)} data-pagefind-ignore>
- <h2 id="comments-title">评论</h2>
- <p data-comment-note>通过 GitHub Discussions 参与讨论。</p>
- <button type="button" data-comments-load>加载评论</button>
- <a href={'https://github.com/'+g.repo+'/discussions'}>在 GitHub 查看 ↗</a>
- <div data-comments-body></div>
+  <h2 id="comments-title">评论</h2>
+  <p role="status" data-comment-note>通过 GitHub Discussions 参与讨论。</p>
+  <div class="comment-actions">
+    <button type="button" data-comments-load aria-controls="comment-widget" hidden>加载评论</button>
+    <a data-comment-link href={'https://github.com/'+g.repo+'/discussions'}>在 GitHub 查看 ↗</a>
+  </div>
+  <div id="comment-widget" data-comments-body></div>
 </section>
-<script>
- let observer:MutationObserver|undefined;
- function mountComments(){
- observer?.disconnect();observer=undefined;
- const area=document.querySelector<HTMLElement>('[data-comments]');
- if(!area||area.dataset.mounted)return;area.dataset.mounted='true';
- const theme=(config:{themeBase:string})=>config.themeBase+'giscus-'+(document.documentElement.dataset.theme==='night'?'moonlit':'day')+'.css';
- area?.querySelector('[data-comments-load]')?.addEventListener('click',()=>{
-  const config=JSON.parse(area.dataset.config||'{}');
-  const body=area.querySelector('[data-comments-body]');
-  const button=area.querySelector<HTMLButtonElement>('[data-comments-load]');if(!button||!body)return;
-  const script=document.createElement('script');
-  script.src='https://giscus.app/client.js';script.async=true;script.crossOrigin='anonymous';
-  const attrs={repo:config.repo,'repo-id':config.repoId,category:config.category,'category-id':config.categoryId,mapping:config.mapping,strict:config.strict,'reactions-enabled':config.reactions,'emit-metadata':config.metadata,'input-position':config.inputPosition,lang:config.lang,theme:theme(config)};
-  for(const [k,v] of Object.entries(attrs))if(typeof v==='string')script.setAttribute('data-'+k,v);
-  script.addEventListener('error',()=>{script.remove();button.hidden=false;const note=area.querySelector('[data-comment-note]');if(note)note.textContent='评论暂时无法加载，可重试或前往 GitHub。';});
-  body.replaceChildren(script);button.hidden=true;
-  observer=new MutationObserver(()=>body.querySelector<HTMLIFrameElement>('iframe.giscus-frame')?.contentWindow?.postMessage({giscus:{setConfig:{theme:theme(config)}}},'https://giscus.app'));
-  observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
- });
- }
- document.addEventListener('astro:page-load',mountComments);
-</script>
+<script>import '../runtime/comments';</script>
+<style>
+  .comment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1rem; }
+  .comment-actions :is(button,a) { min-height: 44px; }
+  .comment-actions a { display: inline-flex; align-items: center; }
+  .comment-actions button[aria-disabled=true] { color: var(--muted); cursor: wait; }
+  #comment-widget:not(:empty) { margin-block-start: .8rem; }
+</style>
