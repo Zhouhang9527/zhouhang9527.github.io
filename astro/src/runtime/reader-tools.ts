@@ -46,7 +46,7 @@ export function enhanceImages(article:HTMLElement){
  };
  for(const [i,img] of images.entries()){
   const link=document.createElement('a');link.href=img.currentSrc||img.src;link.className='article-image';link.target='_blank';link.rel='noopener';
-  link.setAttribute('aria-label',img.alt?'放大：'+img.alt:'放大图片 '+(i+1));img.before(link);link.append(img);img.loading='lazy';img.decoding='async';
+  link.setAttribute('aria-label',img.alt?'放大：'+img.alt:'放大图片 '+(i+1));img.before(link);link.append(img);if(!img.hasAttribute('loading')&&!img.hasAttribute('width'))img.loading='lazy';img.decoding||='async';
   link.addEventListener('click',event=>{
    if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!img.naturalWidth||typeof dialog.showModal!=='function')return;
    event.preventDefault();opener=link;show(i);dialog.showModal();

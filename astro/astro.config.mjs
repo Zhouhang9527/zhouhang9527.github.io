@@ -5,6 +5,7 @@ import {unified} from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkBreaks from 'remark-breaks';
+import editorialMedia from './tools/rehype-editorial-media.mjs';
 import legacyHeadings from './tools/legacy-headings/rehype-legacy-headings.mjs';
 const localArt={
  name:'editorial-private-art',apply:'serve',
@@ -23,6 +24,6 @@ const localArt={
 export default defineConfig({
  site:'https://www.mm9527.top',output:'static',trailingSlash:'always',compressHTML:true,devToolbar:{enabled:false},
  vite:{plugins:[localArt,localMascot()]},
- markdown:{processor:unified({remarkPlugins:[remarkBreaks,remarkMath],rehypePlugins:[legacyHeadings,rehypeKatex],gfm:true}),
+ markdown:{processor:unified({remarkPlugins:[remarkBreaks,remarkMath],rehypePlugins:[legacyHeadings,rehypeKatex,editorialMedia],gfm:true}),
  shikiConfig:{themes:{light:'github-light',dark:'github-dark-dimmed'},defaultColor:false}}
 });

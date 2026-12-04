@@ -23,7 +23,8 @@ for(const known of ['source/images/avatar.png','source/images/nssctf.ico','sourc
 // The legacy avatar source is already JPEG data, despite the original .png name.
 for (const name of ['avatar.jpg','favicon.jpg']) copy('source/images/avatar.png','public/images/'+name,true);
 for(const css of ['giscus-day.css','giscus-moonlit.css'])if(tracked.has('source/css/'+css))copy('source/css/'+css,'public/css/'+css);
-const known=legacyPostRoutes(paths), seen=new Set();
+const known=legacyPostRoutes(paths), seen=new Set(),dimensions={};
+const pngSignature=Buffer.from([137,80,78,71,13,10,26,10]);
 const encode=value=>value.split('/').map(encodeURIComponent).join('/');
 const list=v=>Array.isArray(v)?v.flat(Infinity).map(String):v==null?[]:[String(v)];
 for(const item of [...tracked].filter(s=>/^source\/_posts\/[^/]+\.md$/.test(s)).sort()){
@@ -32,7 +33,16 @@ for(const item of [...tracked].filter(s=>/^source\/_posts\/[^/]+\.md$/.test(s)).
  const data={...withPostDates(parsed.data,dates),route,title:String(parsed.data.title||stem),tags:list(parsed.data.tags),categories:list(parsed.data.categories)};
  if(seen.has(route))throw Error('Duplicate post '+route);seen.add(route);
  for(const src of [...tracked].filter(s=>s.startsWith(attachments))){
-  copy(src,'public/'+route+src.slice(attachments.length),true);
+  const asset=route+src.slice(attachments.length);
+  const destination='public/'+asset;
+  copy(src,destination,true);
+  if(src.endsWith('.png')){
+   const bytes=fs.readFileSync(destination);
+   if(bytes.length>=24&&bytes.subarray(0,8).equals(pngSignature)&&bytes.toString('ascii',12,16)==='IHDR'){
+    const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);
+    if(width>0&&height>0)dimensions[encodeURI('/'+asset)]=[width,height];
+   }
+  }
  }
  const resolve=src=>{
   if(/^(?:[a-z]+:|\/|#)/i.test(src))return src;
@@ -43,6 +53,7 @@ for(const item of [...tracked].filter(s=>/^source\/_posts\/[^/]+\.md$/.test(s)).
  .replace(/(<img\b[^>]*?\bsrc=)(["'])([^"'\n]+)\2/gi,(_all,open,quote,src)=>open+quote+resolve(src)+quote);
  fs.writeFileSync('.generated/posts/'+stem+'.md',matter.stringify(body,data));
 }
+fs.writeFileSync('.generated/attachment-dimensions.json',JSON.stringify(dimensions));
 for(const slug of ['about','links']){
  const parsed=matter(fs.readFileSync(path.join(root,'source',slug,'index.md'),'utf8'));
  fs.writeFileSync('.generated/pages/'+slug+'.md',matter.stringify(parsed.content,{title:String(parsed.data.title||slug)}));

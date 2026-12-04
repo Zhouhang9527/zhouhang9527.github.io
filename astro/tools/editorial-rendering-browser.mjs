@@ -5,17 +5,18 @@ import http from 'node:http';
 import {spawnSync} from 'node:child_process';
 import {chromium} from 'playwright';
 
-const route='src/pages/reader-rendering-test-fixture.astro';
+const route='.generated/posts/reader-rendering-test-fixture.md';
 const astroBin=path.join('node_modules','astro',JSON.parse(fs.readFileSync('node_modules/astro/package.json','utf8')).bin.astro);
 fs.mkdirSync('.astro',{recursive:true});
 const out=fs.mkdtempSync(path.resolve('.astro/reader-dist-'));
 const routeMarkup=`---
-import Site from '../layouts/Site.astro';
-import {Content} from '../../tools/fixtures/reader-rendering.md';
-import '../styles/reader-tools.css';
+title: 排版测试
+date: "2099-01-01T00:00:00Z"
+dateOnly: "2099-01-01"
+route: reader-rendering-test-fixture/
+comments: false
 ---
-<Site title="排版测试" noindex><div class="frame reader-frame"><article class="prose" data-reader-body><Content/></article></div></Site>
-<script>import '../runtime/reader';</script>
+${fs.readFileSync('tools/fixtures/reader-rendering.md','utf8')}
 `;
 try{
  fs.writeFileSync(route,routeMarkup,{flag:'wx'});
@@ -45,9 +46,15 @@ try{
      if(r.request().resourceType()==='script')scripts.push(url.pathname);
      return r.continue();
     });
-    await page.goto(url);await page.getByRole('button',{name:'预览流程图'}).first().waitFor();
+    await page.goto(origin+'/');
+    assert.equal(await page.locator('[data-math-styles]').count(),0);
+    await page.locator('main .post-entry a[href="/reader-rendering-test-fixture/"]').first().click();
+    await page.waitForURL(url);
+    await page.getByRole('button',{name:'预览流程图'}).first().waitFor();
     const initial=scripts.length;
     assert.equal(await page.locator('.katex math').count(),2);
+    assert.equal(await page.locator('[data-math-styles]').count(),1);
+    await page.waitForFunction(()=>document.fonts.check('16px KaTeX_Main')&&[...document.fonts].some(f=>f.family==='KaTeX_Main'&&f.status==='loaded'));
     assert.ok(await page.locator('.katex-display').isVisible());
     await page.locator('[data-reader-body] details summary').click();
     assert.ok(await page.getByText('保留原始 HTML。').isVisible());
@@ -60,7 +67,7 @@ try{
     assert.match(await image.getAttribute('alt'),/内容发布流程/);
     assert.equal(await source.isVisible(),false);
     const day=await image.getAttribute('src');
-    await page.getByRole('button',{name:'切换昼夜'}).click();
+    await page.locator('[data-theme-cycle]').click();
     await page.waitForFunction(old=>document.querySelector('.mermaid-preview img').src!==old,day);
     assert.ok(await image.isVisible());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'diagram must not overflow the page');
@@ -73,12 +80,20 @@ try{
     await broken.getByRole('status').filter({hasText:'图表无法绘制，仍可阅读源代码。'}).waitFor();
     assert.ok(await broken.locator('pre').isVisible());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await page.locator('.masthead nav a[href="/about/"]').click();
+    await page.waitForURL('**/about/');
+    assert.equal(await page.locator('[data-math-styles]').count(),0);
+    await page.goBack();
+    await page.locator('.katex-display').waitFor();
+    assert.equal(await page.locator('[data-math-styles]').count(),1);
     assert.deepEqual(thirdParty,[]);assert.deepEqual(errors,[]);
     await context.close();console.log('PASS local lazy diagram, HTML, KaTeX, dark switch and graceful failure at '+width);
    }
    const noScripts=await browser.newContext({javaScriptEnabled:false});
    const page=await noScripts.newPage();await page.goto(url);
    assert.equal(await page.locator('.katex math').count(),2);
+   assert.equal(await page.locator('[data-math-styles]').count(),1);
+   await page.waitForFunction(()=>[...document.fonts].some(f=>f.family==='KaTeX_Main'&&f.status==='loaded'));
    assert.ok(await page.locator('pre').first().isVisible());
    await noScripts.close();console.log('PASS no JavaScript: diagram source and MathML remain readable');
   }finally{await browser.close();}
