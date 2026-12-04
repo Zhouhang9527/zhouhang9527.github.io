@@ -25,6 +25,13 @@ try{
  await edge.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
  await edge.goto(url+'/',{waitUntil:'domcontentloaded'});
  const drawer=edge.locator('.sidebar'),edgeToggle=edge.locator('.sidebar-toggle');
+ const feed=edge.locator('section#latest'),articles=feed.locator('.ginka-article-list > article');
+ assert.equal(await articles.count(),10);
+ assert.equal(await feed.locator('.journal-section-heading, .journal-discovery').count(),0);
+ assert.equal(await feed.locator('.ginka-article-list > :not(article)').count(),0);
+ assert.equal(await feed.locator(':scope > .pagination').count(),1);
+ assert.ok(await edge.locator('header a[href="/archives/"]').count());
+
  await edge.locator('body.sidebar-active').waitFor();
  assert.equal(await edgeToggle.evaluate(el=>getComputedStyle(el).opacity),'0');
  if(out){await edge.waitForTimeout(400);await edge.screenshot({path:path.join(out,'sidebar-desktop-welcome.png')});}
