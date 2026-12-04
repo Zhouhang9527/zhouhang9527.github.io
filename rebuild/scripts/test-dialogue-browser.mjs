@@ -31,6 +31,12 @@ try{
  assert.equal(await feed.locator('.ginka-article-list > :not(article)').count(),0);
  assert.equal(await feed.locator(':scope > .pagination').count(),1);
  assert.ok(await edge.locator('header a[href="/archives/"]').count());
+ const cover=edge.locator('.journal-hero--art-only');
+ assert.equal(await cover.locator('.journal-hero-copy,.journal-hero-edition,.journal-actions').count(),0);
+ assert.equal(await cover.locator('img.journal-hero-art').count(),1);
+ assert.equal(await cover.locator('.journal-hero-note').count(),1);
+ assert.ok((await cover.boundingBox()).height>=240);
+
 
  await edge.locator('body.sidebar-active').waitFor();
  assert.equal(await edgeToggle.evaluate(el=>getComputedStyle(el).opacity),'0');

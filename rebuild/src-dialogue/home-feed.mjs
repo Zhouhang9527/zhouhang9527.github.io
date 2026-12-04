@@ -19,3 +19,16 @@ export function simplifyHomeFeed(html){
  const start=html.slice(feed.startIndex,endOpening).replace('aria-labelledby="latest-title"','aria-label="最新文章"');
  return html.slice(0,feed.startIndex)+start+'<div class="ginka-article-list">'+entries.map(markup).join('')+'</div>'+pager.map(markup).join('')+'</section>'+html.slice(feed.endIndex+1);
 }
+
+export function simplifyHomeCover(html){
+ const document=parseDocument(html,{withStartIndices:true,withEndIndices:true});
+ const hero=DomUtils.findOne(node=>has(node,'journal-hero'),document.children);
+ if(!hero)throw Error('Expected the original home cover');
+ const children=DomUtils.getChildren(hero).filter(node=>node.type==='tag');
+ const artwork=children.find(node=>node.name==='img'&&has(node,'journal-hero-art'));
+ const credit=children.find(node=>node.name==='a'&&has(node,'journal-hero-note'));
+ if(!artwork||!credit)throw Error('Expected original cover artwork and credit');
+ const markup=node=>html.slice(node.startIndex,node.endIndex+1);
+ const cover='<section class="journal-hero journal-hero--art-only" aria-label="GINKA 封面"><h1 class="ginka-sr">mm9527</h1>'+markup(artwork)+markup(credit)+'</section>';
+ return html.slice(0,hero.startIndex)+cover+html.slice(hero.endIndex+1);
+}

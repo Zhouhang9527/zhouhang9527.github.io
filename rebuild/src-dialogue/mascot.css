@@ -48,3 +48,13 @@ body.sidebar-active [data-ginka-widget]{visibility:hidden}
   opacity:0!important;clip-path:inset(50%);pointer-events:none!important;
  }
 }
+
+/* Art-only cover: no veil for headline contrast when there is no headline. */
+body .ginka-home .journal-hero--art-only{height:clamp(240px,24vw,355px);min-height:0}
+body .ginka-home .journal-hero--art-only::before{display:none}
+body .ginka-home .journal-hero--art-only .journal-hero-art{height:100%;object-position:50% 44%}
+body .ginka-home .journal-hero--art-only a.journal-hero-note{position:absolute!important;right:12px;bottom:12px;margin:0;padding:3px 7px;background:#17273cce;color:white!important;font-size:11px}
+@media(max-width:700px){
+ body .ginka-home .journal-hero--art-only{height:clamp(185px,55vw,260px)}
+ body .ginka-home .journal-hero--art-only .journal-hero-art{object-position:63% 44%}
+}
