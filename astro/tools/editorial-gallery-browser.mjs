@@ -17,11 +17,12 @@ try{
    const response=await page.goto(base+'/gallery/');
    assert.equal(response?.status(),200);
    const groups=page.locator('[data-gallery-set]');
-   await groups.first().waitFor();assert.equal(await groups.count(),3);
+   await groups.first().waitFor();assert.equal(await groups.count(),2);
    const selected=groups.first(), day=selected.locator('[data-gallery-image=day]'), night=selected.locator('[data-gallery-image=night]');
    assert.equal(await day.getAttribute('href'),'/covers/ginka-island-day.webp');
    assert.equal(await groups.nth(1).locator('[data-gallery-image=night]').getAttribute('href'),'/covers/ginka-torii-night.webp');
-   assert.match(await groups.nth(2).innerText(),/本站生成插画/);
+   assert.equal(await page.locator('[data-gallery-original-art]').count(),3);
+   assert.ok(!(await page.content()).includes('/covers/shore-'));
    const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await fit();
    const dialog=page.getByRole('dialog');
@@ -65,7 +66,7 @@ try{
    await dialog.getByRole('button',{name:'关闭'}).click();await dialog.waitFor({state:'hidden'});
    assert.ok(await compare.evaluate(e=>document.activeElement===e));
    if([390,1440].includes(width)){
-    for(const [id,title,ratio] of [['torii','海上鸟居',16/9],['cover','海岸铁路',3]]){
+    for(const [id,title,ratio] of [['torii','海上鸟居',16/9]]){
      await page.locator('.gallery-contents a[href="#plate-'+id+'"]').click();
      assert.equal(new URL(page.url()).hash,'#plate-'+id);
      await page.locator('#plate-'+id+' [data-gallery-compare]').click();
@@ -78,6 +79,15 @@ try{
      await dialog.getByRole('button',{name:'关闭'}).click();
      await dialog.waitFor({state:'hidden'});
     }
+   }
+   if([390,1440].includes(width)){
+    const cg=page.locator('#plate-title a[data-gallery-original-art]');
+    await page.locator('.gallery-contents a[href="#plate-title"]').click();
+    await cg.locator('img').scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector('#plate-title img')?.naturalWidth>0);
+    await photo('title');
+    await cg.focus();await cg.press('Enter');await page.waitForURL('**/covers/ginka-title.webp');
+    assert.equal((await page.request.get(page.url())).status(),200);
    }
    assert.deepEqual(errors,[]);
    await context.close();console.log('PASS gallery '+(native?'native':'public')+' '+width+' '+colorScheme);

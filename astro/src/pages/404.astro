@@ -22,7 +22,10 @@ import Site from '../layouts/Site.astro';
           <a href="/">返回首页 <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
-      <div class="lost-art" aria-hidden="true"></div>
+      <figure class="lost-figure">
+        <div class="lost-art" aria-hidden="true"></div>
+        <figcaption><a href="/gallery/#plate-torii">海上鸟居 · 原作画廊 <span aria-hidden="true">↗</span></a><span>© Frontwing / bushiroad</span></figcaption>
+      </figure>
     </div>
   </section>
 </Site>
@@ -52,23 +55,26 @@ import Site from '../layouts/Site.astro';
   .lost-links { display:flex; flex-wrap:wrap; align-items:center; column-gap:22px; margin-top:12px; }
   .lost-links a { display:inline-flex; gap:.45em; align-items:center; min-height:44px; color:var(--accent); text-decoration:underline; text-underline-offset:.24em; }
   .lost-links span { text-decoration:none; }
+  .lost-figure { margin:0; min-width:0; display:grid; grid-template-rows:minmax(145px,1fr) auto; border-inline-start:1px solid var(--line); }
+  .lost-figure figcaption { display:flex; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; padding:7px 10px; color:var(--muted); font-size:11px; }
+  .lost-figure a { color:inherit; text-underline-offset:3px; }
   .lost-art {
-    min-width:0; background:var(--hero) url('/covers/shore-day.webp') 63% 50% / cover no-repeat;
-    border-inline-start:1px solid var(--line);
+    min-width:0; background:var(--hero) url('/covers/ginka-torii-day.webp') center 47% / cover no-repeat;
   }
-  :global(html[data-theme=night]) .lost-art { background-image:url('/covers/shore-night.webp'); }
+  :global(html[data-theme=night]) .lost-art { background-image:url('/covers/ginka-torii-night.webp'); }
   @media (max-width:660px) {
     .lost-page { padding-block:24px 34px; }
     .lost-layout { grid-template-columns:minmax(0,1fr); min-height:0; }
     .lost-copy { padding:22px 0 18px; }
     .lost-intro { margin:12px 0 18px; }
     .lost-links { margin-top:8px; }
+    .lost-figure { border-inline-start:0; border-block-start:1px solid var(--line); }
+    .lost-figure figcaption { padding-inline:0; }
     .lost-art {
-      min-height:clamp(116px,31vw,180px); border-inline-start:0;
-      border-block-start:1px solid var(--line); background-position:57% 50%;
-      background-image:url('/covers/shore-day-small.webp');
+      min-height:clamp(145px,40vw,205px);
+      background-image:url('/covers/ginka-torii-day-small.webp');
     }
-    :global(html[data-theme=night]) .lost-art { background-image:url('/covers/shore-night-small.webp'); }
+    :global(html[data-theme=night]) .lost-art { background-image:url('/covers/ginka-torii-night-small.webp'); }
   }
-  @media (forced-colors:active) { .lost-art { display:none; } .lost-layout { grid-template-columns:minmax(0,1fr); } }
+  @media (forced-colors:active) { .lost-figure { display:none; } .lost-layout { grid-template-columns:minmax(0,1fr); } }
 </style>

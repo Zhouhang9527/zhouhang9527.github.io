@@ -40,6 +40,9 @@
   [data-theme=night] .homepage .feature-image { background-image:var(--feature-night-sm); }
   .homepage .home-grid { grid-template-columns:minmax(0,1fr); gap:26px; }
   .homepage .sidebar { border-top:1px solid var(--line); padding-top:22px; }
+  .homepage .home-tags { grid-column:1/-1; }
+  .homepage .home-tags .tag-links { gap:4px 8px; margin:6px 0 10px; }
+  .homepage .home-tags .tag-links a { display:inline-flex; align-items:center; justify-content:center; min-height:36px; min-width:32px; padding:3px 4px; }
 }
 @media (max-width:575px) {
   .homepage .feature-copy { margin-bottom:12px; }

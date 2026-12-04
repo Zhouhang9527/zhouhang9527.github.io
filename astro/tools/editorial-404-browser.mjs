@@ -9,7 +9,7 @@ const browser = await launchEditorialBrowser();
 if(folder) await fs.mkdir(folder,{recursive:true});
 const missing = '/ginka-404-verification/';
 try {
- for(const width of [320,390,768,1440,2560]){
+ for(const width of [320,390,430,768,1440,2560]){
   for(const colorScheme of ['light','dark']){
    const page=await browser.newPage({viewport:{width,height:width<700?844:900},colorScheme,reducedMotion:'reduce'});
    const assets=[];
@@ -22,9 +22,10 @@ try {
    const art=page.locator('.lost-art');
    const artwork=await art.evaluate(el=>getComputedStyle(el).backgroundImage);
    const theme=colorScheme==='light'?'day':'night';
-   const filename='shore-'+theme+(width<=660?'-small':'')+'.webp';
+   const filename='ginka-torii-'+theme+(width<=660?'-small':'')+'.webp';
    assert.ok(artwork.includes('/covers/'+filename));
    assert.deepEqual(assets,[filename]);
+   assert.equal(await page.locator('.lost-figure a').getAttribute('href'),'/gallery/#plate-torii');
    const fit=await page.evaluate(()=>({
     width:document.documentElement.scrollWidth<=innerWidth,
     bottom:document.querySelector('.site-footer').getBoundingClientRect().bottom>=innerHeight-1,
@@ -63,5 +64,5 @@ try {
  await forced.goto(base+missing);
  assert.equal(await forced.locator('.lost-art').isVisible(),false);
  assert.equal(await forced.locator('#lost-query').isVisible(),true);
- console.log('True 404, both scenes at 5 widths, keyboard, CJK search, archives, no-JS and forced colors passed.');
+ console.log('True 404, paired original scenes at 6 widths, keyboard, CJK search, archives, no-JS and forced colors passed.');
 } finally { await browser.close(); }

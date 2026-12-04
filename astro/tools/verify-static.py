@@ -75,7 +75,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticOnly, directory=DIST)) 
         for private in ['/__editorial_private__/', '/__editorial_portrait__/', '/site-source/']:
             get(private, 404)
 
+        assert not list(Path('dist/covers').glob('shore-*.webp')), 'Generated art in the build'
         selected_art = {
+            'ginka-title.webp', 'ginka-title-small.webp',
             'ginka-island-night.webp', 'ginka-island-night-small.webp',
             'ginka-island-day.webp', 'ginka-island-day-small.webp',
             'ginka-torii-day.webp', 'ginka-torii-day-small.webp',

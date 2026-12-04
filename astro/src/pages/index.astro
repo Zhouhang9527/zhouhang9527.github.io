@@ -28,7 +28,7 @@ const img=(theme:'day'|'night',small=false)=>'/covers/ginka-torii-'+theme+(small
    <aside class="sidebar" aria-label="博客索引">
     <section class="home-links" aria-labelledby="home-links"><h2 id="home-links">站点链接</h2><div><a href="/about/">关于我</a><a href="https://github.com/Zhouhang9527">GitHub</a><a href="/rss.xml">RSS</a></div></section>
     <section><h2>分类</h2><ul>{taxonomy(posts,'categories').map(c=><li><a href={href('categories/'+tagSlug(c)+'/')}>{c}<span>{posts.filter(p=>p.data.categories.includes(c)).length}</span></a></li>)}</ul></section>
-    <section><h2>标签</h2><div class="tag-links">{taxonomy(posts,'tags').filter(t=>posts.filter(p=>p.data.tags.includes(t)).length>1).slice(0,10).map(t=><a href={href('tags/'+tagSlug(t)+'/')}>{t}</a>)}</div><a href="/tags/">全部标签 ↗</a></section>
+    <section class="home-tags"><h2>标签</h2><div class="tag-links">{taxonomy(posts,'tags').filter(t=>posts.filter(p=>p.data.tags.includes(t)).length>1).slice(0,10).map(t=><a href={href('tags/'+tagSlug(t)+'/')}>{t}</a>)}</div><a href="/tags/">全部标签 ↗</a></section>
     <Portrait/>
    </aside>
   </div>
