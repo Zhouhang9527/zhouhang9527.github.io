@@ -41,3 +41,10 @@ body.sidebar-active [data-ginka-widget]{visibility:hidden}
  body:has(.journal-outline) [data-ginka-dock] #atri-message-box::after{left:35px}
 }
 @media(prefers-reduced-motion:reduce){[data-ginka-dock] #atri-message-box{animation:none}}
+
+/* On desktops the edge replaces the visible menu, but Tab can still reach it. */
+@media(min-width:768px) and (hover:hover) and (pointer:fine){
+ body:has([data-ginka-widget]) .sidebar-toggle:not(:focus-visible){
+  opacity:0!important;clip-path:inset(50%);pointer-events:none!important;
+ }
+}
