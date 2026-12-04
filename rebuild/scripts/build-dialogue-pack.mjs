@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {scenePeriod} from '../src-dialogue/period.mjs';
 const [source,dest,evidence]=process.argv.slice(2);
 if(!source||!dest||!evidence)throw Error('Usage: node scripts/build-dialogue-pack.mjs <private-assets-checkout> <new-private-pack-folder> <same-record-evidence.json>');
 const root=fs.realpathSync(source), output=path.resolve(dest), repo=path.resolve('..');
@@ -83,7 +84,7 @@ const selection=new Set([
   "GINA_scn102_131"
 ]);
 const names={child:['便服','室内服','泳装','巫女服'],adult:['常服','装备','持械','室内服','室内服·持械','诅咒·常服','诅咒·装备','诅咒·持械']};
-const forms={},states={},layers={},lines=[],files=new Map(), gaps=[];
+const forms={},states={},looks={},layers={},lines=[],files=new Map(), gaps=[];
 const blob=buf=>createHash('sha1').update('blob '+buf.length+'\0').update(buf).digest('hex');
 function safe(root0,rel){const file=fs.realpathSync(path.join(root0,rel));assert.ok(within(root,file));return file}
 function install(ch,row){
@@ -112,7 +113,13 @@ for(const [ch,c] of Object.entries(characters)){
   const rowKeys=[d.base?.storage,p.storage,...s.face.split(':').map(k=>c.parts[k].storage)].filter(k=>k&&k!=='dummy');
   const rows=rowKeys.map(k=>c.scales.m.layers[k]);assert.ok(rows.every(Boolean));
   const a=s.sources.find(x=>x.scenario)??s.sources[0];
-  put(ch,s.dress,s.pose,s.face,rows,{kind:'snapshot',scene:a.scenario??null,record:a.record,count:s.count});
+  const stateId=put(ch,s.dress,s.pose,s.face,rows,{kind:'snapshot',scene:a.scenario??null,record:a.record,count:s.count});
+  for(const source of s.sources){
+   const period=scenePeriod(source.scenario);
+   if(!period)continue;
+   const byDress=((looks[ch]??={})[period]??={});
+   (byDress[s.dress]??=new Set()).add(stateId);
+  }
   forms[ch].dresses[s.dress].hasScene=true;
  }
  for(const [dress,meta] of Object.entries(forms[ch].dresses)){
@@ -161,12 +168,15 @@ for(const id of selection){
  assert.equal(hits.length,1,id+' does not have a unique native OGG');
  const buf=fs.readFileSync(safe(root,hits[0]));assert.equal(buf.subarray(0,4).toString(),'OggS',id);
  const voice='voice/clip-'+String(lines.length+1).padStart(3,'0')+'.ogg';files.set(voice,buf);
+ const period=scenePeriod(r.scenario);assert.ok(period,id+' unknown scene period: '+r.scenario);
+ (((looks[ch]??={})[period]??={})[dress]??=new Set()).add(state);
  const text=typeof zh==='string'&&zh.trim()?zh:jp;
- lines.push({id,from:'original',speaker:r.textVariants?.[2]?.[0]||'银花',text,language:text===jp?'ja':'zh',state,scene:r.scenario,voice});
+ lines.push({id,from:'original',speaker:r.textVariants?.[2]?.[0]||'银花',text,language:text===jp?'ja':'zh',state,scene:r.scenario,period,voice});
 }
 const exactVoice=lines.length;
 const sceneStates=Object.values(states).filter(s=>s.source.kind==='snapshot');
 assert.ok(sceneStates.length>600);assert.equal(exactVoice,selection.size);
+for(const periods of Object.values(looks))for(const d of Object.values(periods))for(const key of Object.keys(d))d[key]=[...d[key]].sort((a,b)=>(states[b].source.count??0)-(states[a].source.count??0)||a.localeCompare(b));
 fs.mkdirSync(output);for(const [name,b] of files){const f=path.join(output,name);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,b);}
-fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify({version:2,forms,states,layers,lines,gaps,coverage:{observed:Object.values(observed).reduce((n,x)=>n+x.length,0),states:Object.keys(states).length,voice:exactVoice}}));
+fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify({version:3,forms,looks,states,layers,lines,gaps,coverage:{observed:Object.values(observed).reduce((n,x)=>n+x.length,0),states:Object.keys(states).length,voice:exactVoice}}));
 console.log(JSON.stringify({files:files.size,definedOutfits:Object.values(forms).reduce((n,x)=>n+Object.keys(x.dresses).length,0),states:Object.keys(states).length,voice:exactVoice}));

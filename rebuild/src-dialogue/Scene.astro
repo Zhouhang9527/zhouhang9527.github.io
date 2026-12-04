@@ -10,6 +10,7 @@
   <div class="controls">
     <label>角色 <select id="form"><option value="child">小银花</option><option value="adult">大银花（含后日谈）</option></select></label>
     <label>服装 <select id="dress"></select></label>
+    <label id="period-control">时期 <select id="period"></select></label>
     <label>模式 <select id="mode"><option value="original">精选原作对白</option><option value="debug">立绘调试</option></select></label>
   </div>
   <section id="debug" class="controls" hidden>
@@ -27,7 +28,17 @@
   <details id="evidence" hidden><summary>图层、坐标及来源</summary><pre id="details"></pre></details>
   <noscript>角色演出需要 JavaScript，博客文章不受影响。</noscript>
 </main>
-<script>import {mount} from './scene.mjs'; mount(document.getElementById('ginka'));</script>
+<script>
+import {mount} from './scene.mjs';
+const root=document.getElementById('ginka');
+const inline=new URLSearchParams(location.search).get('embed')==='1'&&window.parent!==window;
+if(inline&&root){
+ document.documentElement.dataset.inline='1';
+ const report=()=>parent.postMessage({type:'ginka:size',height:Math.ceil(root.getBoundingClientRect().height)+2},location.origin);
+ new ResizeObserver(report).observe(root);
+}
+mount(root);
+</script>
 </body>
 </html>
 <style is:global>
@@ -41,6 +52,7 @@ button,select{font:inherit;min-height:2.35rem;border:1px solid var(--line);borde
 .stage{position:relative;display:grid;place-items:start center;background:var(--stage);border:1px solid var(--line);height:min(46vh,450px);min-height:225px;overflow:hidden}
 .stage canvas{height:auto;width:min(100%,440px);display:block;align-self:start}.stage button{position:absolute;inset:0;padding:0;border:0;border-radius:0;background:transparent}.stage button:focus-visible{outline-offset:-3px}
 .dialogue{border:1px solid var(--line);border-top:0;background:var(--surface);padding:.7rem 1rem}#line{min-height:2.4rem;margin:.6rem 0;overflow-wrap:anywhere}#next{color:var(--accent)}#status{color:var(--quiet);margin:.4rem 0;font-size:.85rem}pre{overflow:auto}
+html[data-inline='1'] body{background:var(--surface)}html[data-inline='1'] main{padding:.65rem .75rem 1rem}html[data-inline='1'] nav,html[data-inline='1'] header{display:none}html[data-inline='1'] .stage{height:clamp(205px,48vw,355px);min-height:0}html[data-inline='1'] .stage canvas{width:min(100%,360px)}
 [hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:430px){main{padding:.7rem .75rem}label{font-size:.89rem}.controls{gap:.4rem}.stage{height:min(42vh,340px)}}
 </style>

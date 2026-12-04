@@ -1,3 +1,4 @@
+import {lookFor,periods} from './period.mjs';
 const assetPath='/ginka-pack/';
 const lookup=(root,s)=>root.querySelector('#'+s);
 export function renderer(canvas,layers,forms,{load}={}){
@@ -35,11 +36,11 @@ export function renderer(canvas,layers,forms,{load}={}){
  };
 }
 export async function mount(root){
- const $=s=>lookup(root,s), [f,d,m]=['form','dress','mode'].map($);
+ const $=s=>lookup(root,s), [f,d,m,p]=['form','dress','mode','period'].map($);
  const status=t=>$('status').textContent=t;
  let pack;
  try{
-  const r=await fetch(assetPath+'manifest.json');if(!r.ok)throw Error('pack missing');pack=await r.json();if(pack.version!==2)throw Error('pack schema');
+  const r=await fetch(assetPath+'manifest.json');if(!r.ok)throw Error('pack missing');pack=await r.json();if(pack.version!==3)throw Error('pack schema');
  }catch{ $('line').textContent='没有加载私有角色素材。阅读博客不受影响。';return; }
  const states=Object.values(pack.states),draw=renderer($('stand'),pack.layers,pack.forms),audio=new Audio();
  audio.preload='none';
@@ -55,18 +56,18 @@ export async function mount(root){
  async function go(index){
   if(index<0||index>=track.length)return;
   asked=index;display();
-  const line=track[index],state=pack.states[line.state],call=++serial;
+  const line=track[index],state=lookFor(pack,line,d.value),call=++serial;
   if(!state){status('找不到立绘状态。');return;}
   if(current?.id!==line.id)stop();
   try{
    const done=await draw.show(state,()=>{
     cursor=index;current=line; if(line.voice){$('voice-choice').value=String(index);} $('line').lang=line.language==='ja'?'ja':'zh-CN';$('speaker').textContent=line.speaker||'银花';
-    $('line').textContent=line.text;$('source').textContent=line.from==='original'?'精选原作对白':note(state);
+    $('line').textContent=line.text;$('source').textContent=line.from==='original'?(state.id===line.state?'精选原作对白':'同阶段原声 · 换装立绘'):note(state);
     $('listen').hidden=!(line.from==='original'&&line.voice);$('details').textContent=[note(state),state.face,...state.layers.map(id=>id+'  ['+pack.layers[id].rect.join(', ')+']  '+pack.layers[id].blob)].join('\n');
     status(m.value==='debug'?'姿势 '+state.pose+' · '+(state.eye??'无眼部记录')+' / '+(state.mouth??'无嘴部记录'):line.voice?(index+1)+' / '+track.length:'');
    });
    if(!done||call!==serial)return;
-   for(const i of [index+1,index-1])if(track[i])draw.preload(pack.states[track[i].state]).catch(()=>{});
+   for(const i of [index+1,index-1])if(track[i])draw.preload(lookFor(pack,track[i],d.value)).catch(()=>{});
   }catch{
    if(call===serial){asked=cursor;display();status('当前素材未完整加载，保留上一帧，稍后可重试。');}
   }
@@ -80,28 +81,38 @@ export async function mount(root){
   faces=dressStates.filter(s=>s.pose===$('pose').value);
   opts($('face'),faces,x=>faces.indexOf(x),x=>x.face);debugChoice();
  }
- function sync(){
-  draw.cancel();++serial;stop();asked=cursor=0;
+ function sync(keep=false){
+  const retained=keep?current?.id:null, oldPeriod=p.value;
+  draw.cancel();++serial;asked=cursor=0;
+  if(!keep)stop();
   dressStates=states.filter(s=>s.form===f.value&&s.dress===d.value);
   $('debug').hidden=m.value!=='debug';$('evidence').hidden=m.value!=='debug';
+  $('period-control').hidden=m.value==='debug';
   if(m.value==='debug'){
    $('voice-picker').hidden=true;
    const poses=[...new Set(dressStates.map(s=>s.pose))].sort();
    opts($('pose'),poses,x=>x,x=>'姿势 '+x.slice(1));debugPose();return;
   }
-  track=pack.lines.filter(l=>{const s=pack.states[l.state];return s.form===f.value&&s.dress===d.value;});
+  const allowed=Object.keys(periods).filter(key=>
+   (pack.looks?.[f.value]?.[key]?.[d.value]?.length??0)>0 &&
+   pack.lines.some(l=>l.period===key&&pack.states[l.state].form===f.value));
+  opts(p,allowed,k=>k,k=>periods[k]);
+  if(allowed.includes(oldPeriod))p.value=oldPeriod;
+  p.disabled=!allowed.length;
+  track=pack.lines.filter(l=>l.period===p.value&&pack.states[l.state].form===f.value&&lookFor(pack,l,d.value));
   $('voice-picker').hidden=m.value!=='original'||!track.length;
   if(m.value==='original')opts($('voice-choice'),track,x=>track.indexOf(x),x=>String(track.indexOf(x)+1).padStart(2,'0')+' · '+x.text+(x.language==='ja'?' [原作日文]':''));
   if(!track.length){
    const s=dressStates[0];if(!s)return;
    track=[{id:s.id,from:'debug',state:s.id,text:'这套造型没有入选原声，仅显示原作立绘。'}];
   }
-  go(0);
+  const retainedIndex=track.findIndex(line=>line.id===retained);
+  go(Math.max(0,retainedIndex));
  }
  function setForm(){
   opts(d,Object.entries(pack.forms[f.value].dresses),x=>x[0],x=>x[1].label+(x[1].hasScene?'':'（仅定义）'));sync();
  }
- f.onchange=setForm;d.onchange=sync;m.onchange=sync;$('pose').onchange=debugPose;$('face').onchange=debugChoice;
+ f.onchange=setForm;d.onchange=()=>sync(true);m.onchange=()=>sync();p.onchange=()=>sync();$('pose').onchange=debugPose;$('face').onchange=debugChoice;
  $('voice-choice').onchange=()=>go(+$('voice-choice').value);
  $('next').onclick=$('advancePortrait').onclick=()=>go(asked+1);$('prev').onclick=()=>go(asked-1);
  $('listen').onclick=async()=>{
