@@ -1,34 +1,62 @@
 ---
 import Document from '../layouts/Document.astro';
-import ArticleIndex from '../components/ArticleIndex.astro';
-import {posts} from '../lib/content';
+import {key,link,posts} from '../lib/content';
 import site from '../../data/site.json';
 import '../styles/home.css';
 const items=await posts();
+const official='https://ginka.frontwing.jp/story/';
+const banners=[320,640,960,1440];
+const quick=[['#latest','阅读笔记','NOTES','↓'],['/archives/','文章归档','ARCHIVE','↗'],['#ginka-scenes','关于 GINKA','THE ISLAND','↓']];
+const topics=[['#latest','最新'],['/tags/ctf/','CTF 题解'],['/tags/android/','Android'],['/tags/windows/','Windows'],[link('tags/加密算法'),'加密算法'],['/search/','搜索文章']];
 ---
-<Document canonical="/" wide>
+<Document title="逆向工程与二进制安全" canonical="/" wide liveHome>
  <div class="home">
-  <section class="identity">
-   <div><h1>{site.author}</h1><p>{site.description}</p></div>
-   <a href="/about/">关于我 <span aria-hidden="true">↗</span></a>
+  <section class="cover" aria-labelledby="cover-title">
+   <img class="cover-art" src="/art/live/hero-silver-960.webp" srcset={banners.map(w=>'/art/live/hero-silver-'+w+'.webp '+w+'w').join(', ')} sizes="(min-width: 1160px) 1120px, (min-width: 641px) calc(100vw - 40px), calc(100vw - 24px)" width="960" height="570" alt="" fetchpriority="high" decoding="async"/>
+   <div class="cover-copy">
+    <p class="kicker">mm9527 / PERSONAL BLOG</p>
+    <h1 id="cover-title">逆向工程<br/>与二进制安全</h1>
+    <p>记录 CTF 题解、逆向分析和学习笔记。</p>
+    <div class="cover-actions"><a href="#latest">开始阅读 <span aria-hidden="true">↗</span></a><a href="/about/">关于我 <span aria-hidden="true">→</span></a></div>
+   </div>
+   <a class="credit" href={official}>GINKA · © Frontwing / bushiroad ↗</a>
+   <span class="cover-edition" aria-hidden="true">銀花 / GINKA</span>
   </section>
+  <nav class="quick" aria-label="首页快捷导航">{quick.map(([url,name,en,arrow],i)=><a href={url}><span class="ordinal">0{i+1}</span><span>{name}</span><small>{en}</small><span class="arrow" aria-hidden="true">{arrow}</span></a>)}</nav>
   <div class="home-index">
-   <section class="recent" aria-labelledby="recent-title">
-    <div class="index-heading"><h2 id="recent-title">最新文章</h2><a href="/archives/">文章归档 <span aria-hidden="true">↗</span></a></div>
-    <ArticleIndex items={items.slice(0,2)}/>
+   <section class="recent" id="latest" aria-labelledby="recent-title">
+    <div class="index-heading"><div><p class="kicker">THE JOURNAL</p><h2 id="recent-title"><img src="/art/live/butterfly.png" width="24" height="24" alt=""/>最新文章 <small>{items.length}</small></h2></div><a href="/archives/">全部归档 ↗</a></div>
+    <nav class="topics" aria-label="按主题阅读"><span>按主题探索 · 或搜索全部文章</span>{topics.map(([url,name],i)=><a href={url} aria-current={i===0?'location':undefined}>{name}</a>)}</nav>
+    <ol class="entries">
+    {items.slice(0,site.pageSize).map(({data},i)=><li class:list={{lead:i===0}}>
+     <div class="folio-date" aria-hidden="true">{data.day.slice(5).replace('-',' / ')}<small>{data.day.slice(0,4)}</small></div>
+     <div class="entry">
+      <div class="entry-meta">{i===0&&<strong>最新发布</strong>}{data.categories.join(' / ')}<time datetime={data.day}>{data.day.replaceAll('-','.')}</time></div>
+      <h3><a href={link(data.route)}>{data.title}</a></h3>
+      {data.description&&<p>{data.description}</p>}
+      <div class="entry-bottom"><span>{data.tags.slice(0,3).map(tag=><a href={link('tags/'+key(tag))}># {tag}</a>)}</span><a href={link(data.route)} aria-label={'阅读全文：'+data.title}>阅读全文 →</a></div>
+     </div>
+    </li>)}
+    </ol>
+    <nav class="pager" aria-label="文章分页"><span aria-current="page">1</span><a href="/page/2/" aria-label="第 2 页">2</a><a href="/page/2/" rel="next" aria-label="下一页">→</a></nav>
    </section>
-   <aside aria-label="原作风景与专题">
-    <figure class="island">
-     <picture><source media="(prefers-color-scheme:dark)" srcset="/art/ginka-island-night-small.webp"/>
-     <img src="/art/ginka-island-day-small.webp" width="800" height="450" alt="GINKA 原作中的岛屿与海面" decoding="async"/></picture>
-     <figcaption><span>海岛远景 · GINKA 原作</span><span>© Frontwing / bushiroad</span></figcaption>
-    </figure>
-    <section class="topics" aria-label="常用主题"><h2>按主题查找</h2><nav aria-label="专题"><a href="/tags/android/">Android</a><a href="/tags/ctf/">CTF</a><a href="/tags/reverse/">Reverse</a></nav></section>
+   <aside aria-label="博客介绍">
+    <section class="profile">
+     <p class="kicker">ABOUT THE AUTHOR</p>
+     <img src="/images/avatar.jpg" alt="mm9527 的头像" width="72" height="72" loading="lazy"/>
+     <h2>{site.author}<span>.</span></h2><p>主要学习逆向工程与二进制安全，在这里整理题解和技术笔记。</p>
+     <p class="profile-topics">Reverse · Pwn · CTF</p>
+     <a class="profile-count" href="/archives/"><strong>{items.length}</strong> 篇文章 <span aria-hidden="true">↗</span></a>
+     <a href="https://github.com/Zhouhang9527">在 GitHub 找到我 ↗</a>
+    </section>
+    <figure class="scene-note"><img src="/art/live/story-scene.jpg" alt="GINKA 游戏中的渡轮与海面" width="1000" height="562" loading="lazy" decoding="async"/><figcaption><p class="kicker">SCENE 01 / 帰郷</p><p>渡轮 · 姬之岛</p><a href={official}>游戏官网 ↗</a></figcaption></figure>
+    <a class="archive-link" href="/archives/">查看全部文章 ↗</a>
    </aside>
-   <section class="remaining" aria-label="更多近期文章">
-    <ArticleIndex items={items.slice(2,site.pageSize)}/>
-    <p><a class="more" href="/page/2/">更多文章 <span aria-hidden="true">→</span></a></p>
-   </section>
   </div>
+  <section class="island" id="ginka-scenes" aria-labelledby="island-title">
+   <p class="kicker">GINKA / THE ISLAND</p><h2 id="island-title">关于 GINKA</h2>
+   <div class="island-grid"><figure><img src="/art/live/beach.webp" alt="GINKA 的夏日海边场景" width="1280" height="720" loading="lazy" decoding="async"/><figcaption>姬之岛 / 夏日海边 <span>© Frontwing / bushiroad</span></figcaption></figure>
+   <div><h3>银花、流星与夏日的岛屿</h3><p>银花在夏日祭后失踪。五年后，流星乘渡轮回到姬之岛，与仍是旧时模样的她重逢。</p><p><a href={official}>阅读官方故事介绍 ↗</a></p><figure><img src="/art/live/story-street.jpg" alt="GINKA 游戏中晴天下的岛屿街道" width="577" height="325" loading="lazy" decoding="async"/><figcaption>SCENE 02 / 島の日常</figcaption></figure></div></div>
+  </section>
  </div>
 </Document>

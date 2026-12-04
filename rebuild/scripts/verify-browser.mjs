@@ -38,19 +38,32 @@ try {
    const art=[];
    page.on('request',req=>{if(req.url().startsWith(base+'/art/'))art.push(req.url().split('/').pop());});
    await page.goto(base+'/');
-   const imgHome=page.locator('.island img');
-   assert.ok(await imgHome.evaluate(img=>img.decode().then(()=>img.naturalWidth>=800)));
-   const expected=colorScheme==='dark'?'night':'day';
-   assert.deepEqual(art,['ginka-island-'+expected+'-small.webp']);
-   const first=await page.locator('.recent li a').first().boundingBox();
-   assert.ok(first.y<450,'First article visually buried '+width);
+   const imgHome=page.locator('.cover-art');
+   assert.ok(await imgHome.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
+   const candidates=art.filter(name=>name.startsWith('hero-silver-'));
+   assert.equal(candidates.length,1,'One responsive hero source per viewport');
+   assert.ok(await page.getByRole('heading',{name:/逆向工程.*与二进制安全/}).isVisible());
+   const first=await page.locator('.recent li h3').first().boundingBox();
+   assert.ok(first.y<(width<=640?925:1020),'First article visually buried '+width);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Homepage overflow at '+width);
    if(shots&&[390,1440].includes(width)){
      const prefix=path.join(shots,'implemented-'+width+'-'+colorScheme);
      await page.screenshot({path:prefix+'.jpg',quality:90});
      await page.screenshot({path:prefix+'-full.jpg',fullPage:true,quality:85});
    }
+   await page.getByRole('link',{name:'开始阅读'}).click();
+   assert.equal(new URL(page.url()).hash,'#latest');
+   await page.evaluate(()=>scrollTo(0,0));
+   if(width<=640){
+     const more=page.locator('.mobile-more');
+     await more.locator('summary').press('Enter');
+     assert.ok(await more.getByRole('link',{name:'友链'}).isVisible());
+     await more.locator('summary').press('Enter');
+   }
    assert.equal(await page.locator('main ol > li').count(),10);
-   await page.locator('main ol > li a').first().click();
+   assert.equal(await page.locator('.recent li h3 a').evaluateAll(elements=>new Set(elements.map(a=>a.pathname)).size),10);
+   assert.equal(await page.locator('.pager a[rel=next]').getAttribute('href'),'/page/2/');
+   await page.locator('.recent li h3 a').first().click();
    await page.locator('main article h1').waitFor();
    assert.ok(await page.locator('pre').count(),'Real first article lost code');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Article overflow at '+width);

@@ -1,3 +1,4 @@
+import liveArtwork from '../data/live-artwork.json' with {type:'json'};
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -69,5 +70,15 @@ for(const item of artwork){
   const dir=path.join(outputs.public,'art');
   await fs.mkdir(dir,{recursive:true});
   await fs.writeFile(path.join(dir,item.name),bytes);
+}
+const liveDir=path.resolve('../images/ginka');
+for(const item of liveArtwork){
+ const input=await fs.realpath(path.resolve('..',item.source));
+ if(!contained(liveDir,input)||path.basename(input)!==item.name||!/^[-a-z0-9]+\.(webp|jpg|png)$/.test(item.name))throw new Error('Unexpected live artwork');
+ const bytes=await fs.readFile(input);
+ if(createHash('sha256').update(bytes).digest('hex')!==item.sha256)throw new Error('Live artwork hash differs: '+item.name);
+ const dest=path.join(outputs.public,'art/live',item.name);
+ await fs.mkdir(path.dirname(dest),{recursive:true});
+ await fs.writeFile(dest,bytes);
 }
 console.log('Migrated '+markdown.length+' post sources and '+Object.keys(allowedMedia).length+' reviewed attachments');
