@@ -1,6 +1,6 @@
 ---
 import site from '../../data/site.json';
-const {title,description,canonical=Astro.url.pathname,noindex=false}=Astro.props;
+const {title,description,canonical=Astro.url.pathname,noindex=false,wide=false}=Astro.props;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -13,25 +13,31 @@ const {title,description,canonical=Astro.url.pathname,noindex=false}=Astro.props
 </head>
 <body>
  <a class="skip" href="#main">跳到内容</a>
- <header><a href="/" class="brand">{site.name} <small>{site.author}</small></a>
- <nav aria-label="主要导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/tags/">标签</a><a href="/about/">关于</a></nav></header>
- <main id="main"><slot/></main>
+ <header><a href="/" class="brand" aria-label={site.name+" 首页"}>{site.name}</a>
+ <nav aria-label="主要导航">{[['/','首页'],['/archives/','归档'],['/categories/','分类'],['/tags/','标签'],['/about/','关于']].map(([path,label])=><a href={path} aria-current={canonical===path?'page':undefined}>{label}</a>)}</nav></header>
+ <main id="main" class:list={{"wide":wide}}><slot/></main>
  <footer><a href="/links/">友链</a><a href="https://github.com/Zhouhang9527">GitHub</a></footer>
 </body>
 </html>
 <style is:global>
- :root{color-scheme:light dark;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
- body{margin:0}
- header,main,footer{width:min(100% - 2rem,56rem);margin-inline:auto}
- header,footer{display:flex;align-items:baseline;flex-wrap:wrap;gap:.65rem 1.4rem;padding-block:1rem}
- header{border-bottom:1px solid GrayText;justify-content:space-between}
+ :root{color-scheme:light dark;--canvas:#f8f8f4;--ink:#142d37;--muted:#465f68;--line:#c3d4d8;--accent:#235a74;--serif:"Songti SC",SimSun,Georgia,serif;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+ @media(prefers-color-scheme:dark){:root{--canvas:#111b25;--ink:#e8f0f1;--muted:#acc0ca;--line:#426274;--accent:#a6d3e5}}
+ body{margin:0;background:var(--canvas);color:var(--ink)}
+ header,main,footer{width:min(100% - 2.5rem,56rem);margin-inline:auto}
+ header,footer,.wide{width:min(100% - 2.5rem,70rem)}
+ header,footer{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1.75rem}
+ header{min-height:64px;border-bottom:1px solid var(--line);justify-content:space-between}
+ footer{min-height:64px;border-top:1px solid var(--line);color:var(--muted)}
  nav{display:flex;gap:.5rem 1rem;flex-wrap:wrap}
+ header nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:14px}
+ header nav a:is(:hover,[aria-current]){color:var(--ink);text-decoration:underline;text-underline-offset:.36em}
  main{padding-block:1rem 2rem}
- a{text-underline-offset:.22em}
+ a{color:var(--accent);text-underline-offset:.24em}
+ @media(max-width:500px){header{padding-top:.5rem;gap:0}header nav{width:100%;gap:clamp(.7rem,4.2vw,1.35rem)}}
  a:focus-visible{outline:2px solid Highlight;outline-offset:3px}
  .skip{position:absolute;inset-inline-start:.5rem;top:.5rem;transform:translateY(-150%);background:Canvas;color:CanvasText;padding:.4rem;z-index:2}
  .skip:focus{transform:none}
- .brand{text-decoration:none;font-size:1.25rem;font-weight:700}
+ .brand{text-decoration:none;color:var(--ink);font:700 25px/1 Georgia,serif;letter-spacing:.08em;display:inline-flex;align-items:center;min-height:36px}
  h1,h2,h3{line-height:1.25;overflow-wrap:anywhere}
  time,small{font-size:.86em}
  img,video{display:block;max-width:100%;height:auto}

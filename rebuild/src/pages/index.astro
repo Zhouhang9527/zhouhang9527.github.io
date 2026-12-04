@@ -3,11 +3,32 @@ import Document from '../layouts/Document.astro';
 import ArticleIndex from '../components/ArticleIndex.astro';
 import {posts} from '../lib/content';
 import site from '../../data/site.json';
+import '../styles/home.css';
 const items=await posts();
 ---
-<Document canonical="/">
- <h1>{site.name} · 技术博客</h1>
- <p>{site.description}</p>
- <ArticleIndex items={items.slice(0,site.pageSize)} />
- <p><a href="/page/2/">更多文章</a></p>
+<Document canonical="/" wide>
+ <div class="home">
+  <section class="identity">
+   <div><h1>{site.author}</h1><p>{site.description}</p></div>
+   <a href="/about/">关于我 <span aria-hidden="true">↗</span></a>
+  </section>
+  <div class="home-index">
+   <section class="recent" aria-labelledby="recent-title">
+    <div class="index-heading"><h2 id="recent-title">最新文章</h2><a href="/archives/">文章归档 <span aria-hidden="true">↗</span></a></div>
+    <ArticleIndex items={items.slice(0,2)}/>
+   </section>
+   <aside aria-label="原作风景与专题">
+    <figure class="island">
+     <picture><source media="(prefers-color-scheme:dark)" srcset="/art/ginka-island-night-small.webp"/>
+     <img src="/art/ginka-island-day-small.webp" width="800" height="450" alt="GINKA 原作中的岛屿与海面" decoding="async"/></picture>
+     <figcaption><span>海岛远景 · GINKA 原作</span><span>© Frontwing / bushiroad</span></figcaption>
+    </figure>
+    <section class="topics" aria-label="常用主题"><h2>按主题查找</h2><nav aria-label="专题"><a href="/tags/android/">Android</a><a href="/tags/ctf/">CTF</a><a href="/tags/reverse/">Reverse</a></nav></section>
+   </aside>
+   <section class="remaining" aria-label="更多近期文章">
+    <ArticleIndex items={items.slice(2,site.pageSize)}/>
+    <p><a class="more" href="/page/2/">更多文章 <span aria-hidden="true">→</span></a></p>
+   </section>
+  </div>
+ </div>
 </Document>

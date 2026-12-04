@@ -3,6 +3,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import matter from 'gray-matter';
 import legacy from '../data/legacy.json' with {type:'json'};
+import artwork from '../data/artwork.json' with {type:'json'};
 import allowedMedia from '../data/media.json' with {type:'json'};
 
 const source=path.resolve('../source/_posts');
@@ -52,5 +53,16 @@ for(const asset of ['CNAME','images/avatar.jpg','images/nssctf.ico']){
   await fs.mkdir(path.dirname(dest),{recursive:true});
   await fs.writeFile(dest,bytes);
  }catch(e){if(asset==='CNAME'||e.code!=='ENOENT')throw e;}
+}
+const artDir=path.resolve('artwork');
+for(const item of artwork){
+  if(!/^ginka-island-(day|night)-small\.webp$/.test(item.name))throw new Error('Unexpected artwork');
+  const input=await fs.realpath(path.join(artDir,item.name));
+  if(!contained(artDir,input))throw new Error('Artwork outside the approved directory');
+  const bytes=await fs.readFile(input);
+  if(createHash('sha256').update(bytes).digest('hex')!==item.sha256)throw new Error('Artwork hash differs');
+  const dir=path.join(outputs.public,'art');
+  await fs.mkdir(dir,{recursive:true});
+  await fs.writeFile(path.join(dir,item.name),bytes);
 }
 console.log('Migrated '+markdown.length+' post sources and '+Object.keys(allowedMedia).length+' reviewed attachments');
