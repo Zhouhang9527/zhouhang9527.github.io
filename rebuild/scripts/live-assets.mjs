@@ -7,9 +7,9 @@ const articleAttachment=/^20\d\d\/[^/]+\/[^/]+\/[^/]+\/[^/]+\.(?:png|jpe?g|webp|
 const rootFiles=new Set(['.nojekyll','CNAME','manifest.webmanifest','music.json','sw.js','voice-config-updated.json','voice-config.json']);
 const text=/\.(?:cfg|css|js|json|map|md|svg|txt|webmanifest|xml)$/i;
 
-export async function copyLiveAssets(root,dir){
+export async function copyLiveAssets(root,dir,{exclude=()=>false}={}){
   const list=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8',windowsHide:true}).split('\0');
-  const selected=[...new Set(list.filter(file=>rootFiles.has(file)||publicDirs.test(file)||articleAttachment.test(file)))].sort();
+  const selected=[...new Set(list.filter(file=>!exclude(file)&&(rootFiles.has(file)||publicDirs.test(file)||articleAttachment.test(file))))].sort();
   const canonical=await fs.realpath(root);
   for(const file of selected){
     if(file.split('/').some(part=>!part||part==='..'||part.includes('\\')||(part.startsWith('.')&&file!=='.nojekyll')))throw new Error('Unexpected public file: '+file);

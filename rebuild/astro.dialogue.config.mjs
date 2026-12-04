@@ -4,16 +4,20 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import live from './astro.live.config.mjs';
 import {lookFor} from './src-dialogue/period.mjs';
+import {copyLiveAssets} from './scripts/live-assets.mjs';
 const out=fileURLToPath(new URL('./dist-dialogue/',import.meta.url));
 const pack=process.env.GINKA_DIALOGUE_PACK;
 if(!pack||!path.isAbsolute(pack))throw Error('Set GINKA_DIALOGUE_PACK to an absolute private pack path.');
 export default defineConfig({
  ...live,outDir:out,server:{host:'127.0.0.1'},
- integrations:[...live.integrations,{
+ integrations:[...live.integrations.filter(x=>x.name!=='ginka-live-assets'),{
   name:'ginka-private-dialogue',
   hooks:{
    'astro:config:setup':({injectRoute})=>injectRoute({pattern:'/ginka/',entrypoint:fileURLToPath(new URL('./src-dialogue/Scene.astro',import.meta.url))}),
-   'astro:build:done':async()=>{
+   'astro:build:done':async({logger})=>{
+    const legacyATRI=f=>/^live2d\/ATRI\//i.test(f)||/^js\/(?:ginka-atri(?:-loader)?\.js|live2d-libs\/)/i.test(f)||/^(?:css\/live2d-atri\.css|voice-config(?:-updated)?\.json)$/i.test(f);
+    const assets=await copyLiveAssets(fileURLToPath(new URL('../',import.meta.url)),out,{exclude:legacyATRI});
+    logger.info('Copied '+assets.length+' blog assets without legacy ATRI resources.');
     const dst=path.join(out,'ginka-pack');
     for(const item of ['manifest.json','art','voice'])await fs.cp(path.join(pack,item),path.join(dst,item),{recursive:true});
     for(const name of ['mascot.mjs','mascot.css','scene.mjs','period.mjs','preference.mjs']){

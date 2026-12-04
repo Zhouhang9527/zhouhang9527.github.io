@@ -21,6 +21,7 @@ try{
  page.on('pageerror',e=>error.push(String(e)));
  await page.addInitScript(()=>{const NativeAudio=window.Audio;window.Audio=function(...args){const a=new NativeAudio(...args);window.testAudio=a;return a;};});
  const requests=[];page.on('request',r=>requests.push(new URL(r.url()).pathname));
+ for(const f of ['live2d/ATRI','js/live2d-libs','js/ginka-atri.js','js/ginka-atri-loader.js','css/live2d-atri.css','voice-config.json','voice-config-updated.json'])await assert.rejects(fs.stat(path.join(root,f)));
  await page.goto(url+'/');const portrait=page.locator('[data-ginka-mascot]'),toggle=page.locator('[data-ginka-toggle]'),bubble=page.locator('[data-ginka-bubble]');
  assert.equal(await portrait.isHidden(),true);assert.equal(await bubble.isHidden(),true);
  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
