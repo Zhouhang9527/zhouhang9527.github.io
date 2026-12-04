@@ -51,6 +51,7 @@ export function removeSidebarCover(html){
   .replace(/<img data-sidebar-src="" alt="在线音乐封面"([^>]*)>/,
    (_,attrs)=>'<img alt=""'+attrs.replace(/\s+loading="lazy"/,'')+'>')
   .replace('<span id="music-title">unhappy</span>','<span id="music-title">加载曲目…</span>')
+  .replace('<div id="music-cover">','<div id="music-cover" hidden>')
   .replace('<div class="music-artist">s0rrow / Single</div>','<div class="music-artist"></div>')
     .replace(/(<button id="music-playlist-toggle" [^>]*)(>)(<i[^>]*><\/i>)(<\/button>)/,
   '$1 aria-expanded="false" aria-controls="music-playlist-panel"$2$3$4')
