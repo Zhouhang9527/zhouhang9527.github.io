@@ -1,0 +1,7 @@
+[data-ginka-mascot]{position:fixed;z-index:80;right:12px;bottom:70px;bottom:calc(70px + env(safe-area-inset-bottom));width:148px;min-width:0;height:auto;margin:0;padding:0;border:0;background:transparent;color:inherit;box-shadow:none;outline-offset:1px;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}
+[data-ginka-mascot][hidden]{display:none!important}
+[data-ginka-mascot]:is(:hover,:active){background:transparent;box-shadow:none}
+[data-ginka-mascot] canvas{display:block;width:100%;height:auto;pointer-events:none;image-rendering:auto}
+[data-ginka-mascot]:focus-visible{outline:2px solid #327693;border-radius:6px}
+@media(max-width:700px){[data-ginka-mascot]{width:90px;right:6px;bottom:75px;bottom:calc(75px + env(safe-area-inset-bottom))}}
+@media(max-height:440px){[data-ginka-mascot]{width:76px;bottom:58px;bottom:calc(58px + env(safe-area-inset-bottom))}}
