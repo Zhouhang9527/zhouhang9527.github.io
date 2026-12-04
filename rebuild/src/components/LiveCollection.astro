@@ -1,0 +1,82 @@
+---
+import LivePageCover from './LivePageCover.astro';
+import {link} from '../lib/content';
+import type {CollectionEntry} from 'astro:content';
+import '../styles/live-collection.css';
+type Topic={href:string;label:string;count:number};
+interface Props {
+ kind:'archives'|'tags'|'categories';title:string;items:CollectionEntry<'posts'>[];
+ topics:Topic[];allArchives:boolean;topicIndex:boolean;more?:string;previous?:string;
+}
+const {kind,title,items,topics,allArchives,topicIndex,more,previous}=Astro.props;
+const tags=kind==='tags';
+const grouped=Map.groupBy(items,item=>item.data.day.slice(0,4));
+const label=kind==='archives'?'ARCHIVE / 时间归档':tags?(topicIndex?'TOPICS / 主题索引':'TOPIC / 标签'):(topicIndex?'CATEGORIES / 内容分类':'CATEGORY / 分类');
+---
+<div class="collection">
+ <LivePageCover
+  title={allArchives?'文章归档':title}
+  label={label}
+  subtitle={kind==='archives'?'按时间整理的题解、分析与学习笔记。':topicIndex?'选择一个主题，继续阅读。':'与这个主题相关的文章。'}
+  art={topicIndex&&!tags?{src:'/art/live/story-street.jpg'}:undefined}
+ />
+ <nav class="collection-nav" aria-label="内容索引">
+  <a href="/archives/" aria-current={allArchives?'page':undefined}>全部文章</a>
+  <a href="/tags/" aria-current={topicIndex&&tags?'page':undefined}>{topicIndex?'标签':'按标签浏览'}</a>
+  <a href="/categories/" aria-current={topicIndex&&!tags?'page':undefined}>{topicIndex?'分类':'按分类浏览'}</a>
+  {!topicIndex&&<span>{items.length} 篇 / 本页</span>}
+ </nav>
+ {topicIndex?<>
+  {tags&&<section class="topic-controls" aria-label="筛选标签" hidden data-topic-controls>
+   <label for="topic-query">筛选标签</label><input type="search" id="topic-query" placeholder="输入标签名称…" autocomplete="off" spellcheck="false" aria-controls="topic-grid"/>
+   <button type="button" disabled>清空</button><output aria-live="polite" for="topic-query"></output>
+  </section>}
+  <p class="topic-empty" data-topic-empty hidden>没有匹配的标签，换个关键词或清空筛选试试。</p>
+  <div class="topic-grid" id="topic-grid">
+   {topics.map(({href,label,count})=><a href={href} data-topic-label={label}><span aria-hidden="true" class="topic-symbol">{tags?'#':'/'}</span><h2>{label}</h2><small>{count} 篇文章</small><span aria-hidden="true" class="topic-arrow">↗</span></a>)}
+  </div>
+ </>:<>
+  {allArchives&&<nav class="collection-years" aria-label="按年份跳转">{[...grouped].map(([year,posts])=><a href={'#archive-'+year}>{year}<small>{posts.length} 篇</small></a>)}</nav>}
+  <section class="timeline" aria-label="文章列表">
+   {[...grouped].map(([year,posts])=><section aria-labelledby={'archive-'+year}>
+    <h2 id={'archive-'+year}>{year} <small>YEAR / 年</small></h2>
+    <ol>
+     {posts.map(({data})=><li>
+      <time datetime={data.day}>{data.day.slice(5).replace('-','.')}</time>
+      <div><h3><a href={link(data.route)}>{data.title}</a></h3>{data.description&&<p>{data.description}</p>}</div>
+      <span aria-hidden="true">↗</span>
+     </li>)}
+    </ol>
+   </section>)}
+  </section>
+  {(previous||more)&&<nav class="collection-pagination" aria-label="文章分页">{previous&&<a href={previous} rel="prev">← 上一页</a>}{more&&<a href={more} rel="next">下一页 →</a>}</nav>}
+ </>}
+</div>
+{topicIndex&&tags&&<script>
+ const controls=document.querySelector<HTMLElement>('[data-topic-controls]');
+ const grid=document.getElementById('topic-grid');
+ if(controls&&grid){
+   const search=controls.querySelector('input');
+   const reset=controls.querySelector('button');
+   const status=controls.querySelector('output');
+   const empty=document.querySelector<HTMLElement>('[data-topic-empty]');
+   const normalize=(x:string)=>x.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+   const links=[...grid.querySelectorAll<HTMLAnchorElement>('a[data-topic-label]')].map(el=>({el,name:normalize(el.dataset.topicLabel??'')}));
+   if(search&&reset&&status&&empty){
+     function update(){
+       if(!search||!reset||!status||!empty)return;
+       const query=normalize(search.value);
+       let count=0;
+       for(const {el,name} of links){el.hidden=!name.includes(query);if(!el.hidden)count++;}
+       empty.hidden=count!==0;
+       status.textContent=query?'匹配 '+count+' / '+links.length+' 个标签':'共 '+links.length+' 个标签';
+       reset.disabled=!search.value;
+     }
+     search.addEventListener('input',event=>{if(!(event instanceof InputEvent)||!event.isComposing)update();});
+     search.addEventListener('compositionend',update);
+     reset.addEventListener('click',()=>{search.value='';update();search.focus();});
+     update();
+     controls.hidden=false;
+   }
+ }
+</script>}
