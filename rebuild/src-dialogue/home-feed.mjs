@@ -108,7 +108,8 @@ export function addInnerBackdrop(html,file='',available=new Set()){
  }
  const slot=html.indexOf('>',content.startIndex)+1;
  if(slot<=content.startIndex)throw Error('Missing inner page content root');
- const wall='<div class="journal-cg-wall journal-cg-wall--inner" data-section-art="'+(selected?section:'article')+'" aria-hidden="true">'+image+'</div>';
+ const indexSection=['archives','tags','categories'].includes(section);
+ const wall='<div class="journal-cg-wall journal-cg-wall--inner" data-section-art="'+(selected?section:'article')+'"'+(indexSection?' data-ginka-index':'')+' aria-hidden="true">'+image+'</div>';
  const cuts=[];
  if(art)cuts.push(art);
  const intro=masthead&&DomUtils.getChildren(masthead).find(node=>node.name==='div');
@@ -117,7 +118,8 @@ export function addInnerBackdrop(html,file='',available=new Set()){
  const relatedPrompt=related&&DomUtils.getChildren(related).find(node=>node.name==='h2'&&DomUtils.textContent(node).trim()==='继续阅读');
  if(relatedPrompt)cuts.push(relatedPrompt);
  for(const cut of cuts.sort((a,b)=>b.startIndex-a.startIndex))html=html.slice(0,cut.startIndex)+html.slice(cut.endIndex+1);
- return html.slice(0,slot)+wall+html.slice(slot);
+ const result=html.slice(0,slot)+wall+html.slice(slot);
+ return file==='archives/index.html'?result.replace('aria-label="内容索引"><a href="/archives/">','aria-label="内容索引"><a href="/archives/" aria-current="page">'):result;
 }
 
 export function removeHomeGinkaIntro(html){
