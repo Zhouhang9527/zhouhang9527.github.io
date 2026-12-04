@@ -3,6 +3,7 @@ import {getCollection,render} from 'astro:content';
 import type {CollectionEntry} from 'astro:content';
 import Document from '../layouts/Document.astro';
 import ArticleIndex from '../components/ArticleIndex.astro';
+import ArticleReader from '../components/ArticleReader.astro';
 import {key,link,posts} from '../lib/content';
 import legacy from '../../data/legacy.json';
 import site from '../../data/site.json';
@@ -44,16 +45,12 @@ export async function getStaticPaths(){
 }
 const {route,title,entries,links,more,post,page,list}=Astro.props;
 const item=post??page;
-const Article=item?(await render(item)).Content:null;
+const Standalone=page?(await render(page)).Content:null;
 const i=post?list.findIndex(x=>x.id===post.id):-1;
 ---
-<Document title={item?.data.title??title} description={post?.data.description} canonical={link(route)}>
- {item&&Article?<article class="text">
-  {post&&<p><time datetime={post.data.published}>{post.data.day}</time> · {post.data.categories.map(c=><a href={link('categories/'+key(c))}>{c}</a>)}</p>}
-  <h1>{item.data.title}</h1>
-  <Article/>
-  {post&&<><p>{post.data.tags.map((t,n)=><>{n>0?' · ':''}<a href={link('tags/'+key(t))}>{t}</a></>)}</p>
-  <nav aria-label="相邻文章">{[list[i-1],list[i+1]].filter(Boolean).map(p=><a href={link(p.data.route)}>{p.data.title}</a>)}</nav></>}
+<Document title={item?.data.title??title} description={post?.data.description} canonical={link(route)} wide={Boolean(post)}>
+ {post?<ArticleReader post={post} newer={list[i-1]} older={list[i+1]}/>:page&&Standalone?<article class="text">
+  <h1>{page.data.title}</h1><Standalone/>
  </article>:<><h1>{title}</h1>
  {links.length>0?<ul>{links.map(([href,label])=><li><a href={href}>{label}</a></li>)}</ul>:<ArticleIndex items={entries}/>}
  {more&&<p><a href={more}>下一页</a></p>}

@@ -12,6 +12,7 @@ for(const folder of Object.values(outputs)) await fs.mkdir(folder,{recursive:tru
 const list=value=>Array.isArray(value)?value.map(String):(value==null?[]:[String(value)]);
 const encodePath=value=>value.split('/').map(encodeURIComponent).join('/');
 const contained=(parent,target)=>{const rel=path.relative(parent,target);return !!rel&&!path.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+path.sep);};
+const dimensions=Object.create(null);
 const files=await fs.readdir(source,{withFileTypes:true});
 const markdown=files.filter(f=>f.isFile()&&f.name.endsWith('.md')).map(f=>f.name).sort();
 if(markdown.length!==Object.keys(legacy.posts).length)throw new Error('Source and legacy post counts differ');
@@ -27,7 +28,11 @@ for(const [file,hash] of Object.entries(allowedMedia)){
   if(createHash('sha256').update(bytes).digest('hex')!==hash)throw new Error('Original media bytes changed: '+file);
   await fs.mkdir(path.dirname(output),{recursive:true});
   await fs.writeFile(output,bytes);
+  if(bytes.length>=24&&bytes.toString('ascii',12,16)==='IHDR'){
+    dimensions['/'+record.route+file.slice(split+1)]=[bytes.readUInt32BE(16),bytes.readUInt32BE(20)];
+  }
 }
+await fs.writeFile('.generated/images.json',JSON.stringify(dimensions));
 for(const f of markdown){
   const stem=f.slice(0,-3), dates=legacy.posts[stem];
   if(!dates||!dates.published||!dates.updated)throw new Error('Missing historical entry: '+stem);

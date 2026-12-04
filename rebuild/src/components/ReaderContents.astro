@@ -1,0 +1,6 @@
+---
+interface Props {headings: {depth:number;slug:string;text:string}[]}
+const {headings}=Astro.props;
+const min=Math.min(...headings.map(h=>h.depth));
+---
+<nav aria-label="文章目录"><ol>{headings.map(h=><li style={'--indent:'+Math.min(3,h.depth-min)}><a href={'#'+encodeURIComponent(h.slug)}>{h.text}</a></li>)}</ol></nav>

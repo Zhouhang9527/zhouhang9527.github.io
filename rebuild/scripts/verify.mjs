@@ -3,11 +3,19 @@ import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import legacy from '../data/legacy.json' with {type:'json'};
 import artwork from '../data/artwork.json' with {type:'json'};
+import anchors from '../data/anchors.json' with {type:'json'};
 import media from '../data/media.json' with {type:'json'};
 const read=path=>fs.readFile('dist/'+path);
 for(const route of [...legacy.routes,'','about/','links/']){
  const page=await read(route+'index.html');
  assert.ok(page.includes('<main'),route);
+}
+for(const [route,headings] of Object.entries(anchors)){
+ const markup=(await read(route+'index.html')).toString();
+ for(const heading of headings){
+  const safe=heading.id.replaceAll('&','&amp;').replaceAll('"','&quot;');
+  assert.ok(markup.includes('id="'+safe+'"'),route+'#'+heading.id);
+ }
 }
 for(const [file,sha] of Object.entries(media)){
  const slash=file.indexOf('/'), route=legacy.posts[file.slice(0,slash)].route;
