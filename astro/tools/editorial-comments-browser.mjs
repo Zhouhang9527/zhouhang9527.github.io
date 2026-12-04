@@ -6,6 +6,9 @@ const base=process.env.EDITORIAL_TEST_URL || 'http://127.0.0.1:4357';
 const origin=new URL(base).origin;
 const folder=process.env.EDITORIAL_TEST_SHOTS || 'artifacts';
 const provider='https://giscus.app';
+const localDay=process.env.EDITORIAL_TEST_LOCAL_GISCUS_DAY==='1'
+ ? await fs.readFile(new URL('../../source/css/giscus-day.css',import.meta.url))
+ : null;
 const launch={headless:true,executablePath:process.env.EDITORIAL_TEST_CHROME,args:['--mute-audio','--disable-background-networking']};
 const browser=await chromium.launch(launch);
 await fs.mkdir(folder,{recursive:true});
@@ -117,6 +120,9 @@ try {
  if(process.env.EDITORIAL_TEST_GISCUS_LIVE==='1'){
   for(const width of [390,1440]){
    const live=await browser.newPage({viewport:{width,height:900},colorScheme:'light',reducedMotion:'reduce'});
+   if(localDay) await live.route('https://cdn.jsdelivr.net/**/giscus-day.css',route=>route.fulfill({
+    contentType:'text/css; charset=utf-8',headers:{'access-control-allow-origin':'*'},body:localDay,
+   }));
    await live.goto(base+'/about/');
    const toggle=live.locator('[data-theme-cycle]');
    const ready=live.waitForResponse(r=>r.ok()&&r.url().startsWith(provider+'/api/discussions'),{timeout:20000});
@@ -131,14 +137,53 @@ try {
    const target=new URL(await widget.getAttribute('src'));
    assert.equal(target.origin,provider);
    assert.equal(target.searchParams.get('term'),'about/');
-   await widget.scrollIntoViewIfNeeded();
-   await live.screenshot({path:folder+'/live-'+width+'-night.jpg',type:'jpeg',quality:88});
-   const stylesheet=filename=>widget.contentFrame().locator('link[rel=stylesheet][href$="/'+filename+'"]');
+   const iframe=widget.contentFrame();
+   const transcript=iframe.locator('.gsc-comments:has(.gsc-comment)');
+   const stylesheet=filename=>iframe.locator('link[rel=stylesheet][href$="/'+filename+'"]');
    await stylesheet('giscus-moonlit.css').waitFor({state:'attached'});
+   await transcript.waitFor();
+   await live.waitForFunction(()=>document.querySelector('iframe.giscus-frame')?.getBoundingClientRect().height>=380);
+   await widget.evaluate(el=>el.scrollIntoView({block:'start'}));
+   await live.screenshot({path:folder+'/live-'+width+'-night.jpg',type:'jpeg',quality:88});
    await toggle.click();
    await stylesheet('giscus-day.css').waitFor({state:'attached'});
    await stylesheet('giscus-moonlit.css').waitFor({state:'detached'});
-   assert.equal(await live.locator('iframe.giscus-frame').count(),1);
+   assert.equal(await widget.count(),1);
+   if(localDay || process.env.EDITORIAL_TEST_GISCUS_PAPER==='1') {
+    const paper=await transcript.evaluate(async list=>{
+     const main=list.closest('main');
+     const composer=main.querySelector('.gsc-comment-box');
+     const login=composer.querySelector('a[href^="/api/oauth/authorize"]');
+     getComputedStyle(login).color; await Promise.allSettled(login.getAnimations().map(a=>a.finished)); const loginStyle=getComputedStyle(login);
+     const entry=list.querySelector('.gsc-comment-content');
+     const header=list.querySelector('.gsc-comment-author .link-primary');
+     const luminance=color=>{
+      const channels=color.match(/[0-9.]+/g).slice(0,3).map(Number).map(v=>v/255)
+       .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+     };
+     const contrast=(fg,bg)=>{
+      const values=[luminance(fg),luminance(bg)].sort((a,b)=>b-a);
+      return (values[0]+.05)/(values[1]+.05);
+     };
+     const listBg=getComputedStyle(list).backgroundColor;
+     const boxBg=getComputedStyle(composer).backgroundColor;
+     return {listBg,boxBg,entry:contrast(getComputedStyle(entry).color,listBg),
+      author:contrast(getComputedStyle(header).color,listBg),
+      heading:contrast(getComputedStyle(list,'::before').color,listBg),
+      composer:contrast(getComputedStyle(composer).color,boxBg),
+      login:contrast(loginStyle.color,loginStyle.backgroundColor),
+      loginColors:[loginStyle.color,loginStyle.backgroundColor], nativeLogin:login.target==='_top',
+      fits:list.scrollWidth<=list.clientWidth+1 && composer.scrollWidth<=composer.clientWidth+1};
+    });
+    assert.equal(paper.listBg,'rgb(255, 254, 250)');
+    assert.equal(paper.boxBg,paper.listBg);
+    assert.equal(paper.fits,true);
+    assert.equal(paper.nativeLogin,true);
+    assert.ok([paper.entry,paper.author,paper.heading,paper.composer,paper.login].every(v=>v>=4.5),JSON.stringify(paper));
+    console.log('Day theme contrast:',paper);
+   }
+   await widget.evaluate(el=>el.scrollIntoView({block:'start'}));
    await live.screenshot({path:folder+'/live-'+width+'-day.jpg',type:'jpeg',quality:88});
    await live.close();
    console.log('Live read-only about/ discussion and both themes at '+width);
