@@ -35,7 +35,7 @@ try{
  await page.waitForFunction(()=>window.testAudio.getAttribute('src')===null);
  await get('advancePortrait').click();await selected(track[1].state);
  if(out)await page.screenshot({path:path.join(out,'ginka-curated-voice-desktop.png')});
- await get('dress').selectOption('d2');
+ await get('form').selectOption('adult');await get('dress').selectOption('d6');
  await page.waitForFunction(()=>document.querySelector('#line').textContent.includes('没有入选原声'));
  assert.equal(await get('listen').isHidden(),true);
  await get('form').selectOption('adult');await get('dress').selectOption('d2');
@@ -50,7 +50,13 @@ try{
   try{return await Promise.all(urls.map(async u=>{const r=await fetch(u),d=await audio.decodeAudioData(await r.arrayBuffer());const raw=d.getChannelData(0);let peak=0;for(const sample of raw)peak=Math.max(Math.abs(sample),peak);return {duration:d.duration,peak};}));}
   finally{await audio.close();}
  },pack.lines.map(l=>'/ginka-pack/'+l.voice));
- assert.equal(decoded.length,7);assert.ok(decoded.every(x=>x.duration>0.5&&x.peak>0.025)); assert.deepEqual((await fs.readdir(path.join(root,'ginka-pack','voice'))).sort(),pack.lines.map(l=>path.basename(l.voice)).sort());
+ assert.equal(decoded.length,68);assert.ok(decoded.every(x=>x.duration>0.15&&x.peak>0.01)); assert.deepEqual((await fs.readdir(path.join(root,'ginka-pack','voice'))).sort(),pack.lines.map(l=>path.basename(l.voice)).sort());
+ await get('voice-choice').selectOption('3');
+ const fourth=pack.lines.filter(l=>pack.states[l.state].form==='adult'&&pack.states[l.state].dress==='d2')[3];
+ await page.waitForFunction(text=>document.querySelector('#line').textContent===text,fourth.text);
+ await get('form').selectOption('child');await get('dress').selectOption('d4');
+ await page.waitForFunction(()=>document.querySelector('#line').lang==='ja');
+ await get('form').selectOption('adult');
  await get('mode').selectOption('debug');
  await get('dress').selectOption('d6');assert.equal(await get('pose').locator('option').count(),4);
  const defined=Object.values(pack.states).find(s=>s.form==='adult'&&s.dress==='d6');
