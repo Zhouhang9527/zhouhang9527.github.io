@@ -1,0 +1,61 @@
+---
+import {getCollection,render} from 'astro:content';
+import type {CollectionEntry} from 'astro:content';
+import Document from '../layouts/Document.astro';
+import ArticleIndex from '../components/ArticleIndex.astro';
+import {key,link,posts} from '../lib/content';
+import legacy from '../../data/legacy.json';
+import site from '../../data/site.json';
+
+export async function getStaticPaths(){
+  const list=await posts(), extra=await getCollection('pages');
+  const index=new Map(list.map(p=>[p.data.route,p]));
+  const sectionNames:Record<string,string>={archives:'归档',categories:'分类',tags:'标签'};
+  return [...legacy.routes,...extra.map(x=>x.id+'/')].map(route=>{
+    const segments=route.split('/').filter(Boolean);
+    const [root,value,month]=segments;
+    const special=extra.find(x=>x.id===root);
+    const match=index.get(route);
+    let title=sectionNames[root]??'文章';
+    let entries=list, links: Array<[string,string]>=[], more:string|undefined;
+    const extract=(p:CollectionEntry<'posts'>)=>root==='tags'?p.data.tags:p.data.categories;
+    if(root==='archives'&&value){
+      const period=month?value+'-'+month:value;
+      title=period+' · 归档';
+      entries=list.filter(p=>p.data.day.startsWith(period));
+    }
+    if((root==='tags'||root==='categories')&&!value){
+      const names=new Map<string,string>();
+      for(const p of list)for(const name of extract(p))names.set(key(name),name);
+      links=[...names].sort((a,b)=>a[1].localeCompare(b[1])).map(([slug,name])=>[link(root+'/'+slug),name]);
+      entries=[];
+    }else if((root==='tags'||root==='categories')&&value){
+      const hits=list.filter(p=>extract(p).some(name=>key(name)===value));
+      title=hits.flatMap(extract).find(name=>key(name)===value)??value;
+      const page=Number(segments[3]??1);
+      const first=(page-1)*site.pageSize;
+      entries=hits.slice(first,first+site.pageSize);
+      if(page===1&&hits.length>site.pageSize)more=link(root+'/'+value+'/page/2');
+    }else if(root==='page'){
+      entries=list.slice(site.pageSize);
+    }
+    return {params:{path:segments.join('/')},props:{route,title,entries,links,more,post:match,page:special,list}};
+  });
+}
+const {route,title,entries,links,more,post,page,list}=Astro.props;
+const item=post??page;
+const Article=item?(await render(item)).Content:null;
+const i=post?list.findIndex(x=>x.id===post.id):-1;
+---
+<Document title={item?.data.title??title} description={post?.data.description} canonical={link(route)}>
+ {item&&Article?<article class="text">
+  {post&&<p><time datetime={post.data.published}>{post.data.day}</time> · {post.data.categories.map(c=><a href={link('categories/'+key(c))}>{c}</a>)}</p>}
+  <h1>{item.data.title}</h1>
+  <Article/>
+  {post&&<><p>{post.data.tags.map((t,n)=><>{n>0?' · ':''}<a href={link('tags/'+key(t))}>{t}</a></>)}</p>
+  <nav aria-label="相邻文章">{[list[i-1],list[i+1]].filter(Boolean).map(p=><a href={link(p.data.route)}>{p.data.title}</a>)}</nav></>}
+ </article>:<><h1>{title}</h1>
+ {links.length>0?<ul>{links.map(([href,label])=><li><a href={href}>{label}</a></li>)}</ul>:<ArticleIndex items={entries}/>}
+ {more&&<p><a href={more}>下一页</a></p>}
+ </>}
+</Document>

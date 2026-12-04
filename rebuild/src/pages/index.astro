@@ -1,0 +1,13 @@
+---
+import Document from '../layouts/Document.astro';
+import ArticleIndex from '../components/ArticleIndex.astro';
+import {posts} from '../lib/content';
+import site from '../../data/site.json';
+const items=await posts();
+---
+<Document canonical="/">
+ <h1>{site.name} · 技术博客</h1>
+ <p>{site.description}</p>
+ <ArticleIndex items={items.slice(0,site.pageSize)} />
+ <p><a href="/page/2/">更多文章</a></p>
+</Document>

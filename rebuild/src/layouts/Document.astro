@@ -1,0 +1,43 @@
+---
+import site from '../../data/site.json';
+const {title,description,canonical=Astro.url.pathname,noindex=false}=Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8"/>
+ <meta name="viewport" content="width=device-width,initial-scale=1"/>
+ <title>{title ? title+' · '+site.name : site.name+' · '+site.author}</title>
+ <meta name="description" content={description??site.description}/>
+ {noindex?<meta name="robots" content="noindex"/>:<link rel="canonical" href={new URL(canonical,site.url)}/>}
+</head>
+<body>
+ <a class="skip" href="#main">跳到内容</a>
+ <header><a href="/" class="brand">{site.name} <small>{site.author}</small></a>
+ <nav aria-label="主要导航"><a href="/">首页</a><a href="/archives/">归档</a><a href="/categories/">分类</a><a href="/tags/">标签</a><a href="/about/">关于</a></nav></header>
+ <main id="main"><slot/></main>
+ <footer><a href="/links/">友链</a><a href="https://github.com/Zhouhang9527">GitHub</a></footer>
+</body>
+</html>
+<style is:global>
+ :root{color-scheme:light dark;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+ body{margin:0}
+ header,main,footer{width:min(100% - 2rem,56rem);margin-inline:auto}
+ header,footer{display:flex;align-items:baseline;flex-wrap:wrap;gap:.65rem 1.4rem;padding-block:1rem}
+ header{border-bottom:1px solid GrayText;justify-content:space-between}
+ nav{display:flex;gap:.5rem 1rem;flex-wrap:wrap}
+ main{padding-block:1rem 2rem}
+ a{text-underline-offset:.22em}
+ a:focus-visible{outline:2px solid Highlight;outline-offset:3px}
+ .skip{position:absolute;inset-inline-start:.5rem;top:.5rem;transform:translateY(-150%);background:Canvas;color:CanvasText;padding:.4rem;z-index:2}
+ .skip:focus{transform:none}
+ .brand{text-decoration:none;font-size:1.25rem;font-weight:700}
+ h1,h2,h3{line-height:1.25;overflow-wrap:anywhere}
+ time,small{font-size:.86em}
+ img,video{display:block;max-width:100%;height:auto}
+ .text{max-width:78ch;overflow-wrap:anywhere;word-break:normal}
+ pre,table{max-width:100%;overflow:auto}
+ table{display:block}
+ pre{padding:1em}
+ a{overflow-wrap:anywhere}
+</style>
