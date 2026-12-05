@@ -569,12 +569,14 @@
     persistPlaybackState.lastSavedSecond = -1;
   
     let restoreMetadata = null;
+    let playbackRevision = 0;
     function loadMusic(index, options) {
       const opt = options || {};
       const normalized = normalizeIndex(index);
       const music = musicList[normalized];
       if (!music) return;
   
+      ++playbackRevision;
       if (restoreMetadata) {
         audio.removeEventListener('loadedmetadata', restoreMetadata);
         restoreMetadata = null;
@@ -699,6 +701,7 @@
     }
   
     function pausePlayback(reason) {
+      ++playbackRevision;
       playbackWanted = false;
       audio.pause();
       updatePlayIcon(false);
@@ -1050,10 +1053,12 @@
         if (onlineRetryForTrack !== trackKey) {
           onlineRetryForTrack = trackKey;
           setRefreshLoading(true);
+          const retryRevision = playbackRevision;
           const refreshed = await refreshOnlineTrackUrl(failedTrack);
           setRefreshLoading(false);
-          const stillCurrent = currentSource === 'online' && getCurrentTrack() && getCurrentTrack().id === failedTrack.id;
-          if (refreshed && stillCurrent) {
+          if (retryRevision !== playbackRevision || !playbackWanted ||
+              currentSource !== 'online' || getCurrentTrack() !== failedTrack) return;
+          if (refreshed) {
             failedTrack.src = refreshed;
             loadMusic(currentMusicIndex, { keepTime: false });
             setLoadingIcon();

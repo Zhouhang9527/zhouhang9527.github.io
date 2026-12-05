@@ -141,3 +141,45 @@ export async function verifyMusicRestoreIsolation(browser,origin){
   assert.deepEqual(actual,{time:0,volume:0,paused:true},'a newly selected track must not inherit a pending seek; saved mute must survive');
  }finally{releaseA();await page.close();}
 }
+
+export async function verifyStaleMusicRetry(browser,origin){
+ const page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
+ let entered,release;
+ const held=new Promise(r=>release=r);
+ const waiting=new Promise(r=>entered=r);
+ try{
+  const api='https://meting.mm9527.top/api', wave=silentWave(28);
+  const tracks=['audit-a','audit-b','audit-c'].map(id=>({id,name:id,url:api+'?type=url&id='+id}));
+  await page.route('**/*',async r=>{
+   const url=new URL(r.request().url());
+   if(url.origin===origin)return r.continue();
+   if(url.origin!=='https://meting.mm9527.top'||url.pathname!=='/api')return r.abort();
+   const headers={'access-control-allow-origin':'*'};
+   if(url.searchParams.get('type')==='playlist')return r.fulfill({headers,json:tracks});
+   if(url.searchParams.get('type')==='url'){
+    if(url.searchParams.get('id')==='audit-a'&&r.request().resourceType()==='fetch'){
+     entered();await held;return r.fulfill({headers,status:503,body:'fixture unavailable'});
+    }
+    return r.fulfill({headers,body:wave,contentType:'audio/wav'});
+   }
+   return r.abort();
+  });
+  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+  if(await page.locator('[data-ginka-widget]').count()){
+   await page.waitForTimeout(1650);
+   await page.mouse.move(1,210);
+  }else await page.locator('.sidebar-toggle').click();
+  await page.locator('#music-toggle').click();
+  await page.waitForFunction(()=>document.querySelector('#bg-music')?.currentTime>.1);
+  await page.locator('#bg-music').dispatchEvent('error');
+  let timeout;
+  try{await Promise.race([waiting,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Track A did not enter URL recovery')),5000);})]);}
+  finally{clearTimeout(timeout);}
+  await page.locator('#music-next').click();
+  await page.waitForFunction(()=>document.querySelector('#bg-music')?.src.includes('audit-b'));
+  const retry=page.waitForResponse(r=>r.status()===503&&r.url().includes('audit-a'));
+  release();await (await retry).finished();
+  await page.waitForFunction(()=>{const a=document.querySelector('#bg-music');return a?.currentTime>.35;});
+  assert.match(await page.locator('#bg-music').getAttribute('src'),/audit-b/, 'failed recovery for A must not skip the selected track B');
+ }finally{release();await page.close();}
+}
