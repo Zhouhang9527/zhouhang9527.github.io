@@ -21,7 +21,7 @@ def stage(built, target, revision):
         if relative.endswith(('.mjs','.html')):
             text = src.read_text(encoding='utf8')
             # Publish modules with the broadly supported .js MIME type, retaining type=module.
-            text = re.sub(r'((?:/ginka/|\./)[a-z-]+)\.mjs(?=["\x27])',r'\1.js',text)
+            text = re.sub(r'((?:/ginka/|\./)[a-z-]+)\.mjs(?=[?"\x27])',r'\1.js',text)
             dst.write_text(text, encoding='utf8', newline='\n')
         else:
             shutil.copyfile(src, dst)
@@ -49,12 +49,20 @@ def stage(built, target, revision):
             raise ValueError(f'Unexpected developer-preview link: {rel}')
     widget = {'mascot.css', 'mascot.mjs', 'scene.mjs', 'sidebar-edge.mjs',
               'period.mjs', 'preference.mjs', 'music-surface.mjs'}
-    profiles = ['ginka/mascot.json'] + [f'ginka/portraits/child-main-d{i}.json' for i in range(1, 5)]
+    public_dresses = {'child': ('d1', 'd2', 'd3', 'd4'), 'adult': ('d1', 'd2')}
+    profiles = {'ginka/mascot.json': ('child', 'd1')}
+    profiles.update({f'ginka/portraits/{form}-main-{dress}.json': (form, dress)
+                     for form, dresses in public_dresses.items() for dress in dresses})
+    voices_by_form = {form: set() for form in public_dresses}
     downloads = set()
-    for rel in profiles:
+    for rel, (form, dress) in profiles.items():
         data = json.loads((built / rel).read_text(encoding='utf8'))
-        if data['profile']['form'] != 'child' or data['profile']['period'] != 'main':
+        if data['profile'] != {'form': form, 'period': 'main', 'dress': dress}:
             raise ValueError(f'Profile is not in the public widget wardrobe: {rel}')
+        data['wardrobe'] = [item for item in data['wardrobe'] if item['dress'] in public_dresses[form]]
+        for shown in [data['idle'], *(line['visual'] for line in data['lines'])]:
+            if shown.get('form') != form or shown.get('dress') != dress:
+                raise ValueError(f'Mismatched pose in public profile: {rel}')
         for layer in data['layers'].values():
             resource = layer['url']
             if not re.fullmatch(r'art/[a-z0-9-]+\.png', resource):
@@ -66,9 +74,12 @@ def stage(built, target, revision):
             if not re.fullmatch(r'voice/clip-\d+\.ogg', resource):
                 raise ValueError('Unexpected audio reference')
             downloads.add(resource)
+            voices_by_form[form].add(resource)
         p = target / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf8', newline='\n')
+    if voices_by_form['child'] & voices_by_form['adult']:
+        raise ValueError('A published voice clip was assigned to both character forms')
     backdrops = {f'ginka/backdrops/{name}-{width}.webp' for name, large in
                  [('archive-ferry',1600),('category-waterfall',1600),('tag-windchime',1280),
                   ('links-town',1600),('about-summer',1280)] for width in (960,large)}
