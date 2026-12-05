@@ -2,7 +2,23 @@
 
 逆向工程与二进制安全学习笔记，保留 GINKA 的插画与安静的阅读风格。
 
-## 本地使用
+## 从这里开始
+
+线上博客：[www.mm9527.top](https://www.mm9527.top/) · [核对线上版本](https://www.mm9527.top/site-version.json)
+
+| 分支 | 用途 |
+| --- | --- |
+| `main` | 仓库默认入口，保留旧版静态站与维护记录；不是当前 Pages 发布源 |
+| [`dot/ginka-dialogue`](https://github.com/Zhouhang9527/zhouhang9527.github.io/tree/dot/ginka-dialogue/rebuild) | 当前博客前端源码。使用 Astro，在 [`rebuild/`](https://github.com/Zhouhang9527/zhouhang9527.github.io/blob/dot/ginka-dialogue/rebuild/README.md) 开发与构建 |
+| [`dot/vps-backend`](https://github.com/Zhouhang9527/zhouhang9527.github.io/tree/dot/vps-backend/vps) | Node + SQLite 后台，[部署与验收说明](https://github.com/Zhouhang9527/zhouhang9527.github.io/blob/dot/vps-backend/vps/README.md)。未替代线上 Pages |
+| [`gh-pages`](https://github.com/Zhouhang9527/zhouhang9527.github.io/tree/gh-pages) | 线上发布产物，GitHub Pages 读取该分支根目录；不在这里开发 |
+| `media/ginka-voice-v1` | 线上角色语音依赖的资源分支，不与应用代码合并 |
+
+其余分支保留为旧版、实验、备份或未合并工作，不作为当前开发入口。已发布的 Astro 源码提交可通过线上 `site-version.json` 的 `source` 字段定位。
+
+## 旧版静态站：本地使用
+
+以下为仓库根目录旧版 Python 静态站的命令。要修改当前线上博客的前端，请使用上面的 Astro 构建说明。
 
 需要 Node 22+ 和 Python 3.10+。日常构建不需要第三方 Python 依赖。
 
@@ -73,14 +89,11 @@ Windows 可设置 `$env:GINKA_BROWSER_CHANNEL="chrome"` 使用已安装的 Chrom
 不会额外发送到外部服务。PJAX 切换耗时单独记录，INP 在有可测量交互后才有值。
 本地资源量是测试环境观测，不能替代真实访客的体验指标。
 
-## 发布
+## 当前发布流程
 
-GitHub Pages 现有来源是 `main` 分支根目录，自定义域名保存在 `CNAME`。
-发布前构建并完成检查，然后提交源文件、生成页面和资源，推送到该分支。
-`.nojekyll` 让 Pages 直接发布预生成文件，不再二次处理文章代码。
-发布后核对 Pages 构建提交和线上 `site-version.json`，再检查首页、文章与搜索。
-若启用了 CDN 页面缓存，Pages 完成后运行 `npm run deploy:purge` 刷新本站页面地址。
-该步骤从本地环境读取现有 Cloudflare 凭据，先核对域名，只刷新博客页面与索引，凭据不写入仓库。
+先在前端开发分支构建并验收，确认发布后才把构建产物发布到 `gh-pages`，保留 `CNAME` 和 `.nojekyll`。
+发布后核对 Pages 构建提交和线上 `site-version.json`，再检查首页、文章和搜索。
+如需 VPS 验收，请走后台分支的预览流程，不要以合并代码或修改仓库文档代替正式发布，也不要提交服务器凭据。
 
 Cloudflare 的 Rocket Loader 会改变脚本执行时机。构建器按照
 [官方说明](https://developers.cloudflare.com/speed/optimization/content/rocket-loader/ignore-javascripts/)
