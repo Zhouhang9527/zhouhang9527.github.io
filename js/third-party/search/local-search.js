@@ -70,7 +70,7 @@ function initGinkaSearch() {
         title.append(highlight(entry.title, words)); item.appendChild(title);
         const meta = document.createElement('p'); meta.className = 'journal-search-meta';
         meta.textContent = [entry.date, entry.tags].filter(Boolean).join(' · '); item.appendChild(meta);
-        for (const snippet of snippets) {
+        for (const snippet of snippets.slice(0, 1)) {
           const link = document.createElement('a'); link.href = destination.href;
           const paragraph = document.createElement('p'); paragraph.className = 'search-result';
           paragraph.append(snippet.prefix, highlight(snippet.text, words), snippet.suffix);
