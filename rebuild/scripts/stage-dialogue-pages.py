@@ -1,5 +1,6 @@
 """Stage checked blog output into a clean Pages checkout without publishing the preview pack."""
 import argparse
+import base64
 import hashlib
 import json
 import re
@@ -49,9 +50,20 @@ def stage(built, target, revision, voice_release=None, voice_export=None):
     new_index = json.loads((built / 'article-index.json').read_text(encoding='utf8'))
     if {row['url'] for row in old_index} != {row['url'] for row in new_index}:
         raise ValueError('Article URL set changed')
+    integrity_assets = set()
     for rel in sorted(html):
         old = (target / rel).read_text(encoding='utf8')
         new = (built / rel).read_text(encoding='utf8')
+        for tag in re.findall(r'<script\b[^>]*\bintegrity="sha256-[^"]+"[^>]*>', new):
+            url = re.search(r'\bsrc="/(vendor/[\w@/.-]+)"', tag)
+            if not url:
+                continue
+            asset = url[1]
+            expected = re.search(r'\bintegrity="sha256-([^"]+)"', tag)[1]
+            actual = base64.b64encode(hashlib.sha256((built / asset).read_bytes()).digest()).decode()
+            if actual != expected:
+                raise ValueError(f'Integrity mismatch for {asset}')
+            integrity_assets.add(asset)
         pattern = r'<script[^>]*data-name="giscus"[^>]*>(.*?)</script>'
         conf = re.search(pattern, old, re.S), re.search(pattern, new, re.S)
         if conf[0] and (not conf[1] or json.loads(conf[0][1]) != json.loads(conf[1][1])):
@@ -109,8 +121,9 @@ def stage(built, target, revision, voice_release=None, voice_export=None):
     backdrops = {f'ginka/backdrops/{name}-{width}.webp' for name, large in
                  [('archive-ferry',1600),('category-waterfall',1600),('tag-windchime',1280),
                   ('links-town',1600),('about-summer',1280)] for width in (960,large)}
-    for rel in sorted(html | {'js/ginka-music.js', 'article-index.json', 'search.xml',
-                      'css/ginka-runtime.css', 'css/ginka-custom.css', 'css/main.css'} |
+    for rel in sorted(html | integrity_assets | {'js/ginka-music.js', 'article-index.json', 'search.xml',
+                      'css/ginka-runtime.css', 'css/ginka-custom.css', 'css/main.css',
+                      'js/third-party/search/local-search.js'} |
                       {f'ginka/{name}' for name in widget} | backdrops |
                       {f'ginka-pack/{resource}' for resource in downloads
                        if not voice_revision or not resource.startswith('voice/')}):

@@ -74,7 +74,11 @@ export async function verifyMusic(browser,origin){
   });
   await page.goto(origin+'/');
   const drawer=page.locator('.sidebar-toggle');
-  await drawer.click();
+  if(await page.locator('[data-ginka-widget]').count()){
+   await page.waitForTimeout(1650); // Let the desktop welcome drawer finish.
+   await page.mouse.move(1,210);
+   await page.waitForFunction(()=>document.querySelector('.sidebar-toggle')?.getAttribute('aria-expanded')==='true');
+  }else await drawer.click();
   const sound=page.locator('#bg-music');
   assert.equal(await sound.evaluate(a=>a.paused),true);
   await page.locator('#music-toggle').click();

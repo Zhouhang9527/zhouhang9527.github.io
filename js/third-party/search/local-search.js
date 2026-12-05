@@ -12,6 +12,8 @@ function initGinkaSearch() {
   let opener = null;
   let debounce = 0;
   let composing = false;
+  let skipInputValue = null;
+  let renderedQuery = null;
 
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
@@ -38,8 +40,9 @@ function initGinkaSearch() {
   }
 
   function render() {
-    if (!search.isfetched) return;
+    if (!search.isfetched || composing) return;
     const query = input.value.trim().toLowerCase();
+    renderedQuery = query;
     if (!query) {
       status.textContent = '输入关键词，搜索全部文章。支持 Ctrl / ⌘ K 快速打开。';
       results.replaceChildren();
@@ -135,7 +138,10 @@ function initGinkaSearch() {
     clearTimeout(debounce);
     NexT.utils.setGutter('0');
     document.body.classList.remove('search-active');
-    if (restoreFocus && opener?.isConnected) opener.focus({ preventScroll: true });
+    if (restoreFocus && opener?.isConnected) {
+      const target = opener.getClientRects().length ? opener : opener.closest('.journal-mobile-menu')?.querySelector('summary');
+      target?.focus({ preventScroll: true });
+    }
   }
 
   document.addEventListener('click', event => {
@@ -143,18 +149,50 @@ function initGinkaSearch() {
     if (trigger) { event.preventDefault(); open(trigger); }
     if (event.target === overlay || event.target.closest('.popup-btn-close')) close();
   });
-  input.addEventListener('compositionstart', () => { composing = true; });
-  input.addEventListener('compositionend', () => { composing = false; render(); });
-  input.addEventListener('input', () => {
+  input.addEventListener('compositionstart', () => {
     clearTimeout(debounce);
-    if (!composing) debounce = setTimeout(render, 100);
+    composing = true;
+    skipInputValue = null;
+  });
+  input.addEventListener('compositionend', () => {
+    composing = false;
+    skipInputValue = input.value;
+    render();
+  });
+  input.addEventListener('input', event => {
+    clearTimeout(debounce);
+    if (!composing && !event.isComposing && input.value !== skipInputValue) debounce = setTimeout(render, 100);
+    skipInputValue = null;
   });
   document.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    if (event.defaultPrevented || composing || event.isComposing) return;
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+      const target = event.target;
+      if (target instanceof Element && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
       event.preventDefault(); open(); return;
     }
     if (!document.body.classList.contains('search-active')) return;
     if (event.key === 'Escape') { event.preventDefault(); close(); }
+    if (!event.altKey && !event.ctrlKey && !event.metaKey) {
+      const active = document.activeElement;
+      if (active === input && (event.key === 'ArrowDown' || event.key === 'Enter') && renderedQuery !== input.value.trim().toLowerCase()) {
+        clearTimeout(debounce);
+        render();
+      }
+      const titles = [...results.querySelectorAll('.search-result-title')];
+      const index = titles.indexOf(active);
+      if (active === input || index >= 0) {
+        if (titles.length && (event.key === 'ArrowDown' || (event.key === 'ArrowUp' && index >= 0))) {
+          event.preventDefault();
+          const next = event.key === 'ArrowDown' ? titles[Math.min(index+1,titles.length-1)] :
+            index === 0 ? input : titles[index-1];
+          next.focus();
+        } else if (event.key === 'Enter' && active === input && !results.matches('[aria-busy="true"]')) {
+          event.preventDefault();
+          titles[0]?.click();
+        }
+      }
+    }
     if (event.key === 'Tab') {
       const nodes = [...dialog.querySelectorAll('input,button,a[href],[tabindex="0"]')].filter(node => !node.disabled && node.getClientRects().length);
       const first = nodes[0], last = nodes[nodes.length - 1];
@@ -165,7 +203,13 @@ function initGinkaSearch() {
   });
   document.addEventListener('pjax:success', () => {
     search.highlightSearchWords(document.querySelector('.post-body'));
+    const cameFromSearch = document.body.classList.contains('search-active');
     close(false);
+    const heading = cameFromSearch ? document.querySelector('.post-title') : null;
+    if (heading) {
+      heading.setAttribute('tabindex','-1');
+      heading.focus({ preventScroll:true });
+    }
   });
   search.highlightSearchWords(document.querySelector('.post-body'));
   if (CONFIG.localsearch.preload) load();
