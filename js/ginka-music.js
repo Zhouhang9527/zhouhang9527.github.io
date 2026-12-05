@@ -413,7 +413,9 @@
     }
   
     function getStoredNumber(key, fallback) {
-      const value = Number(storageGet(key));
+      const stored = storageGet(key);
+      if (stored === null || stored.trim() === '') return fallback;
+      const value = Number(stored);
       return Number.isFinite(value) ? value : fallback;
     }
   
@@ -566,12 +568,19 @@
     }
     persistPlaybackState.lastSavedSecond = -1;
   
+    let restoreMetadata = null;
+    let playbackRevision = 0;
     function loadMusic(index, options) {
       const opt = options || {};
       const normalized = normalizeIndex(index);
       const music = musicList[normalized];
       if (!music) return;
   
+      ++playbackRevision;
+      if (restoreMetadata) {
+        audio.removeEventListener('loadedmetadata', restoreMetadata);
+        restoreMetadata = null;
+      }
       const keepTime = !!opt.keepTime;
       const targetTime = keepTime ? Math.max(0, getStoredNumber(STORAGE.currentTime, 0)) : 0;
   
@@ -605,12 +614,14 @@
       applyEffectiveVolume(false);
   
       if (keepTime && targetTime > 0) {
-        audio.addEventListener('loadedmetadata', function restoreTime() {
+        restoreMetadata = () => {
+          restoreMetadata = null;
           const duration = Number(audio.duration) || 0;
           if (duration > 1) {
             audio.currentTime = Math.min(targetTime, Math.max(0, duration - 0.4));
           }
-        }, { once: true });
+        };
+        audio.addEventListener('loadedmetadata', restoreMetadata, { once: true });
       } else {
         storageSet(STORAGE.currentTime, '0');
       }
@@ -690,6 +701,7 @@
     }
   
     function pausePlayback(reason) {
+      ++playbackRevision;
       playbackWanted = false;
       audio.pause();
       updatePlayIcon(false);
@@ -1041,10 +1053,12 @@
         if (onlineRetryForTrack !== trackKey) {
           onlineRetryForTrack = trackKey;
           setRefreshLoading(true);
+          const retryRevision = playbackRevision;
           const refreshed = await refreshOnlineTrackUrl(failedTrack);
           setRefreshLoading(false);
-          const stillCurrent = currentSource === 'online' && getCurrentTrack() && getCurrentTrack().id === failedTrack.id;
-          if (refreshed && stillCurrent) {
+          if (retryRevision !== playbackRevision || !playbackWanted ||
+              currentSource !== 'online' || getCurrentTrack() !== failedTrack) return;
+          if (refreshed) {
             failedTrack.src = refreshed;
             loadMusic(currentMusicIndex, { keepTime: false });
             setLoadingIcon();
