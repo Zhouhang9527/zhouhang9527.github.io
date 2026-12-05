@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {mkdir, mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import net from 'node:net';
+import {chromium} from 'playwright';
+import {createApp} from './server.mjs';
+import {hashPassword} from './store.mjs';
+
+const base=process.env.GINKA_TEST_BASE;
+if(!base)throw new Error('Set GINKA_TEST_BASE to the trusted Pages export.');
+const tmp=await mkdtemp(join(tmpdir(),'ginka-vps-ui-'));
+const probe=net.createServer();
+probe.listen(0,'127.0.0.1');await once(probe,'listening');
+const port=probe.address().port;
+await new Promise(resolve=>probe.close(resolve));
+const origin='http://127.0.0.1:'+port,password='temporary smoke-check password 2026';
+let server,browser;
+try{
+  server=await createApp({base,data:join(tmp,'data'),origin,passwordHash:hashPassword(password),localComments:true});
+  server.listen(port,'127.0.0.1');await once(server,'listening');
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
+  const admin=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
+  const reader=await browser.newPage({viewport:{width:390,height:850},serviceWorkers:'block',isMobile:true,hasTouch:true});
+  const constrain=page=>page.route('**/*', r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+  await Promise.all([constrain(admin),constrain(reader)]);
+  admin.on('dialog',d=>d.accept());
+  await admin.goto(origin+'/admin/');
+  await admin.getByLabel('密码').fill(password);
+  await admin.getByRole('button',{name:'登录',exact:true}).click();
+  await admin.getByRole('heading',{name:'文章编辑'}).waitFor();
+  await admin.getByLabel('标题').fill('部署验收：后台发布');
+  await admin.getByLabel('文章地址').fill('vps-smoke');
+  await admin.getByLabel('摘要').fill('这篇稿件来自隔离的测试数据库。');
+  await admin.locator('#body').fill('## 浏览器验收\n\n**测试正文**');
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jmfoAAAAASUVORK5CYII=','base64');
+  await admin.locator('#upload').setInputFiles({name:'one.png',mimeType:'image/png',buffer:png});
+  await admin.getByText('图片已插入草稿。').waitFor();
+  await admin.getByRole('button',{name:'预览',exact:true}).click();
+  await admin.locator('#preview-body strong').getByText('测试正文').waitFor();
+  await admin.getByRole('button',{name:'保存草稿'}).click();
+  await admin.getByText('草稿已保存。').waitFor();
+  await admin.getByRole('button',{name:'发布',exact:true}).click();
+  await admin.getByText('已发布，版本 #2。').waitFor();
+  await reader.goto(origin+'/');
+  await reader.getByRole('link',{name:'部署验收：后台发布',exact:true}).click();
+  await reader.waitForURL('**/notes/vps-smoke/');
+  await reader.locator('.post-body strong').getByText('测试正文').waitFor();
+  await reader.getByLabel('昵称').fill('验收访客');
+  await reader.getByRole('textbox',{name:'评论',exact:true}).fill('这条评论等待审核。');
+  await reader.getByRole('button',{name:'提交评论'}).click();
+  await reader.getByText('已提交，审核后显示。').waitFor();
+  assert.equal(await reader.locator('.vps-comment-list article').count(),0);
+  await admin.getByRole('button',{name:'刷新评论'}).click();
+  await admin.getByText('这条评论等待审核。').waitFor();
+  await admin.getByRole('button',{name:'公开',exact:true}).click();
+  await admin.getByText('评论状态已更新。').waitFor();
+  await reader.reload();
+  await reader.locator('.vps-comment-list').getByText('这条评论等待审核。').waitFor();
+  assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.GINKA_SMOKE_SHOTS){
+    await mkdir(process.env.GINKA_SMOKE_SHOTS,{recursive:true});
+    await admin.screenshot({path:join(process.env.GINKA_SMOKE_SHOTS,'ginka-vps-admin.png'),fullPage:true});
+    await reader.locator('.vps-comments').scrollIntoViewIfNeeded();
+    await reader.screenshot({path:join(process.env.GINKA_SMOKE_SHOTS,'ginka-vps-comments-mobile.png')});
+  }
+  await admin.getByRole('button',{name:'切回',exact:true}).click();
+  await admin.getByText('已切换到版本 #1。').waitFor();
+  assert.equal((await reader.goto(origin+'/notes/vps-smoke/')).status(),404);
+  console.log('Browser: login, Markdown preview, image upload, publish, moderation, mobile layout and rollback passed.');
+}finally{
+  await browser?.close();
+  if(server?.listening)await new Promise(r=>server.close(r));
+  await rm(tmp,{recursive:true,force:true,maxRetries:3,retryDelay:150});
+}

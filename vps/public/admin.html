@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>博客后台 · GINKA</title><link rel="stylesheet" href="/_ginka/site.css"><script type="module" src="/_ginka/admin.mjs"></script></head>
+<body class="vps-admin"><header><a href="/">GINKA</a><span>博客后台</span><button id="logout" hidden>退出</button></header>
+<main>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="login"><h1>管理员登录</h1><form id="login-form"><label for="password">密码</label><input type="password" id="password" name="password" autocomplete="current-password" minlength="12" required><button type="submit">登录</button></form></section>
+<div id="workspace" hidden><div class="vps-admin-grid">
+<aside><h2>文章</h2><button id="new-draft" type="button">新建草稿</button><ul id="draft-list"></ul><a href="/archives/">浏览原有文章</a>
+<h2>发布历史</h2><ul id="release-list"></ul></aside>
+<section id="editor"><h1>文章编辑</h1><form id="draft-form">
+<label>标题<input id="title" maxlength="120" required></label>
+<label>文章地址<input id="slug" maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-note" required></label>
+<label>摘要<input id="summary" maxlength="220"></label>
+<label>正文（Markdown）<textarea id="body" maxlength="40000" rows="16" required></textarea></label>
+<div class="vps-actions"><button type="submit">保存草稿</button><button id="preview" type="button">预览</button><button id="publish" type="button" disabled>发布</button><a id="open-published" hidden>打开文章</a></div>
+</form>
+<label class="vps-upload">插入图片<input id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<section id="preview-section" hidden><h2>文章预览</h2><div id="preview-body"></div></section>
+</section>
+</div><section class="vps-moderation"><h2>评论审核</h2><button id="refresh-comments" type="button">刷新评论</button><div id="moderation-list"></div></section></div>
+</main></body></html>

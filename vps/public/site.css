@@ -1,0 +1,49 @@
+.vps-admin [hidden]{display:none!important}
+.vps-admin{margin:0;background:#eef3f8;color:#233e56;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+.vps-admin>header{display:flex;gap:16px;align-items:center;padding:15px max(20px,calc((100vw - 1080px)/2));background:#fbfdff;border-bottom:1px solid #c7d7e4}
+.vps-admin>header>a{color:#1b3b56;font-size:20px;letter-spacing:.07em;font-weight:750}
+.vps-admin>header>button{margin-left:auto}
+.vps-admin main{width:min(1080px,calc(100% - 32px));margin:18px auto 54px}
+.vps-admin a,.vps-new-notes a{color:#215d87;text-underline-offset:.2em}
+.vps-admin h1,.vps-admin h2{line-height:1.25;margin:0 0 14px}
+.vps-admin h1{font-size:25px}.vps-admin h2{font-size:17px}
+.vps-admin :is(aside,section.vps-moderation,#editor,#login){padding:20px;background:#fbfdff;border:1px solid #c7d7e4;border-radius:8px;min-width:0}
+.vps-admin #login{max-width:430px;margin:45px auto}
+.vps-admin-grid{display:grid;grid-template-columns:minmax(220px,260px) minmax(0,1fr);gap:18px;align-items:start}
+.vps-admin aside h2:not(:first-child){margin-top:25px}
+.vps-admin :is(ul){list-style:none;padding:0;margin:14px 0}
+.vps-admin li{padding:8px 0;border-bottom:1px solid #e3ebf1;overflow-wrap:anywhere}
+.vps-admin li button{max-width:100%;white-space:normal}
+.vps-admin #release-list button{margin-left:6px}
+.vps-admin label,.vps-comments label{display:grid;gap:4px;font-weight:600;margin:0 0 12px}
+.vps-admin *, .vps-comments *{box-sizing:border-box}
+.vps-admin :is(input,textarea),.vps-comments :is(input,textarea){width:100%;min-width:0;color:#193650;background:#fff;border:1px solid #9aafc3;border-radius:5px;padding:10px;font:inherit}
+.vps-admin textarea,.vps-comments textarea{resize:vertical}
+.vps-admin button,.vps-comments button{cursor:pointer;padding:8px 12px;border:1px solid #a8bed0;border-radius:5px;color:#193f5c;background:#e9f2f9;font:inherit}
+.vps-admin button:disabled,.vps-comments button:disabled{cursor:default;opacity:.56}
+.vps-admin :focus-visible,.vps-comments :focus-visible{outline:2px solid #2b6e9a;outline-offset:2px}
+.vps-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vps-upload,.vps-moderation,#preview-section{margin-top:22px!important}
+.vps-moderation article,.vps-comment-list article{padding:12px 0;border-bottom:1px solid #cadbe9}
+.vps-moderation article header,.vps-comment-list article header{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 14px;background:none}
+.vps-moderation article p,.vps-comment-list article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
+.vps-comment-list time,.vps-moderation small{color:#4c6680;font-size:12px}
+.vps-comment-form{margin-top:20px;text-align:left}
+.vps-comment-form input{max-width:350px}
+.vps-comment-form p{min-height:1.6em;margin:7px 0 0}
+.vps-admin #message{min-height:22px;color:#315e55}
+.vps-admin #message[data-error="true"]{color:#a12430}
+.vps-admin #preview-body{overflow-wrap:anywhere}
+.vps-admin #preview-body img,.vps-admin #preview-body table{max-width:100%}
+.vps-admin #preview-body pre{max-width:100%;overflow:auto;background:#eef3f8;padding:10px;border-radius:5px}
+.vps-new-notes{border:1px solid #cbdae6;background:#f9fbffef;border-radius:9px;padding:14px 18px;margin:0 0 12px;color:#233e56}
+.vps-new-notes h2{font-size:18px;margin:0 0 8px}
+.vps-new-notes ol{padding:0;list-style:none;margin:0}
+.vps-new-notes li{padding:7px 0;overflow-wrap:anywhere}
+.vps-new-notes time{margin-inline-start:10px;color:#47647d;font-size:12px}
+.vps-new-notes p,.vps-note-summary{color:#45637c;margin:3px 0}
+.vps-notes-index{max-width:780px;margin:40px auto;padding:20px;font:16px/1.65 system-ui,sans-serif;color:#233e56}
+@media(max-width:720px){.vps-admin-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+@media(max-width:520px){.vps-comment-form{margin-inline-end:24px}}
