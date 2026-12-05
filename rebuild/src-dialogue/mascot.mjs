@@ -136,7 +136,7 @@ if(widget){
     // External hosting publishes only the allowlisted clips, pinned to an immutable commit.
     const base=pack.voiceBase??'/ginka-pack/';
     if(/^voice\/clip-\d+\.ogg$/.test(line.voice)&&
-       (base==='/ginka-pack/'||/^https:\/\/raw\.githubusercontent\.com\/Zhouhang9527\/zhouhang9527\.github\.io\/[a-f0-9]{40}\/$/.test(base))){
+       (base==='/ginka-pack/'||/^https:\/\/raw\.githubusercontent\.com\/Zhouhang9527\/(?:ginka-voice-data|zhouhang9527\.github\.io)\/[a-f0-9]{40}\/$/.test(base))){
      audio.src=base+line.voice;void audio.play().catch(()=>{});
     }
    }

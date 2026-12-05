@@ -44,7 +44,11 @@ def stage(built, target, revision, voice_release=None, voice_export=None):
         raise ValueError('Expected the verified source commit')
     if (target / 'CNAME').read_text().strip() != 'www.mm9527.top':
         raise ValueError('Unrecognized Pages target')
-    pages = json.loads((target / 'site-source/pages.json').read_text(encoding='utf8'))
+    page_map = target / 'site-source/pages.json'
+    if not page_map.is_file():
+        # A production-only Pages checkout does not include the migration source.
+        page_map = Path(__file__).resolve().parents[2] / 'site-source/pages.json'
+    pages = json.loads(page_map.read_text(encoding='utf8'))
     html = {row['output'] for row in pages}
     old_index = json.loads((target / 'article-index.json').read_text(encoding='utf8'))
     new_index = json.loads((built / 'article-index.json').read_text(encoding='utf8'))
@@ -100,7 +104,7 @@ def stage(built, target, revision, voice_release=None, voice_export=None):
             voices_by_form[form].add(resource)
         if voice_revision:
             data['voiceBase'] = ('https://raw.githubusercontent.com/'
-                                 'Zhouhang9527/zhouhang9527.github.io/' + voice_revision + '/')
+                                 'Zhouhang9527/ginka-voice-data/' + voice_revision + '/')
         p = target / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf8', newline='\n')
