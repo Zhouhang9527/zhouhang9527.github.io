@@ -384,15 +384,3 @@ input:focus {
 /* ---------------------------------------------------------------
  * Dark Mode Support (Optional)
  * --------------------------------------------------------------- */
-@media (prefers-color-scheme: dark) {
-  .copy-btn {
-    background: rgba(40, 40, 40, 0.9);
-    color: #fff;
-    border-color: #555;
-  }
-  
-  .copy-btn:hover {
-    background: #37c6c0;
-    border-color: #37c6c0;
-  }
-}

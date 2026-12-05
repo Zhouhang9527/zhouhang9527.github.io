@@ -72,7 +72,8 @@ def stage(built, target, revision):
     backdrops = {f'ginka/backdrops/{name}-{width}.webp' for name, large in
                  [('archive-ferry',1600),('category-waterfall',1600),('tag-windchime',1280),
                   ('links-town',1600),('about-summer',1280)] for width in (960,large)}
-    for rel in sorted(html | {'js/ginka-music.js', 'article-index.json', 'search.xml'} |
+    for rel in sorted(html | {'js/ginka-music.js', 'article-index.json', 'search.xml',
+                      'css/ginka-runtime.css', 'css/ginka-custom.css', 'css/main.css'} |
                       {f'ginka/{name}' for name in widget} | backdrops |
                       {f'ginka-pack/{resource}' for resource in downloads}):
         copy(rel)

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import { defineConfig } from 'astro/config';
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs/promises';
@@ -74,6 +75,7 @@ export default defineConfig({
     const dress=icon('<path d="M8.5 4.5 5 6 2.5 9.5 6 12l1.5-1.5v9h9v-9L18 12l3.5-2.5L19 6l-3.5-1.5a3.5 3.5 0 0 1-7 0Z"/>');
     const volume=icon('<path d="M3.5 9h4l4.5-4v14l-4.5-4h-4Z"/><path data-ginka-wave="inner" d="M15.5 9a4 4 0 0 1 0 6"/><path data-ginka-wave="outer" d="M18 6.5a7.5 7.5 0 0 1 0 11"/><path data-ginka-wave="mute" d="m16 10 4 4m0-4-4 4"/>');
     const tools='<div data-ginka-tools hidden role="group" aria-label="银花操作"><button type="button" data-ginka-talk title="播放下一句对白" aria-label="播放下一句对白">'+talk+'</button><button type="button" data-ginka-dress title="换衣服" aria-label="换衣服">'+dress+'</button><button type="button" data-ginka-volume title="银花语音音量" aria-label="银花语音音量">'+volume+'</button><span data-ginka-status class="ginka-sr" role="status"></span></div>';
+    const mascotVersion=createHash('sha256').update(await fs.readFile(path.join(out,'ginka','mascot.css'))).digest('hex').slice(0,10);
     const pages=await fs.readdir(out,{recursive:true});
     for(const rel of pages){
      const file=rel.replaceAll('\\','/');
@@ -82,7 +84,7 @@ export default defineConfig({
      const hadLegacy=/<script\b(?=[^>]*\bsrc=["']\/js\/ginka-atri-loader\.js(?:\?[^"']*)?["'])[^>]*>\s*<\/script>/g;
      if(!hadLegacy.test(raw))continue;
      // Install in the old mascot's slot without inserting content into the reading flow.
-     const portrait='<link rel="stylesheet" href="/ginka/mascot.css"><div data-ginka-widget><div data-ginka-dock><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div id="atri-message-box" data-ginka-bubble hidden role="status"><span class="atri-message-content"></span><span data-ginka-original lang="ja" hidden></span></div>'+tools+'</div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><img src="/images/ginka/butterfly.png" width="38" height="38" alt="" decoding="async"></button></div><script data-cfasync="false" type="module" src="/ginka/mascot.mjs"></script><script data-cfasync="false" type="module" src="/ginka/sidebar-edge.mjs"></script><script data-cfasync="false" type="module" src="/ginka/music-surface.mjs"></script>';
+     const portrait='<link rel="stylesheet" href="/ginka/mascot.css?v='+mascotVersion+'"><div data-ginka-widget><div data-ginka-dock><button hidden type="button" id="ginka-portrait" data-ginka-mascot aria-label="点击银花播放原声"><canvas width="1142" height="1720" aria-hidden="true"></canvas></button><div id="atri-message-box" data-ginka-bubble hidden role="status"><span class="atri-message-content"></span><span data-ginka-original lang="ja" hidden></span></div>'+tools+'</div><button type="button" data-ginka-toggle aria-label="展开银花" aria-controls="ginka-portrait" aria-expanded="false"><img src="/images/ginka/butterfly.png" width="38" height="38" alt="" decoding="async"></button></div><script data-cfasync="false" type="module" src="/ginka/mascot.mjs"></script><script data-cfasync="false" type="module" src="/ginka/sidebar-edge.mjs"></script><script data-cfasync="false" type="module" src="/ginka/music-surface.mjs"></script>';
      let page=removeSidebarCover(raw.replace(hadLegacy,portrait));
      if(file==='index.html'||/^page\/\d+\/index\.html$/.test(file))page=removePublicationBadge(simplifyHomeProfile(page));
      if(file==='about/index.html')page=page.replaceAll('，主要学习逆向工程与二进制安全。这个博客用来整理','。这个博客用来整理');
