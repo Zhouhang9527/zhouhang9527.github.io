@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-import {verifyReader,verifyMusic} from './verify-live-interactions.mjs';
+import {verifyReader,verifyMusic,verifyMusicRestoreIsolation} from './verify-live-interactions.mjs';
 
 const origin=new URL(process.argv[2]).origin;
 const inventory=JSON.parse(await readFile(new URL('../../site-source/pages.json',import.meta.url),'utf8'));
@@ -62,5 +62,6 @@ try{
  const special=urls.find(x=>x.includes('CodeRunner'));
  await verifyReader(browser,origin,special);
  await verifyMusic(browser,origin);
+ await verifyMusicRestoreIsolation(browser,origin);
  console.log('Responsive single cover request, Chinese and English keyboard search, no-JS reader, clipboard, and continuous player verified');
 }finally{await browser.close();}

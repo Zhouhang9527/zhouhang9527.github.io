@@ -81,6 +81,8 @@ export async function verifyMusic(browser,origin){
   }else await drawer.click();
   const sound=page.locator('#bg-music');
   assert.equal(await sound.evaluate(a=>a.paused),true);
+  await page.waitForFunction(()=>!document.querySelector('#music-toggle')?.disabled);
+  assert.equal(await sound.evaluate(a=>a.volume),0.88,'first visit should not start muted');
   await page.locator('#music-toggle').click();
   await page.waitForFunction(()=>document.querySelector('#bg-music')?.currentTime>.12);
   const before=await sound.evaluate(a=>{window.originalTestPlayer=a;return a.currentTime;});
@@ -90,4 +92,52 @@ export async function verifyMusic(browser,origin){
   await page.waitForURL('**/about/');
   await page.waitForFunction(t=>{const a=document.querySelector('#bg-music');return a===window.originalTestPlayer&&!a.paused&&a.currentTime>t;},before);
  }finally{await page.close();}
+}
+
+export async function verifyMusicRestoreIsolation(browser,origin){
+ const page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
+ let releaseA;
+ const holdA=new Promise(resolve=>{releaseA=resolve;});
+ try{
+  await page.addInitScript(()=>{
+   localStorage.setItem('music_current_source','online');
+   localStorage.setItem('music_current_track_id','fixture-a');
+   localStorage.setItem('music_currentTime','12');
+   localStorage.setItem('music_volume','0');
+  });
+  const api='https://meting.mm9527.top/api';
+  const tracks=['fixture-a','fixture-b'].map(id=>({id,name:id,url:api+'?type=url&id='+id}));
+  const wave=silentWave(28);
+  await page.route('**/*',async r=>{
+   const url=new URL(r.request().url());
+   if(url.origin===origin)return r.continue();
+   if(url.href.startsWith(api)){
+    const headers={'access-control-allow-origin':'*'};
+    if(url.searchParams.get('type')==='playlist')return r.fulfill({headers,json:tracks});
+    if(url.searchParams.get('id')==='fixture-a')await holdA;
+    if(url.searchParams.get('type')==='url')return r.fulfill({headers,body:wave,contentType:'audio/wav'}).catch(()=>{});
+   }
+   return r.abort();
+  });
+  const first=page.waitForRequest(tracks[0].url);
+  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+  if(await page.locator('[data-ginka-widget]').count()){
+   await page.waitForTimeout(1650);
+   await page.mouse.move(1,210);
+   await page.waitForFunction(()=>document.querySelector('.sidebar-toggle')?.getAttribute('aria-expanded')==='true');
+  }else await page.locator('.sidebar-toggle').click();
+  await first;
+  await page.evaluate(()=>{
+   const audio=document.querySelector('#bg-music');
+   audio.addEventListener('loadedmetadata',()=>{
+    if(audio.src.includes('fixture-b'))window.fixtureBMetadata=true;
+   });
+  });
+  const second=page.waitForRequest(tracks[1].url);
+  await page.locator('#music-next').click();
+  await second;
+  await page.waitForFunction(()=>{const a=document.querySelector('#bg-music');return window.fixtureBMetadata&&a?.src.includes('fixture-b')&&!a.seeking;});
+  const actual=await page.locator('#bg-music').evaluate(a=>({time:a.currentTime,volume:a.volume,paused:a.paused}));
+  assert.deepEqual(actual,{time:0,volume:0,paused:true},'a newly selected track must not inherit a pending seek; saved mute must survive');
+ }finally{releaseA();await page.close();}
 }
