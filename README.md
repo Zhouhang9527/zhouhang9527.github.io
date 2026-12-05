@@ -12,7 +12,7 @@
 | [`dot/ginka-dialogue`](https://github.com/Zhouhang9527/zhouhang9527.github.io/tree/dot/ginka-dialogue/rebuild) | 当前博客前端源码。使用 Astro，在 [`rebuild/`](https://github.com/Zhouhang9527/zhouhang9527.github.io/blob/dot/ginka-dialogue/rebuild/README.md) 开发与构建 |
 | [`dot/vps-backend`](https://github.com/Zhouhang9527/zhouhang9527.github.io/tree/dot/vps-backend/vps) | Node + SQLite 后台，[部署与验收说明](https://github.com/Zhouhang9527/zhouhang9527.github.io/blob/dot/vps-backend/vps/README.md)。未替代线上 Pages |
 | [`gh-pages`](https://github.com/Zhouhang9527/zhouhang9527.github.io/tree/gh-pages) | 线上发布产物，GitHub Pages 读取该分支根目录；不在这里开发 |
-| `media/ginka-voice-v1` | 线上角色语音依赖的资源分支，不与应用代码合并 |
+| [`ginka-voice-data`](https://github.com/Zhouhang9527/ginka-voice-data) | 独立语音仓库；博客按固定提交加载。旧 `media/ginka-voice-v1` 保留以兼容已缓存页面 |
 
 其余分支保留为旧版、实验、备份或未合并工作，不作为当前开发入口。已发布的 Astro 源码提交可通过线上 `site-version.json` 的 `source` 字段定位。
 
