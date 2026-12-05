@@ -7,6 +7,8 @@ if(widget){
  const tools=widget.querySelector('[data-ginka-tools]'),talk=tools.querySelector('[data-ginka-talk]');
  const dress=tools.querySelector('[data-ginka-dress]'),role=tools.querySelector('[data-ginka-form]'),volume=tools.querySelector('[data-ginka-volume]'),status=tools.querySelector('[data-ginka-status]');
  const audio=new Audio();audio.preload='none';
+ const assetVersion=new URL(import.meta.url).search;
+ const profileUrl=path=>'/ginka/'+path+assetVersion;
  const dims={stageWidth:canvas.width,stageHeight:canvas.height,displayWidth:()=>widget.getBoundingClientRect().width};
  const makeDraw=pack=>renderer(canvas,pack.layers,pack.forms,dims);
  const volumeKey='ginka-voice-level-v1',levels=[100,60,30,0];
@@ -28,8 +30,8 @@ if(widget){
  const hideSoon=ms=>{clearTimeout(timer);timer=setTimeout(hideBubble,ms);};
  function stop(){audio.pause();audio.removeAttribute('src');audio.load();hideBubble();}
  async function readProfile(prefs, fallback=false){
-  let r=prefs?await fetch('/ginka/portraits/'+portraitKey(prefs)+'.json'):null;
-  if(!r?.ok&&fallback){prefs=null;r=await fetch('/ginka/mascot.json');}
+  let r=prefs?await fetch(profileUrl('portraits/'+portraitKey(prefs)+'.json')):null;
+  if(!r?.ok&&fallback){prefs=null;r=await fetch(profileUrl('mascot.json'));}
   if(!r?.ok)throw Error('mascot data unavailable');
   const pack=await r.json();if(pack.version!==2||!pack.idle||!pack.lines?.length)throw Error('invalid mascot data');
   if(prefs&&portraitKey(pack.profile)!==portraitKey(prefs))throw Error('portrait identity mismatch');
@@ -130,7 +132,14 @@ if(widget){
     caption.textContent=line.text.startsWith('"')&&line.text.endsWith('"')?line.text.slice(1,-1):line.text;bubble.hidden=false;showTime=Date.now();hideSoon(4500);
    });
    if(!changed||call!==revision||!open)return;
-   audio.src='/ginka-pack/'+line.voice;void audio.play().catch(()=>{});
+   if(level>0){
+    // External hosting publishes only the allowlisted clips, pinned to an immutable commit.
+    const base=pack.voiceBase??'/ginka-pack/';
+    if(/^voice\/clip-\d+\.ogg$/.test(line.voice)&&
+       (base==='/ginka-pack/'||/^https:\/\/raw\.githubusercontent\.com\/Zhouhang9527\/zhouhang9527\.github\.io\/[a-f0-9]{40}\/$/.test(base))){
+     audio.src=base+line.voice;void audio.play().catch(()=>{});
+    }
+   }
    draw.preload(pack.lines[(index+1)%pack.lines.length].visual).catch(()=>{});
   }catch{} // Missing private art must not disturb reading.
  }
