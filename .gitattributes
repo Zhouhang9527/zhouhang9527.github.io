@@ -1,0 +1,8 @@
+# The static builder compares exact bytes and fingerprints CSS and JS.
+# Vendor scripts also use subresource integrity.
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+/article-index.json text eol=lf
+/search.xml text eol=lf
+/site-version.json text eol=lf

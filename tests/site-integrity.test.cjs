@@ -6,15 +6,11 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 
-function walk(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    if (['.git', '.playwright-mcp', 'vendor', 'node_modules', '.artifacts'].includes(entry.name)) return [];
-    const full = path.join(directory, entry.name);
-    return entry.isDirectory() ? walk(full) : entry.name === 'index.html' ? [full] : [];
-  });
-}
-const pages = walk(root).map(file => ({ file, html: fs.readFileSync(file, 'utf8') }))
-  .filter(page => page.html.includes('<main class="main">'));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'site-source/pages.json'), 'utf8'));
+const pages = manifest.map(({ output }) => {
+  const file = path.join(root, output);
+  return { file, html: fs.readFileSync(file, 'utf8') };
+});
 const attr = (tag, name) => tag.match(new RegExp('(?:^|\\s)' + name + '="([^"]*)"'))?.[1];
 
 test('every generated page has valid internal resources and a main content target', () => {
