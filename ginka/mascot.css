@@ -22,8 +22,6 @@
 [data-ginka-toggle] img{display:block;width:38px;height:38px;object-fit:contain;pointer-events:none}
 [data-ginka-toggle]:is(:hover,:active){background:transparent;box-shadow:none}
 
-[data-theme=dark] [data-ginka-widget],.dark-mode [data-ginka-widget]{--gk-ink:#e5eff9;--gk-paper:#24394d;--gk-edge:#58748a;--gk-blue:#a4d3ed}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) [data-ginka-widget]{--gk-ink:#e5eff9;--gk-paper:#24394d;--gk-edge:#58748a;--gk-blue:#a4d3ed}}
 @media(max-width:700px){[data-ginka-widget]{--gk-width:clamp(116px,34vw,150px);right:9px;bottom:calc(69px + env(safe-area-inset-bottom,0px))}}
 @media(max-height:440px){[data-ginka-widget]{--gk-width:76px;bottom:calc(48px + env(safe-area-inset-bottom,0px))}}
 @media print{[data-ginka-widget]{display:none!important}}
@@ -127,22 +125,6 @@ body:has([data-ginka-widget]) .sidebar-toggle .toggle-line{margin:0!important}
  body:has(.journal-cg-wall) .main>.column>.header::before{background:#e6f0fa6b}
  body .ginka-home .ginka-article-list{padding:5px 12px;backdrop-filter:none;background:#f8fbffe8}
 }
-@media(prefers-color-scheme:dark){
- body:has(.journal-cg-wall){background:#131f32!important}
- .journal-cg-wall::after{background:linear-gradient(100deg,#101929db,#10192933)}
- @media(max-width:700px){.journal-cg-wall::after{background:linear-gradient(180deg,#10192920,#10192970 41%,#131f32 86%)}}
- body:has(.journal-cg-wall) .main>.column>.header::before{background:#182943b8;border-color:#a4bdde50}
- body:has(.journal-cg-wall) .header .site-title{filter:brightness(0) invert(1)}
- body:has(.journal-cg-wall) .header .menu-item a,body:has(.journal-cg-wall) .header .popup-trigger{color:#e6f0ff!important}
- body:has(.journal-cg-wall) .header .menu-item a.menu-item-active,body:has(.journal-cg-wall) .header .menu-item a:hover{background:#233c59!important}
- body .ginka-home .ginka-article-list,body .ginka-home :is(.journal-profile,.journal-note){background:#182b42ef;color:#dbe9f8}
- body .ginka-home .journal-profile{--profile-ink:#e5f0fa;--profile-muted:#bbd1e6;--profile-line:#9ebcdb50;border-color:#9ebcdb50}
- body .ginka-home .ginka-article-list :is(h2,h3,a,p,time,.journal-entry-meta,.journal-date){color:#dbe9f8}
- body .ginka-home .ginka-article-list .journal-entry h3 a{color:#e7f2fc!important}
- body .ginka-home .ginka-article-list .journal-entry h3 a:hover{color:#a9dcff!important}
- body .ginka-home .ginka-article-list .journal-date :is(span,small){color:#bed6ed}
- body .ginka-home .ginka-article-list .journal-entry-tags a{color:#bad8ee;background:transparent}
-}
 @media print{.journal-cg-wall{display:none}}
 
 /* Keep the idle music controls available before the player script loads. */
@@ -163,13 +145,6 @@ body .journal-cg-wall--inner::after{background:linear-gradient(110deg,#eaf2faad,
  body .journal-cg-wall--inner .journal-hero-art{top:0;object-position:57% 50%}
  body .journal-cg-wall--inner::after{background:linear-gradient(180deg,#e9f2fa68,#e9f2fad6 76%)}
 }
-@media(prefers-color-scheme:dark){
- body .journal-cg-wall--inner::after{background:#132438a0}
- body:has(.journal-cg-wall--inner) :is(.journal-masthead,.journal-page-nav,.journal-reading-nav){background:#172b42eb;color:#e1edf8;border-color:#829eb86b}
- body:has(.journal-cg-wall--inner) .journal-masthead :is(h1,p,.journal-eyebrow){color:#e1edf8}
- body:has(.journal-cg-wall--inner) .post-block{background:#f9fbff}
-}
-
 /* The artwork and song form one unit; the transport is centered beneath it. */
 body #journal-sidebar #music-player{
  --player-ink:#183951;--player-muted:#47667e;--player-accent:#315c7b;
@@ -260,13 +235,6 @@ body #journal-sidebar #music-player .music-playlist-item:focus-visible{outline-o
 @media(max-width:350px){
  body #journal-sidebar #music-player-main{padding-inline:12px!important;gap:8px 3px!important;grid-template-columns:28px minmax(26px,1fr) 44px 32px 30px 46px}
 }
-@media(prefers-color-scheme:dark){
- body #journal-sidebar #music-player{
-  --player-ink:#e4eef7;--player-muted:#b4cbe0;--player-accent:#416b92;
-  --player-edge:#395673;--player-hover:#304d68;--player-surface:#20354a;--player-list:#253c52;
- }
-}
-
 /* The index pages share a slim heading and one translucent surface per list. */
 .main-inner:has(>[data-ginka-index]){
  --index-ink:#263f56;--index-muted:#48637b;--index-accent:#28658e;
@@ -358,12 +326,6 @@ body .journal-topic-empty:not([hidden])~#journal-topic-grid{display:none}
  body .journal-archive-row{grid-template-columns:44px minmax(0,1fr);gap:8px}
  body .journal-archive-row p{-webkit-line-clamp:2}
 }
-@media(prefers-color-scheme:dark){
- .main-inner:has(>[data-ginka-index]){
-  --index-ink:#e7f1fb;--index-muted:#b9d0e6;--index-accent:#a3d4f8;
-  --index-surface:#172b42ed;--index-hover:#263f59;--index-rule:#a3c1db56;
- }
-}
 /* Article reading stays on paper; the original artwork frames it. */
 body .main-inner.post:has(>.journal-reader-back){
  --reader-ink:#29445d;--reader-muted:#536c83;--reader-rule:#d6e2ed;--reader-wash:#eef5fa;--reader-code:#f7f9fc;
@@ -378,10 +340,6 @@ body .main-inner.post>.journal-reader-back>a{
 }
 body .main-inner.post>.journal-reader-back>a:is(:hover,:focus-visible){color:#0e5484!important}
 body .main-inner.post>.journal-reader-back>a:focus-visible{outline-offset:-4px}
-@media(prefers-color-scheme:dark){
- body .main-inner.post>.journal-reader-back>a{color:#dcefff!important;filter:drop-shadow(0 1px 1px #082038)}
- body .main-inner.post>.journal-reader-back>a:is(:hover,:focus-visible){color:#fff!important}
-}
 body .main-inner.post:has(>.journal-reader-back)>.post-block{
  padding:clamp(18px,3vw,42px) clamp(16px,4vw,56px)!important;
 }

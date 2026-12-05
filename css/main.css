@@ -3688,22 +3688,6 @@ body.sidebar-active .sidebar {
     display: none;
   }
 }
-@media (prefers-color-scheme: dark) {
-  #custom-context-menu {
-    background: rgba(40,40,40,0.92);
-    border-color: rgba(255,255,255,0.1);
-  }
-  .context-menu-item {
-    color: #e0e0e0;
-  }
-  .context-menu-item:hover {
-    background: rgba(91,155,213,0.2);
-    color: #a8b9ff;
-  }
-  .context-menu-divider {
-    background: rgba(255,255,255,0.1);
-  }
-}
 aside.sidebar {
   background: linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0.16)) !important;
 }
