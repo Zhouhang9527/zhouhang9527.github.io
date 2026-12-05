@@ -4,10 +4,10 @@
 
 ## 先准备只读网站成品
 
-当前 GitHub Pages 的基础版本为 aae4eff。用新目录导出，不要把研究仓库、整个工作树、凭据或私有构建包送到服务器：
+已验收的 GitHub Pages 基线为 `aae4efff19e68951fb11c9eb31df3eeffdd949b3`，它对应的 Astro 源码提交为 `bb77a17cc18567e96bab0a2df7a9634e5997d65a`。导出时用固定提交，不要直接用会前移的分支名。更新基线时，先用新提交重新跑集成与浏览器验收。不要把研究仓库、整个工作树、凭据或私有构建包送到服务器：
 
-    git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
-    python vps/export-base.py origin/gh-pages /srv/ginka/base
+    git fetch origin refs/heads/gh-pages
+    python vps/export-base.py aae4efff19e68951fb11c9eb31df3eeffdd949b3 /srv/ginka/base
 
 Windows 上把最后一个参数换成新的本地文件夹位置，上传该目录到 VPS。脚本只导出公共 Web 文件；不导出旧语音备份，正常银花语音仍走当前 GitHub URL。初次迁移需要用相同域名保留历史链接，也可先在测试域名看完整页面。
 
