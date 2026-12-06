@@ -125,6 +125,11 @@ test('current release integration', {skip:!process.env.GINKA_TEST_BASE},async t=
     assert.doesNotMatch(html,/src="\/js\/third-party\/comments\/giscus\.js"/);
     assert.match(html,/meting\.mm9527\.top/);
   }
-  const file=await client.request('/ginka/portraits/child-main-d1.json').then(r=>r.json());
-  assert.match(file.voiceBase,/^https:\/\/raw\.githubusercontent\.com\/Zhouhang9527\//);
+  for(const form of ['child','adult']){
+    const profile=await client.request('/ginka/portraits/'+form+'-main-d1.json');
+    assert.equal(profile.status,200);
+    const {voiceBase,lines}=await profile.json();
+    assert.match(voiceBase,/^https:\/\/raw\.githubusercontent\.com\/Zhouhang9527\/ginka-voice-data\/[0-9a-f]{40}\/$/);
+    assert.ok(lines.length>0 && lines.every(({voice})=>/^voice\/clip-\d+\.ogg$/.test(voice)));
+  }
 });
