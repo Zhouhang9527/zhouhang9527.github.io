@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+
+export async function verifyReader(browser,origin,article){
+ const mobile=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:820}});
+ try{
+  await mobile.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+  await mobile.goto(origin+article);
+  const toc=mobile.locator('.journal-article-toc');
+  await toc.locator('summary').press('Enter');
+  assert.equal(await toc.evaluate(x=>x.open),true);
+  const entry=toc.locator('a[href^="#"]').first();
+  const anchor=decodeURIComponent((await entry.getAttribute('href')).slice(1));
+  await entry.press('Enter');
+  assert.equal(decodeURIComponent(new URL(mobile.url()).hash.slice(1)),anchor);
+  assert.ok(await mobile.evaluate(id=>Boolean(document.getElementById(id)?.matches(':target')),anchor));
+  const image=mobile.locator('.post-body img').first();
+  await image.scrollIntoViewIfNeeded();
+  assert.ok(await image.evaluate(async i=>{await i.decode();return i.naturalWidth>0;}));
+  assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No-JS mobile reader overflows');
+ }finally{await mobile.close();}
+
+ const page=await browser.newPage({viewport:{width:390,height:820},serviceWorkers:'block'});
+ try{
+  await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.testCopied=text;}}}));
+  await page.goto(origin+article);
+  const expand=page.locator('.journal-code-expand').first();
+  const shell=page.locator('.journal-code').filter({has:expand}).first();
+  const code=shell.locator('figure.highlight,pre').first();
+  const text=await code.textContent();
+  await expand.click();
+  assert.equal(await expand.getAttribute('aria-expanded'),'true');
+  const wrap=shell.locator('.journal-code-wrap');
+  await wrap.click();
+  assert.equal(await shell.getAttribute('data-wrap'),'true');
+  assert.equal(await code.textContent(),text);
+  const source=await code.evaluate(el=>{
+    const parsed=(el.querySelector('.code pre, code')||el).cloneNode(true);
+    parsed.querySelectorAll('br').forEach(br=>br.replaceWith(document.createTextNode('\n')));
+    return parsed.textContent;
+  });
+  await shell.locator('.journal-copy').click();
+  await page.waitForFunction(()=>typeof window.testCopied==='string');
+  assert.ok((await page.evaluate(()=>window.testCopied))===source,'Code clipboard bytes changed');
+  await wrap.click();
+  await expand.click();
+  assert.equal(await expand.getAttribute('aria-expanded'),'false');
+ }finally{await page.close();}
+}
+
+function silentWave(seconds){
+ const bytes=seconds*8000*2;
+ const body=Buffer.alloc(44+bytes);
+ body.write('RIFF',0);body.writeUInt32LE(36+bytes,4);body.write('WAVEfmt ',8);
+ body.writeUInt32LE(16,16);body.writeUInt16LE(1,20);body.writeUInt16LE(1,22);
+ body.writeUInt32LE(8000,24);body.writeUInt32LE(16000,28);body.writeUInt16LE(2,32);body.writeUInt16LE(16,34);
+ body.write('data',36);body.writeUInt32LE(bytes,40);
+ return body;
+}
+
+export async function verifyMusic(browser,origin){
+ const page=await browser.newPage({viewport:{width:1440,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
+ try{
+  const wave=silentWave(28);
+  const track='https://meting.mm9527.top/api?type=url&id=astro-fixture';
+  await page.route('**/*',async r=>{
+   const url=new URL(r.request().url());
+   if(url.origin===origin)return r.continue();
+   if(url.origin!=='https://meting.mm9527.top'||url.pathname!=='/api')return r.abort();
+   const headers={'access-control-allow-origin':'*'};
+   if(url.searchParams.get('type')==='playlist')return r.fulfill({headers,json:[{id:'astro-fixture',name:'Test fixture',artist:'Fixture',url:track}]});
+   if(url.searchParams.get('type')==='url')return r.fulfill({headers,body:wave,contentType:'audio/wav'});
+   return r.abort();
+  });
+  await page.goto(origin+'/');
+  const drawer=page.locator('.sidebar-toggle');
+  await drawer.click();
+  const sound=page.locator('#bg-music');
+  assert.equal(await sound.evaluate(a=>a.paused),true);
+  await page.locator('#music-toggle').click();
+  await page.waitForFunction(()=>document.querySelector('#bg-music')?.currentTime>.12);
+  const before=await sound.evaluate(a=>{window.originalTestPlayer=a;return a.currentTime;});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>document.querySelector('.sidebar-toggle')?.getAttribute('aria-expanded')==='false');
+  await page.locator('.menu-item-about a').first().click();
+  await page.waitForURL('**/about/');
+  await page.waitForFunction(t=>{const a=document.querySelector('#bg-music');return a===window.originalTestPlayer&&!a.paused&&a.currentTime>t;},before);
+ }finally{await page.close();}
+}

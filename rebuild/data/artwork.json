@@ -1,0 +1,24 @@
+[
+  {
+    "name": "ginka-island-day-small.webp",
+    "sha256": "f2fffb5c379e400f222e63be9dfa243b366bdf007f530839fc933f38c3831000",
+    "width": 800,
+    "height": 450,
+    "scene": "海岛远景",
+    "mode": "day",
+    "origin": "《GINKA》原作背景，同一构图",
+    "credit": "© Frontwing / bushiroad",
+    "spoiler": "none"
+  },
+  {
+    "name": "ginka-island-night-small.webp",
+    "sha256": "5735697f79bd0590a2a98cc04724ba3da9770ffa2f715d1aca6ca9b1f71c7edd",
+    "width": 800,
+    "height": 450,
+    "scene": "海岛远景",
+    "mode": "night",
+    "origin": "《GINKA》原作背景，同一构图",
+    "credit": "© Frontwing / bushiroad",
+    "spoiler": "none"
+  }
+]

@@ -1,0 +1,12 @@
+---
+import LivePageCover from './LivePageCover.astro';
+interface Props { variant:'about'|'links';title:string }
+const {variant,title}=Astro.props;
+const about=variant==='about';
+const stem=about?'sunset':'reunion';
+const srcset=[320,640,960].map(w=>'/art/live/'+stem+'-'+w+'.webp '+w+'w').join(', ');
+---
+<article class="public-page">
+ <LivePageCover title={title} label={about?'ABOUT / 关于博客':'FRIENDS / 友情链接'} subtitle={about?'mm9527 的技术笔记与个人记录。':'一起学习，互相分享。'} art={{src:'/art/live/'+stem+'-640.webp',srcset}}/>
+ <div class="page-content"><slot/></div>
+</article>
