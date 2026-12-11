@@ -5,8 +5,10 @@
   const memory = new Map();
   let tableObserver;
   let bootFrame = 0;
-  let sectionHeadings = [];
-  let sectionLinks = [];
+  let sections = [];
+  let currentSection;
+  let outline;
+  let outlineResized = false;
   let outlineFrame = 0;
   let wrapCode = false;
   try { wrapCode = localStorage.getItem('ginka:wrap-code') === '1'; } catch (_) { /* Optional preference. */ }
@@ -182,32 +184,79 @@
 
   function updateOutline() {
     outlineFrame = 0;
-    if (!sectionHeadings.length) return;
-    let active = sectionHeadings[0];
-    for (const heading of sectionHeadings) {
-      if (heading.getBoundingClientRect().top > 140) break;
-      active = heading;
+    if (!sections.length) return;
+    // Read live positions so images and expanded code can shift headings.
+    let low = 0, high = sections.length;
+    while (low + 1 < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (sections[mid].heading.getBoundingClientRect().top <= 140) low = mid;
+      else high = mid;
     }
-    for (const link of sectionLinks) {
-      if (decodeURIComponent(link.hash.slice(1)) === active.id) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+    const active = sections[low];
+    if (active !== currentSection) {
+      currentSection?.links.forEach(link => link.removeAttribute('aria-current'));
+      active.links.forEach(link => link.setAttribute('aria-current', 'location'));
+      currentSection = active;
+    } else if (!outlineResized) return;
+    outlineResized = false;
+
+    if (!active.sideLink || !outline.clientHeight || outline.scrollHeight <= outline.clientHeight) return;
+    const bounds = outline.getBoundingClientRect();
+    const item = active.sideLink.getBoundingClientRect();
+    if (item.top < bounds.top || item.height > bounds.height) outline.scrollTop += item.top - bounds.top;
+    else if (item.bottom > bounds.bottom) outline.scrollTop += item.bottom - bounds.bottom;
+  }
+
+  function resetOutline() {
+    cancelAnimationFrame(outlineFrame);
+    outlineFrame = 0;
+    outlineResized = false;
+    sections = [];
+    currentSection = outline = null;
+  }
+
+  function sectionId(link) {
+    const hash = link.hash.slice(1);
+    try { return decodeURIComponent(hash); }
+    catch (_) { return hash; }
+  }
+
+  function scheduleOutline() {
+    if (!outlineFrame && sections.length) {
+      outlineFrame = requestAnimationFrame(updateOutline);
     }
   }
 
   function initOutline() {
-    sectionHeadings = []; sectionLinks = [];
+    resetOutline();
     const toc = document.querySelector('.post .journal-article-toc nav');
-    if (!toc) return;
-    let outline = document.querySelector('.journal-outline');
+    const list = toc?.querySelector('ol');
+    if (!list) return;
+    outline = document.querySelector('.journal-outline');
     if (!outline) {
       outline = document.createElement('nav');
       outline.className = 'journal-outline'; outline.setAttribute('aria-label', '本页章节');
       const title = document.createElement('p'); title.textContent = '本页目录';
-      outline.append(title, toc.querySelector('ol').cloneNode(true));
+      outline.append(title, list.cloneNode(true));
       document.querySelector('.main-inner').appendChild(outline);
     }
-    sectionLinks = [...document.querySelectorAll('.journal-article-toc nav a, .journal-outline a')];
-    sectionHeadings = [...toc.querySelectorAll('a')].map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean);
+    const byId = new Map();
+    toc.querySelectorAll('a').forEach(link => {
+      link.removeAttribute('aria-current');
+      const id = sectionId(link);
+      const heading = document.getElementById(id);
+      if (!heading) return;
+      if (!byId.has(id)) byId.set(id, { heading, links: [] });
+      byId.get(id).links.push(link);
+    });
+    outline.querySelectorAll('a').forEach(link => {
+      link.removeAttribute('aria-current');
+      const section = byId.get(sectionId(link));
+      if (!section) return;
+      section.links.push(link);
+      section.sideLink = link;
+    });
+    sections = [...byId.values()];
     updateOutline();
   }
 
@@ -255,12 +304,15 @@
     bootFrame = requestAnimationFrame(() => { bootFrame = 0; boot(); });
   }
   window.addEventListener('storage', () => document.querySelectorAll('.journal-feedback').forEach(panel => panel._syncLike?.()));
-  window.addEventListener('scroll', () => {
-    if (!outlineFrame && sectionHeadings.length) outlineFrame = requestAnimationFrame(updateOutline);
-  }, { passive: true });
+  window.addEventListener('scroll', scheduleOutline, { passive: true });
+  window.addEventListener('resize', () => {
+    outlineResized = true;
+    scheduleOutline();
+  });
   document.addEventListener('pjax:send', () => {
-    cancelAnimationFrame(bootFrame); cancelAnimationFrame(outlineFrame); outlineFrame = 0;
-    sectionHeadings = []; sectionLinks = []; tableObserver?.disconnect();
+    cancelAnimationFrame(bootFrame);
+    resetOutline();
+    tableObserver?.disconnect();
   });
   document.addEventListener('pjax:complete', scheduleBoot);
   document.addEventListener('page:loaded', scheduleBoot);

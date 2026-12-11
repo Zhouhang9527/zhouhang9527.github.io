@@ -49,7 +49,9 @@ body.sidebar-active [data-ginka-widget]{visibility:hidden}
 
 
 /* The viewport backdrop is inside the PJAX content, so it follows the home route. */
-body:has(.journal-cg-wall){isolation:isolate;background:#e8edf5!important}
+html{scrollbar-width:none;overflow-x:clip}
+html::-webkit-scrollbar{display:none}
+body:has(.journal-cg-wall){isolation:isolate;background:#e8edf5!important;--ginka-header-glass:rgba(225,237,247,.67)}
 body:has(.journal-cg-wall) .main,body:has(.journal-cg-wall) .ginka-home{background:transparent!important}
 .journal-cg-wall{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 body .journal-cg-wall .journal-hero-art{width:100%;height:100%;object-fit:cover;object-position:65% 42%;z-index:auto}
@@ -59,7 +61,7 @@ body:has(.journal-cg-wall) .main>.column>.header{position:relative;z-index:1;bac
 body:has(.journal-cg-wall) .main>.column>.header::before{
  content:"";position:absolute;inset-block:0;inset-inline:calc((100% - 100vw)/2);
  z-index:-1;pointer-events:none;box-sizing:border-box;
- background:#e1edf7b8;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff80;
+ background:var(--ginka-header-glass);backdrop-filter:blur(12px);border-bottom:1px solid #ffffff80;
 }
 body:has(.journal-cg-wall) .header :is(.menu-item a,.popup-trigger){
  color:#334e65!important;
@@ -136,8 +138,8 @@ body:has([data-ginka-widget]) .sidebar-toggle .toggle-line{margin:0!important}
 @media(max-width:700px){
  body .ginka-home .journal-hero--art-only{height:clamp(156px,48vw,238px)}
  body .journal-cg-wall .journal-hero-art{object-position:64% 37%;top:-13vh;bottom:auto}
+ body .ginka-home .journal-hero--art-only a.journal-hero-note{right:auto;left:0}
  .journal-cg-wall::after{background:linear-gradient(180deg,#eaf2fa24 8%,#eaf2fa55 35%,#e8edf5eb 67%,#e8edf5 86%)}
- body:has(.journal-cg-wall) .main>.column>.header::before{background:#e1edf7b8}
  body .ginka-home .ginka-article-list{padding:5px 12px;backdrop-filter:none;background:#f8fbffe8}
 }
 @media print{.journal-cg-wall{display:none}}
@@ -503,3 +505,14 @@ body:has(.journal-cg-wall) .footer>.footer-inner :is(.copyright,.footer-custom){
 
 /* Keep third-party comment controls intact but align the whole discussion with the body text grid. */
 body .main-inner.post .journal-discussion{padding-inline:clamp(16px,5vw,56px)}
+body.search-active [data-ginka-widget]{visibility:hidden}
+body .search-popup .search-result-list>li:focus-within{background:#edf4fb}
+body :is(.search-popup,.journal-feed,.journal-outline,.journal-sidebar-links) :is(a,button,input):focus-visible{
+ outline:2px solid #315f89!important;outline-offset:2px
+}
+body .journal-outline a:focus-visible{outline-offset:-2px}
+@media(prefers-reduced-transparency:reduce){
+ body .ginka-home :is(.ginka-article-list,.journal-profile),body .main-inner .post-block{
+  background:#f8fbff!important;backdrop-filter:none
+ }
+}

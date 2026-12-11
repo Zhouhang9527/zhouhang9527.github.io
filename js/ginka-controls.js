@@ -14,7 +14,6 @@
         img.src = img.getAttribute('data-sidebar-src');
         img.removeAttribute('data-sidebar-src');
       });
-      if (!window.__ginkaMusicBooted && typeof window.GINKA_LOAD_MUSIC === 'function') window.GINKA_LOAD_MUSIC().catch(() => {});
     }
     if (toggle) toggle.setAttribute('aria-expanded', String(open));
   }
@@ -101,7 +100,11 @@
       if (progress) progress.setAttribute('aria-valuenow', String(Math.round(audio.duration ? audio.currentTime / audio.duration * 100 : 0)));
     });
   }
-  window.addEventListener('sidebar:show', function () { document.body.classList.add('sidebar-active'); syncDrawer(); });
+  window.addEventListener('sidebar:show', function (event) {
+    document.body.classList.add('sidebar-active');
+    syncDrawer();
+    if (event.detail !== 'welcome' && !window.__ginkaMusicBooted) window.GINKA_LOAD_MUSIC?.().catch(() => {});
+  });
   window.addEventListener('sidebar:hide', function () { document.body.classList.remove('sidebar-active'); syncDrawer(); });
   document.addEventListener('pjax:success', setup);
   if (document.readyState === 'loading' && !document.body) document.addEventListener('DOMContentLoaded', start, { once: true });

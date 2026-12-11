@@ -6,7 +6,7 @@ const opened=()=>document.body.classList.contains('sidebar-active');
 const clear=()=>{clearTimeout(timer);timer=0;};
 function show(kind){
  if(!drawer()||opened())return;
- mode=kind;window.dispatchEvent(new Event('sidebar:show'));
+ mode=kind;window.dispatchEvent(new CustomEvent('sidebar:show',{detail:kind}));
 }
 function hide(){
  clear();mode='';
@@ -19,7 +19,7 @@ function leaveSoon(){
  },240);
 }
 function welcome(){
- if(!desktop.matches||document.hidden||!drawer()||opened())return;
+ if(!desktop.matches||document.hidden||!drawer()||opened()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  show('welcome');
  timer=setTimeout(()=>{if(mode==='welcome')hide();},1500);
 }
@@ -28,7 +28,8 @@ if(document.readyState==='complete')setTimeout(welcome,0);
 else document.addEventListener('DOMContentLoaded',()=>setTimeout(welcome,0),{once:true});
 
 document.addEventListener('pointermove',event=>{
- if(!desktop.matches||event.pointerType!=='mouse')return;
+ if(!desktop.matches||event.pointerType!=='mouse'||document.body.classList.contains('search-active'))return;
+ if(event.clientX>14&&!atEdge&&mode!=='edge')return;
  const edge=event.clientX<=14;
  const enteredEdge=edge&&!atEdge;
  atEdge=edge;
@@ -46,7 +47,13 @@ document.documentElement.addEventListener('pointerleave',()=>{
  if(mode==='edge')leaveSoon();
 });
 function takeControl(event){
- if(mode&&drawer()?.contains(event.target)){clear();if(mode==='welcome')mode='';}
+ if(mode&&drawer()?.contains(event.target)){
+  clear();
+  if(mode==='welcome'){
+   mode='';
+   window.GINKA_LOAD_MUSIC?.().catch(()=>{});
+  }
+ }
 }
 document.addEventListener('pointerdown',takeControl);
 document.addEventListener('focusin',event=>{

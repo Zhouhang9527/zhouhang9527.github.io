@@ -16,7 +16,7 @@ self.addEventListener('activate', event => {
 });
 
 async function save(request, response) {
-  if (!response.ok || response.type === 'opaque' || response.headers.get('Cache-Control')?.includes('no-store')) return;
+  if (response.status !== 200 || response.type === 'opaque' || response.headers.get('Cache-Control')?.includes('no-store')) return;
   const cache = await caches.open(CACHE_RUNTIME);
   await cache.put(request, response);
   const keys = await cache.keys();
@@ -26,7 +26,7 @@ async function save(request, response) {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/') || request.headers.has('Range')) return;
   const documentRequest = request.mode === 'navigate' || request.destination === 'document'
     || /(?:\/|\.html)$/.test(url.pathname) || request.headers.get('Accept')?.includes('text/html');
   const staticRequest = ['style', 'script', 'image', 'font'].includes(request.destination) || url.pathname === '/search.xml';
@@ -35,11 +35,18 @@ self.addEventListener('fetch', event => {
 
   const immutable = !documentRequest && (/^[a-f0-9]{10}$/.test(url.searchParams.get('v') || '')
     || (url.pathname.startsWith('/vendor/') && /\/\d+\.\d+\.\d+\//.test(url.pathname)));
-  const cachedResponse = Promise.all([caches.open(CACHE_RUNTIME), caches.open(CACHE_SHELL)])
-    .then(async ([runtime, shell]) => await runtime.match(request) || await shell.match(request));
+  const cacheKey = new URL(url);
+  if (documentRequest) {
+    cacheKey.searchParams.delete('highlight');
+    cacheKey.pathname = cacheKey.pathname.replace(/\/index\.html$/, '/');
+  }
+  const cachedResponse = caches.open(CACHE_RUNTIME)
+    .then(cache => cache.match(cacheKey.href))
+    .then(hit => hit || (SHELL_FILES.includes(cacheKey.pathname) ? caches.match(cacheKey.href, { cacheName: CACHE_SHELL }) : undefined))
+    .catch(() => undefined);
   const update = cachedResponse.then(cached => {
     if (immutable && cached) return null;
-    return fetch(request).then(response => ({ response, saved: save(request, response.clone()).catch(() => {}) }));
+    return fetch(request).then(response => ({ response, saved: save(cacheKey.href, response.clone()).catch(() => {}) }));
   });
   event.waitUntil(update.then(result => result?.saved).catch(() => {}));
   event.respondWith((async () => {

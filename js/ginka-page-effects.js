@@ -3,46 +3,64 @@
   if (window.__ginkaPageEffectsReady) return;
   window.__ginkaPageEffectsReady = true;
 
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   (function initReveals() {
-    var media = null;
-    var frame = 0;
-    function cleanup() {
-      cancelAnimationFrame(frame);
-      if (media) media.revert();
-      media = null;
+    if (!window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        if (!reducedMotion.matches) entry.target.classList.add('journal-revealed');
+      }
+    });
+    function watch() {
+      observer.disconnect();
+      if (reducedMotion.matches) return;
+      const cards = document.querySelectorAll('.journal-entry, .journal-archive-row, .journal-taxonomy-item');
+      for (const card of cards) {
+        if (card.getBoundingClientRect().top >= innerHeight) observer.observe(card);
+      }
     }
-    function init() {
-      cleanup();
-      var gsap = window.gsap;
-      var triggers = window.ScrollTrigger;
-      if (!gsap || !triggers) return;
-      gsap.registerPlugin(triggers);
-      media = gsap.matchMedia();
-      media.add('(min-width: 769px) and (prefers-reduced-motion: no-preference)', function (context) {
-        // Late loading must never hide something the reader has already seen.
-        var cards = gsap.utils.toArray('.journal-entry, .journal-archive-row, .journal-taxonomy-item, .journal-island-heading')
-          .filter(function (node) { return node.getBoundingClientRect().top >= window.innerHeight + 12; });
-        if (!cards.length) return;
-        gsap.set(cards, { autoAlpha: 0, y: 8 });
-        context.add('reveal', function (batch) {
-          gsap.to(batch, {
-            autoAlpha: 1, y: 0, duration: .44, ease: 'power2.out',
-            stagger: .035, overwrite: 'auto', clearProps: 'transform,opacity,visibility'
-          });
-        });
-        triggers.batch(cards, {
-          start: 'top 97%', once: true, interval: .06, batchMax: 4,
-          onEnter: function (batch) { context.reveal(batch); },
-          onEnterBack: function (batch) { context.reveal(batch); }
-        });
-      });
+    document.addEventListener('pjax:send', () => observer.disconnect());
+    document.addEventListener('pjax:complete', watch);
+    reducedMotion.addEventListener('change', watch);
+    watch();
+  })();
+
+  (function initBackdrop() {
+    let previous;
+    let overlay;
+    let timeout;
+    function clear() {
+      clearTimeout(timeout);
+      overlay?.remove();
+      overlay = previous = null;
     }
-    function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(init); }
-    window.addEventListener('ginka:gsap-ready', schedule);
-    document.addEventListener('pjax:send', cleanup);
-    document.addEventListener('pjax:complete', schedule);
-    if (document.readyState === 'loading' && !document.body) document.addEventListener('DOMContentLoaded', schedule, { once: true });
-    else schedule();
+    document.addEventListener('pjax:send', () => {
+      clear();
+      if (reducedMotion.matches || document.hidden) return;
+      const image = document.querySelector('.journal-cg-wall .journal-hero-art');
+      if (!image?.naturalWidth) return;
+      const style = getComputedStyle(image);
+      previous = { image, top: style.top, height: style.height, position: style.objectPosition };
+    });
+    document.addEventListener('pjax:complete', () => {
+      const next = document.querySelector('.journal-cg-wall .journal-hero-art');
+      if (!previous || !next || previous.image.src === next.src || reducedMotion.matches) return clear();
+      const image = overlay = previous.image;
+      image.className = 'journal-outgoing-art';
+      Object.assign(image.style, { top: previous.top, height: previous.height, objectPosition: previous.position });
+      next.after(image);
+      timeout = setTimeout(clear, 1800);
+      next.decode().then(() => {
+        if (overlay !== image) return;
+        image.addEventListener('animationend', clear, { once: true });
+        image.classList.add('is-leaving');
+      }).catch(() => { if (overlay === image) clear(); });
+    });
+    document.addEventListener('pjax:error', clear);
+    window.addEventListener('pagehide', clear);
+    reducedMotion.addEventListener('change', clear);
   })();
 
   (function initLikeDislikeBridge() {

@@ -351,18 +351,73 @@ body .header .menu-item a:hover, body .header .popup-trigger:hover { box-shadow:
 .journal-actions a > span, .journal-read > span, .journal-chapters b { display: inline-block; transition: transform .22s cubic-bezier(.22,1,.36,1); }
 .journal-chapters a { transition: background-color .2s ease; }
 @media (hover: hover) and (pointer: fine) {
-  .journal-actions a:hover > span, .journal-read:hover > span, .journal-chapters a:hover b { transform: translateX(3px); }
+  .journal-actions a:hover > span, .journal-chapters a:hover b { transform: translateX(3px); }
 }
-@keyframes journal-soft-enter { from { opacity: .85; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes journal-soft-enter { from { opacity: .55; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes journal-art-exit { to { opacity: 0; } }
+@keyframes journal-menu-enter { from { opacity: 0; transform: translateY(-5px) scale(.985); } }
+@keyframes journal-wing { 35% { rotate: -10deg; scale: 1.1; } 70% { rotate: 5deg; scale: 1.04; } }
 @keyframes journal-route-sweep { from { transform: translateX(-110%); } to { transform: translateX(350%); } }
+.journal-cg-wall .journal-outgoing-art {
+  position: absolute; left: 0; width: 100%; margin: 0; object-fit: cover; pointer-events: none;
+}
+body .search-popup { transform: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .journal-hero-copy { animation: journal-soft-enter .46s cubic-bezier(.22,1,.36,1) both; }
-  .journal-route-enter { animation: journal-soft-enter .32s cubic-bezier(.22,1,.36,1); }
+  :root { --journal-ease: cubic-bezier(.22,1,.36,1); }
+  .journal-outgoing-art.is-leaving { animation: journal-art-exit .42s ease-in-out forwards; }
+  .journal-revealed { animation: journal-soft-enter .38s var(--journal-ease); }
+  .journal-route-enter > :is(.journal-masthead,.journal-page-nav,.journal-reading-nav),
+  .journal-route-enter .post-header { animation: journal-soft-enter .32s var(--journal-ease); }
+  .ginka-home .journal-feed { animation: journal-soft-enter .44s var(--journal-ease); }
+  .ginka-home .journal-profile { animation: journal-soft-enter .44s .055s var(--journal-ease) backwards; }
+  .journal-mobile-menu[open] .journal-mobile-links { transform-origin: top right; animation: journal-menu-enter .22s var(--journal-ease); }
+  .journal-mobile-menu summary > span { transition: rotate .24s var(--journal-ease); }
+  .journal-mobile-menu[open] summary > span { rotate: 180deg; }
+  body .search-pop-overlay { transition: visibility 0s linear .18s, background-color .18s ease; }
+  body.search-active .search-pop-overlay { transition-delay: 0s; }
+  body .search-popup {
+    opacity: 0; transform: translateY(-8px) scale(.99); transform-origin: top center;
+    transition: transform .16s ease-in, opacity .14s ease;
+  }
+  body.search-active .search-popup {
+    opacity: 1; transform: none;
+    transition: transform .32s var(--journal-ease), opacity .18s ease-out;
+  }
+  body .search-popup .search-result-list > li { transition: background-color .16s ease; }
+  body :is(.journal-read,.journal-entry-tags a,.menu-item a,.menu-item-search button,.sidebar-toggle,[data-ginka-tools] button) {
+    transition-property: color, background-color, border-color, scale;
+    transition-duration: .18s; transition-timing-function: ease-out;
+  }
+  body :is(.journal-read,.journal-entry-tags a,.menu-item a,.menu-item-search button,.sidebar-toggle,[data-ginka-tools] button):active {
+    scale: .96; transition-duration: .08s;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .journal-entry-content, .journal-archive-row > span, .journal-read > span {
+    transition: translate .32s var(--journal-ease);
+  }
+  .journal-entry:is(:hover,:focus-within) .journal-entry-content { translate: 3px 0; }
+  .journal-entry:is(:hover,:focus-within) .journal-read > span { translate: 4px 0; }
+  .journal-archive-row:is(:hover,:focus-within) > span { translate: 2px -2px; }
+  body :is(.journal-taxonomy-item,.journal-related-card) {
+    transition: translate .3s var(--journal-ease), background-color .2s, border-color .2s;
+  }
+  body :is(.journal-taxonomy-item,.journal-related-card):is(:hover,:focus-visible) { translate: 0 -2px; }
+  body .header .main-menu > .menu-item > a { position: relative; }
+  body .header .main-menu > .menu-item > a::after {
+    content: ''; position: absolute; inset: auto 28% 2px; height: 2px; border-radius: 2px;
+    background: #729ebc; transform: scaleX(0); transition: transform .28s var(--journal-ease);
+  }
+  body .header .main-menu > .menu-item > a:is(:hover,:focus-visible)::after { transform: scaleX(1); }
+  [data-ginka-toggle]:is(:hover,:focus-visible) img { animation: journal-wing .48s ease-in-out; }
 }
 .journal-route-progress { position: fixed; z-index: 9998; inset: 0 0 auto; height: 2px; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .16s ease; }
 .journal-route-progress::after { content: ''; display: block; width: 28%; height: 100%; background: #7198b4; transform: translateX(-110%); }
 .journal-route-progress.is-visible { opacity: 1; }
 .journal-route-progress.is-visible::after { animation: journal-route-sweep 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .journal-route-progress.is-visible::after { animation: none; transform: none; width: 100%; }
+}
 .journal-search-suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0; }
 body .search-popup .search-result-list { margin: 0; padding: 0; }
 body .search-popup .search-result-list > li { padding: 20px 0; border-bottom: 1px solid var(--journal-line); }

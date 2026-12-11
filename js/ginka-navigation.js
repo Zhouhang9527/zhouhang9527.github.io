@@ -6,9 +6,10 @@
     const current = location.pathname.replace(/index\.html$/, '');
     document.querySelectorAll('.header .menu-item a[href]').forEach(link => {
       const path = link.pathname.replace(/index\.html$/, '');
-      const active = current === path || (path !== '/' && current.startsWith(path));
+      const active = current === path || (path !== '/' && current.startsWith(path))
+        || (path === '/' && /^\/page\/\d+\/$/.test(current));
       link.classList.toggle('menu-item-active', active);
-      if (active) link.setAttribute('aria-current', 'page');
+      if (active) link.setAttribute('aria-current', current === path ? 'page' : 'location');
       else link.removeAttribute('aria-current');
     });
   }
@@ -21,13 +22,15 @@
     const input = tools.querySelector('input');
     const clear = tools.querySelector('button');
     const status = tools.querySelector('[role="status"]');
-    const items = [...document.querySelectorAll('.journal-taxonomy-item')];
+    const items = [...document.querySelectorAll('.journal-taxonomy-item')].map(item => ({
+      item, name: item.querySelector('h2').textContent.normalize('NFKC').toLocaleLowerCase()
+    }));
     const empty = document.querySelector('.journal-topic-empty');
     function update() {
-      const query = input.value.trim().toLocaleLowerCase();
+      const query = input.value.normalize('NFKC').trim().toLocaleLowerCase();
       let count = 0;
-      items.forEach(item => {
-        const matches = item.querySelector('h2').textContent.toLocaleLowerCase().includes(query);
+      items.forEach(({ item, name }) => {
+        const matches = name.includes(query);
         item.hidden = !matches;
         if (matches) count++;
       });

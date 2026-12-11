@@ -17,7 +17,7 @@ if(widget){
  function syncVolume(){
   audio.volume=level/100;audio.muted=level===0;
   volume.dataset.level=String(level);
-  volume.title=volume.ariaLabel='银花语音：'+(level===0?'静音':level+'%')+'，点击切换音量';
+  volume.ariaLabel='银花语音：'+(level===0?'静音':level+'%')+'，点击切换音量';
  }
  syncVolume();
  volume.onclick=()=>{
@@ -42,9 +42,9 @@ if(widget){
  const opposite=pack=>pack.profile.form==='child'?'adult':'child';
  function updateControls(pack){
   mount.dataset.form=pack.profile.form;
-  if(role)role.title=role.ariaLabel='切换到'+formNames[opposite(pack)];
+  if(role)role.ariaLabel='切换到'+formNames[opposite(pack)];
   const current=pack.wardrobe?.find(x=>x.dress===pack.profile?.dress);
-  dress.title=dress.ariaLabel=current?'换衣服（当前：'+current.label+'）':'换衣服';
+  dress.ariaLabel=current?'换衣服（当前：'+current.label+'）':'换衣服';
   dress.disabled=(pack.wardrobe?.length??0)<2;
  }
  function start(){

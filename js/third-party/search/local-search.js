@@ -25,10 +25,8 @@ function initGinkaSearch() {
   status.setAttribute('role', 'status');
   results.before(status);
 
-  function highlight(text, queryWords) {
+  function highlight(text, pattern) {
     const fragment = document.createDocumentFragment();
-    if (!queryWords.length) { fragment.append(text); return fragment; }
-    const pattern = new RegExp(queryWords.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length).join('|'), 'gi');
     let previous = 0;
     for (const match of text.matchAll(pattern)) {
       fragment.append(text.slice(previous, match.index));
@@ -42,6 +40,7 @@ function initGinkaSearch() {
   function render() {
     if (!search.isfetched || composing) return;
     const query = input.value.trim().toLowerCase();
+    if (renderedQuery === query) return;
     renderedQuery = query;
     if (!query) {
       status.textContent = '输入关键词，搜索全部文章。支持 Ctrl / ⌘ K 快速打开。';
@@ -58,22 +57,24 @@ function initGinkaSearch() {
     const hits = GinkaSearch.rank(search.datas, query);
     status.textContent = hits.length ? `找到 ${hits.length} 篇相关文章` : '没有找到相关文章，试试「CTF」「Android」或「逆向」。';
     results.replaceChildren();
-    const words = GinkaSearch.tokens(query);
     if (hits.length) {
+      const words = GinkaSearch.tokens(query);
+      const pattern = new RegExp(words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length).join('|'), 'gi');
+      const highlightQuery = words.join(' ');
       const list = document.createElement('ul'); list.className = 'search-result-list';
       for (const { entry, snippets } of hits) {
         const destination = new URL(entry.url, location.origin);
         if (destination.origin !== location.origin || !['http:', 'https:'].includes(destination.protocol)) continue;
-        destination.searchParams.set('highlight', words.join(' '));
+        destination.searchParams.set('highlight', highlightQuery);
         const item = document.createElement('li');
         const title = document.createElement('a'); title.className = 'search-result-title'; title.href = destination.href;
-        title.append(highlight(entry.title, words)); item.appendChild(title);
+        title.append(highlight(entry.title, pattern)); item.appendChild(title);
         const meta = document.createElement('p'); meta.className = 'journal-search-meta';
         meta.textContent = [entry.date, entry.tags].filter(Boolean).join(' · '); item.appendChild(meta);
         for (const snippet of snippets.slice(0, 1)) {
           const link = document.createElement('a'); link.href = destination.href;
           const paragraph = document.createElement('p'); paragraph.className = 'search-result';
-          paragraph.append(snippet.prefix, highlight(snippet.text, words), snippet.suffix);
+          paragraph.append(snippet.prefix, highlight(snippet.text, pattern), snippet.suffix);
           link.appendChild(paragraph); item.appendChild(link);
         }
         list.appendChild(item);
@@ -165,7 +166,8 @@ function initGinkaSearch() {
     skipInputValue = null;
   });
   document.addEventListener('keydown', event => {
-    if (event.defaultPrevented || composing || event.isComposing) return;
+    // Some IMEs only report 229 on the key that confirms a candidate.
+    if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
       const target = event.target;
       if (target instanceof Element && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
@@ -173,7 +175,8 @@ function initGinkaSearch() {
     }
     if (!document.body.classList.contains('search-active')) return;
     if (event.key === 'Escape') { event.preventDefault(); close(); }
-    if (!event.altKey && !event.ctrlKey && !event.metaKey) {
+    if (!event.altKey && !event.ctrlKey && !event.metaKey &&
+        (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter')) {
       const active = document.activeElement;
       if (active === input && (event.key === 'ArrowDown' || event.key === 'Enter') && renderedQuery !== input.value.trim().toLowerCase()) {
         clearTimeout(debounce);
