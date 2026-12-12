@@ -4,8 +4,17 @@ const widget=document.querySelector('[data-ginka-widget]');
 if(widget){
  const toggle=widget.querySelector('[data-ginka-toggle]'),mount=widget.querySelector('[data-ginka-mascot]');
  const canvas=mount.querySelector('canvas'),bubble=widget.querySelector('[data-ginka-bubble]'),caption=bubble.firstElementChild,original=bubble.querySelector('[data-ginka-original]');
+ bubble.tabIndex=0; bubble.setAttribute('aria-label','银花对白');
  const tools=widget.querySelector('[data-ginka-tools]'),talk=tools.querySelector('[data-ginka-talk]');
  const dress=tools.querySelector('[data-ginka-dress]'),role=tools.querySelector('[data-ginka-form]'),volume=tools.querySelector('[data-ginka-volume]'),status=tools.querySelector('[data-ginka-status]');
+ widget.querySelectorAll('button[title]').forEach(button=>button.removeAttribute('title'));
+ widget.append(status);
+ const notice=document.createElement('span');notice.className='ginka-status-notice';notice.setAttribute('aria-hidden','true');widget.append(notice);
+ let statusDelay=0,statusClear=0;
+ function clearStatus(){clearTimeout(statusDelay);clearTimeout(statusClear);status.textContent='';notice.textContent='';}
+ function announce(message){clearStatus();status.textContent=message;}
+ function loading(message){clearStatus();statusDelay=setTimeout(()=>{status.textContent=message;notice.textContent=message;},900);}
+ function failure(message){announce(message);notice.textContent=message;statusClear=setTimeout(clearStatus,4000);}
  const audio=new Audio();audio.preload='none';
  const assetVersion=new URL(import.meta.url).search;
  const profileUrl=path=>'/ginka/'+path+assetVersion;
@@ -23,12 +32,30 @@ if(widget){
  volume.onclick=()=>{
   level=levels[(levels.indexOf(level)+1)%levels.length];syncVolume();
   try{localStorage.setItem(volumeKey,String(level));}catch{}
-  status.textContent=level===0?'银花语音已静音':'银花语音音量 '+level+'%';
+  if(level===0){stopVoice();scheduleBubble();}
+  announce(level===0?'银花语音已静音':'银花语音音量 '+level+'%');
  };
- let ready=null,draw=null,index=-1,revision=0,open=false,changing=false,timer=0,showTime=0;
- const hideBubble=()=>{clearTimeout(timer);bubble.hidden=true;caption.textContent='';original.textContent='';original.hidden=true;};
- const hideSoon=ms=>{clearTimeout(timer);timer=setTimeout(hideBubble,ms);};
- function stop(){audio.pause();audio.removeAttribute('src');audio.load();hideBubble();}
+ let ready=null,draw=null,index=-1,revision=0,open=false,changing=false,voiceRevision=0,voiceActive=false;
+ let bubbleTimer=0,fadeTimer=0;
+ const reading=()=>{const selection=window.getSelection();return bubble.matches(':hover,:focus-within')||!!(selection&&!selection.isCollapsed&&(bubble.contains(selection.anchorNode)||bubble.contains(selection.focusNode)));};
+ function keepBubble(){clearTimeout(bubbleTimer);clearTimeout(fadeTimer);delete bubble.dataset.fading;}
+ const hideBubble=()=>{keepBubble();bubble.hidden=true;caption.textContent='';original.textContent='';original.hidden=true;};
+ function scheduleBubble(){
+  keepBubble();if(bubble.hidden||voiceActive||reading())return;
+  const delay=Math.min(20000,Math.max(8000,(caption.textContent.length+original.textContent.length)*180));
+  bubbleTimer=setTimeout(()=>{if(voiceActive||reading())return;bubble.dataset.fading='true';fadeTimer=setTimeout(()=>{if(!voiceActive&&!reading())hideBubble();else keepBubble();},400);},delay);
+ }
+ bubble.addEventListener('pointerenter',keepBubble);
+ bubble.addEventListener('pointerleave',scheduleBubble);
+ bubble.addEventListener('focusin',keepBubble);
+ bubble.addEventListener('focusout',()=>setTimeout(scheduleBubble,0));
+ bubble.addEventListener('scroll',scheduleBubble,{passive:true});
+ bubble.addEventListener('pointerdown',keepBubble);
+ bubble.addEventListener('pointerup',scheduleBubble);
+ document.addEventListener('selectionchange',()=>{if(!bubble.hidden){if(reading())keepBubble();else scheduleBubble();}});
+ function endVoice(){if(!voiceActive)return;voiceActive=false;window.dispatchEvent(new Event('ginka:voice-end'));}
+ function stopVoice(){voiceRevision++;audio.pause();audio.removeAttribute('src');audio.load();endVoice();}
+ function stop(){stopVoice();hideBubble();}
  async function readProfile(prefs, fallback=false){
   let r=prefs?await fetch(profileUrl('portraits/'+portraitKey(prefs)+'.json')):null;
   if(!r?.ok&&fallback){prefs=null;r=await fetch(profileUrl('mascot.json'));}
@@ -57,13 +84,14 @@ if(widget){
   return ready;
  }
  function busy(button,active){
-  changing=active;talk.disabled=active;
+  changing=active;talk.disabled=active;dress.disabled=active; if(role)role.disabled=active;
   if(active){mount.setAttribute('aria-busy','true');button.setAttribute('aria-busy','true');}
   else{mount.removeAttribute('aria-busy');dress.removeAttribute('aria-busy');role?.removeAttribute('aria-busy');}
  }
  async function changeLook(button,changeForm){
   if(!open||changing||button.disabled)return;
   busy(button,true);
+  loading(changeForm?'正在切换角色…':'正在更换服装…');
   const call=++revision;draw?.cancel();let candidate=null;
   if(changeForm)stop();
   try{
@@ -85,21 +113,21 @@ if(widget){
     draw.dispose();draw=candidate;candidate=null;
     index=current;ready=Promise.resolve(target);updateControls(target);
     setPortrait(selected.form,selected.period,selected.dress);
-    status.textContent=changeForm?'已切换到'+formNames[selected.form]:'已换上'+next.label;
+    announce(changeForm?'已切换到'+formNames[selected.form]:'已换上'+next.label);
    });
    draw?.preload(target.lines[(current+1)%target.lines.length].visual).catch(()=>{});
   }catch{
-   if(open&&call===revision)status.textContent=changeForm?'换人失败，已保留当前角色':'没有换装成功，已保留当前服装';
+   if(open&&call===revision)failure(changeForm?'换人失败，已保留当前角色':'没有换装成功，已保留当前服装');
   }finally{
    candidate?.dispose();
-   if(call===revision)busy(button,false);
+   if(call===revision){busy(button,false);const pack=await ready?.catch(()=>null);if(pack)updateControls(pack);}
   }
  }
  dress.onclick=()=>changeLook(dress,false);
  if(role)role.onclick=()=>changeLook(role,true);
  function close(moveFocus=false){
   open=false;changing=false;revision++;mount.hidden=true;tools.hidden=true;talk.disabled=false;
-  busy(dress,false);status.textContent='';
+  busy(dress,false);clearStatus();
   toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','展开银花');
   toggle.removeAttribute('aria-busy');draw?.cancel();stop();
   if(moveFocus)toggle.focus({preventScroll:true});
@@ -108,6 +136,7 @@ if(widget){
   if(open){close();return;}
   const token=++revision;open=true;
   toggle.setAttribute('aria-busy','true');
+  toggle.setAttribute('aria-label','正在加载银花，点击取消');loading('正在加载银花…');
   try{
    const pack=await start();
    if(token!==revision||!open)return;
@@ -115,21 +144,21 @@ if(widget){
    if(token!==revision||!open)return;
    toggle.removeAttribute('aria-busy');
    toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','收起银花');
-   mount.hidden=false;updateControls(pack);tools.hidden=false;
-  }catch{if(token===revision){close();toggle.setAttribute('aria-label','重新加载银花');}}
+   mount.hidden=false;updateControls(pack);tools.hidden=false;clearStatus();
+  }catch{if(token===revision){close();toggle.setAttribute('aria-label','重新加载银花');failure('加载失败，请点击重试');}}
  };
  async function nextLine(){
   if(!open||changing)return;
   const call=++revision;
+  stop();loading('正在加载对白…');mount.setAttribute('aria-busy','true');
   try{
    const pack=await start();
    if(!open||call!==revision)return;
    const nextIndex=(index+1)%pack.lines.length,line=pack.lines[nextIndex];
-   stop();
    const changed=await draw.show(line.visual,()=>{
     index=nextIndex;mount.dataset.clip=line.id;caption.lang=line.language==='ja'?'ja':'zh-CN';
     original.textContent=line.language==='ja'?'':(line.originalJapanese??'');original.hidden=!original.textContent;
-    caption.textContent=line.text.startsWith('"')&&line.text.endsWith('"')?line.text.slice(1,-1):line.text;bubble.hidden=false;showTime=Date.now();hideSoon(4500);
+    caption.textContent=line.text.startsWith('"')&&line.text.endsWith('"')?line.text.slice(1,-1):line.text;bubble.hidden=false;clearStatus();scheduleBubble();
    });
    if(!changed||call!==revision||!open)return;
    if(level>0){
@@ -137,15 +166,20 @@ if(widget){
     const base=pack.voiceBase??'/ginka-pack/';
     if(/^voice\/clip-\d+\.ogg$/.test(line.voice)&&
        (base==='/ginka-pack/'||/^https:\/\/raw\.githubusercontent\.com\/Zhouhang9527\/(?:ginka-voice-data|zhouhang9527\.github\.io)\/[a-f0-9]{40}\/$/.test(base))){
-     audio.src=base+line.voice;void audio.play().catch(()=>{});
+     const voiceCall=++voiceRevision;audio.src=base+line.voice;loading('正在加载语音…');
+     void audio.play().catch(()=>{if(voiceCall===voiceRevision){endVoice();failure('语音播放失败，可继续阅读对白');scheduleBubble();}});
     }
    }
    draw.preload(pack.lines[(index+1)%pack.lines.length].visual).catch(()=>{});
-  }catch{} // Missing private art must not disturb reading.
+  }catch{if(open&&call===revision)failure('对白加载失败，请重试');}
+  finally{if(call===revision)mount.removeAttribute('aria-busy');}
  }
  mount.onclick=talk.onclick=nextLine;
- audio.onended=()=>{if(!bubble.hidden)hideSoon(Math.max(500,2400-(Date.now()-showTime)));};
- audio.onloadedmetadata=()=>{if(!bubble.hidden&&Number.isFinite(audio.duration))hideSoon(Math.min(11000,Math.max(2500,audio.duration*1000+650)));};
+ audio.onplaying=()=>{if(open&&level>0&&audio.getAttribute('src')&&!audio.paused){if(!voiceActive){voiceActive=true;window.dispatchEvent(new Event('ginka:voice-start'));}keepBubble();clearStatus();}};
+ audio.onwaiting=()=>{if(open&&audio.getAttribute('src')){endVoice();scheduleBubble();loading('语音缓冲中…');}};
+ audio.onpause=()=>{if(audio.paused){endVoice();if(open)scheduleBubble();}};
+ audio.onended=()=>{endVoice();if(open){clearStatus();scheduleBubble();}};
+ audio.onerror=()=>{if(audio.getAttribute('src')){voiceRevision++;endVoice();if(open){failure('语音加载失败，可继续阅读对白');scheduleBubble();}}};
  window.addEventListener('pagehide',()=>close());
  // The existing blog keeps this dock mounted during PJAX page changes.
  document.addEventListener('pjax:send',()=>close());

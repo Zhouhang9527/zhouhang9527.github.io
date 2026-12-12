@@ -319,6 +319,8 @@
 
     let masterVolume = DEFAULT_MUSIC_VOLUME;
     let autoGainFactor = 1;
+    let voiceGain = window.__ginkaMusicVoiceActive ? 0.28 : 1;
+    let voiceGainTimer = 0;
     let currentPlayMode = 'list';
     let hasStartedPlayback = false;
     const MUSIC_VOICE_PROFILE = {
@@ -463,9 +465,9 @@
     }
   
     function applyEffectiveVolume(persist) {
-      const effective = clamp(masterVolume * autoGainFactor, 0, 1);
+      const effective = clamp(masterVolume * autoGainFactor * voiceGain, 0, 1);
       audio.volume = effective;
-      updateVolumeIcon(effective);
+      updateVolumeIcon(masterVolume);
       syncVolumeSlider(masterVolume);
       if (volumeToggle) {
         volumeToggle.title = `音量 ${Math.round(masterVolume * 100)}%`;
@@ -474,10 +476,26 @@
       if (persist !== false) {
         storageSet(STORAGE.volume, masterVolume);
       }
-      if (masterVolume > 0.01) {
+      if (persist !== false && masterVolume > 0.01) {
         storageSet(STORAGE.lastVolume, masterVolume);
       }
     }
+
+    function fadeVoiceGain(target) {
+      window.clearTimeout(voiceGainTimer);
+      const from = voiceGain;
+      const start = Date.now();
+      const duration = target < from ? 180 : 420;
+      function step() {
+        const progress = Math.min(1, (Date.now() - start) / duration);
+        voiceGain = from + (target - from) * progress;
+        applyEffectiveVolume(false);
+        if (progress < 1) voiceGainTimer = window.setTimeout(step, 25);
+      }
+      step();
+    }
+    window.addEventListener('ginka:voice-start', () => fadeVoiceGain(0.28));
+    window.addEventListener('ginka:voice-end', () => fadeVoiceGain(1));
   
     function setMasterVolume(volume, persist) {
       masterVolume = clamp(Number(volume), 0, 1);
@@ -907,6 +925,7 @@
       }
   
       let resolved = [];
+      let requestFailed = false;
       if (Array.isArray(track.lyrics) && track.lyrics.length) {
         resolved = track.lyrics;
       } else if (track.lyricsSrc) {
@@ -917,6 +936,7 @@
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           resolved = parseLrc(await response.text());
         } catch (error) {
+          requestFailed = true;
           log('歌词加载失败:', track.title, error && error.message ? error.message : error);
         }
       }
@@ -925,7 +945,7 @@
         resolved = [{ time: 0, text: '暂无歌词' }];
       }
       const normalized = normalizeLyricLines(resolved, track);
-      lyricsCache.set(cacheKey, normalized);
+      if (!requestFailed && !signal.aborted) lyricsCache.set(cacheKey, normalized);
       return normalized;
     }
   
@@ -1234,7 +1254,7 @@
     });
   
     audio.addEventListener('volumechange', () => {
-      updateVolumeIcon(audio.volume);
+      updateVolumeIcon(masterVolume);
     });
   
     audio.addEventListener('ended', () => {

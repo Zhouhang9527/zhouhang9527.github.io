@@ -1,4 +1,7 @@
 // Make deferred controls usable without requiring the visitor to start playback.
+// Remember voice activity even while the music player is still deferred.
+window.addEventListener('ginka:voice-start',()=>{window.__ginkaMusicVoiceActive=true;});
+window.addEventListener('ginka:voice-end',()=>{window.__ginkaMusicVoiceActive=false;});
 const root=document.getElementById('music-player');
 const cover=root?.querySelector('#music-cover img');
 if(cover){

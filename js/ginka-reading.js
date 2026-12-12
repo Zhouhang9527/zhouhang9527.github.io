@@ -11,6 +11,7 @@
   let outlineResized = false;
   let outlineFrame = 0;
   let wrapCode = false;
+  let anchoredRoot = null;
   try { wrapCode = localStorage.getItem('ginka:wrap-code') === '1'; } catch (_) { /* Optional preference. */ }
 
   async function copyText(text) {
@@ -107,18 +108,23 @@
       toolbar.insertBefore(wrap, button);
       const lines = text.split('\n').length;
       if (lines > 40) {
+        const stateKey = 'ginka:code-expanded:' + location.pathname + ':' + body.querySelectorAll('.journal-code').length;
         const expand = document.createElement('button');
         expand.type = 'button'; expand.className = 'journal-code-expand';
-        expand.setAttribute('aria-expanded', 'false');
-        shell.dataset.collapsed = 'true';
         block.id ||= 'journal-code-' + body.querySelectorAll('.journal-code').length;
         expand.setAttribute('aria-controls', block.id);
-        expand.textContent = `展开全部代码 · ${lines} 行`;
-        expand.addEventListener('click', () => {
-          const expanded = shell.dataset.collapsed === 'true';
+        const setExpanded = expanded => {
           shell.dataset.collapsed = String(!expanded);
           expand.setAttribute('aria-expanded', String(expanded));
           expand.textContent = expanded ? '收起长代码' : `展开全部代码 · ${lines} 行`;
+        };
+        let expanded = false;
+        try { expanded = sessionStorage.getItem(stateKey) === '1'; } catch (_) { /* Optional session state. */ }
+        setExpanded(expanded);
+        expand.addEventListener('click', () => {
+          const expanded = shell.dataset.collapsed === 'true';
+          setExpanded(expanded);
+          try { sessionStorage.setItem(stateKey, expanded ? '1' : '0'); } catch (_) { /* Session still works. */ }
           if (!expanded && shell.getBoundingClientRect().top < 0) shell.scrollIntoView({ block: 'start', behavior: 'instant' });
         });
         shell.appendChild(expand);
@@ -261,7 +267,7 @@
   }
 
   function initCodeScroll(body) {
-    body.querySelectorAll('.journal-code .table-container, .journal-code > pre').forEach(region => {
+    body.querySelectorAll('.journal-code .table-container, .journal-code > pre, .journal-code > figure.highlight:not(:has(.table-container))').forEach(region => {
       region.setAttribute('role', 'region');
       region.setAttribute('aria-label', '代码，内容超出时可使用左右方向键滚动');
       const update = () => {
@@ -289,13 +295,42 @@
         const link = document.createElement('a');
         link.className = 'journal-heading-link';
         link.href = '#' + encodeURIComponent(heading.id);
-        link.setAttribute('aria-label', '链接到章节：' + heading.textContent.trim());
+        const label = '复制章节链接：' + heading.textContent.trim();
+        link.setAttribute('aria-label', label);
         link.textContent = '#';
+        let timer;
+        link.addEventListener('click', async event => {
+          if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          const target = new URL(document.querySelector('link[rel="canonical"]')?.href || location.href);
+          target.hash = link.hash;
+          try {
+            await copyText(target.href);
+            clearTimeout(timer);
+            link.setAttribute('aria-label', '章节链接已复制');
+            link.classList.add('is-copied');
+            timer = setTimeout(() => {
+              link.classList.remove('is-copied');
+              link.setAttribute('aria-label', label);
+            }, 1600);
+          } catch {}
+        });
         heading.appendChild(link);
       });
     });
     document.querySelectorAll('.journal-feedback').forEach(initFeedback);
     initOutline();
+    const root = document.getElementById('main-content');
+    if (root && root !== anchoredRoot) {
+      anchoredRoot = root;
+      if (location.hash) {
+        let id = location.hash.slice(1);
+        try { id = decodeURIComponent(id); } catch (_) { /* Keep the literal fragment. */ }
+        const target = document.getElementById(id);
+        const shell = target?.closest('.journal-code[data-collapsed="true"]');
+        shell?.querySelector('.journal-code-expand')?.click();
+        target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
     document.dispatchEvent(new Event('ginka:reading-ready'));
   }
   function scheduleBoot() {

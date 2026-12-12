@@ -18,11 +18,17 @@ function initGinkaSearch() {
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', '搜索博客文章');
-  input.setAttribute('aria-label', '搜索文章标题和正文');
+  input.setAttribute('aria-label', '搜索文章标题、标签和正文');
+  input.setAttribute('enterkeyhint', 'search');
+  results.id = 'journal-search-results';
+  input.setAttribute('aria-controls', results.id);
   input.placeholder = '搜索标题、技术或关键词…';
   const status = document.createElement('p');
   status.className = 'journal-search-status';
   status.setAttribute('role', 'status');
+  status.id = 'journal-search-status';
+  status.setAttribute('aria-atomic', 'true');
+  input.setAttribute('aria-describedby', status.id);
   results.before(status);
 
   function highlight(text, pattern) {
@@ -42,8 +48,9 @@ function initGinkaSearch() {
     const query = input.value.trim().toLowerCase();
     if (renderedQuery === query) return;
     renderedQuery = query;
+    results.scrollTop = 0;
     if (!query) {
-      status.textContent = '输入关键词，搜索全部文章。支持 Ctrl / ⌘ K 快速打开。';
+      status.textContent = '空格分隔关键词，↑↓ 选择，回车打开，Esc 关闭。';
       results.replaceChildren();
       const suggestions = document.createElement('div'); suggestions.className = 'journal-search-suggestions';
       for (const keyword of ['CTF', 'Android', 'Windows', 'IDA Pro']) {
@@ -68,14 +75,14 @@ function initGinkaSearch() {
         destination.searchParams.set('highlight', highlightQuery);
         const item = document.createElement('li');
         const title = document.createElement('a'); title.className = 'search-result-title'; title.href = destination.href;
+        title.setAttribute('aria-label', entry.title);
         title.append(highlight(entry.title, pattern)); item.appendChild(title);
         const meta = document.createElement('p'); meta.className = 'journal-search-meta';
-        meta.textContent = [entry.date, entry.tags].filter(Boolean).join(' · '); item.appendChild(meta);
+        meta.textContent = [entry.date, entry.tags].filter(Boolean).join(' · '); title.appendChild(meta);
         for (const snippet of snippets.slice(0, 1)) {
-          const link = document.createElement('a'); link.href = destination.href;
           const paragraph = document.createElement('p'); paragraph.className = 'search-result';
           paragraph.append(snippet.prefix, highlight(snippet.text, pattern), snippet.suffix);
-          link.appendChild(paragraph); item.appendChild(link);
+          title.appendChild(paragraph);
         }
         list.appendChild(item);
       }
@@ -106,7 +113,7 @@ function initGinkaSearch() {
           tags: entry.querySelector('tags')?.textContent.trim() || '',
           date: entry.querySelector('date')?.textContent.trim() || ''
         })).filter(entry => entry.title && entry.url);
-        search.isfetched = true;
+      search.isfetched = true;
         render();
       } catch (_) {
         status.textContent = '文章索引加载失败，请检查网络后重试。';
@@ -126,7 +133,14 @@ function initGinkaSearch() {
   }
 
   function open(trigger) {
-    if (!document.body.classList.contains('search-active')) opener = trigger || document.activeElement;
+    if (document.body.classList.contains('sidebar-active')) {
+      window.dispatchEvent(new Event('sidebar:hide'));
+      if (!trigger) trigger = document.querySelector('.sidebar-toggle');
+    }
+    if (!document.body.classList.contains('search-active')) {
+      opener = trigger || document.activeElement;
+      if (!opener || opener === document.body) opener = document.querySelector('.menu-item-search button');
+    }
     document.querySelectorAll('.journal-mobile-menu[open]').forEach(menu => { menu.open = false; });
     NexT.utils.setGutter();
     document.body.classList.add('search-active');
@@ -137,6 +151,8 @@ function initGinkaSearch() {
   function close(restoreFocus = true) {
     if (!document.body.classList.contains('search-active')) return;
     clearTimeout(debounce);
+    composing = false;
+    skipInputValue = null;
     NexT.utils.setGutter('0');
     document.body.classList.remove('search-active');
     if (restoreFocus && opener?.isConnected) {
@@ -169,12 +185,18 @@ function initGinkaSearch() {
     // Some IMEs only report 229 on the key that confirms a candidate.
     if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+      if (document.body.classList.contains('search-active')) {
+        event.preventDefault();
+        input.focus();
+        input.select();
+        return;
+      }
       const target = event.target;
-      if (target instanceof Element && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+      if (target instanceof Element && !dialog.contains(target) && target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
       event.preventDefault(); open(); return;
     }
     if (!document.body.classList.contains('search-active')) return;
-    if (event.key === 'Escape') { event.preventDefault(); close(); }
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
     if (!event.altKey && !event.ctrlKey && !event.metaKey &&
         (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter')) {
       const active = document.activeElement;
@@ -184,7 +206,7 @@ function initGinkaSearch() {
       }
       const titles = [...results.querySelectorAll('.search-result-title')];
       const index = titles.indexOf(active);
-      if (active === input || index >= 0) {
+        if (active === input || index >= 0) {
         if (titles.length && (event.key === 'ArrowDown' || (event.key === 'ArrowUp' && index >= 0))) {
           event.preventDefault();
           const next = event.key === 'ArrowDown' ? titles[Math.min(index+1,titles.length-1)] :

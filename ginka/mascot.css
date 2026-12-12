@@ -31,6 +31,18 @@
 body [data-ginka-dock] #atri-message-box{top:auto;bottom:calc(100% + 8px);left:auto;right:0;transform:none;width:clamp(220px,22vw,272px);max-width:calc(100vw - 32px);box-sizing:border-box;pointer-events:none}
 body [data-ginka-dock] #atri-message-box::after{left:calc(100% - 35px)}
 body [data-ginka-dock] [data-ginka-original]{display:block;margin-top:3px;font-size:.86em;opacity:.83;overflow-wrap:anywhere}
+body [data-ginka-dock] #atri-message-box{max-height:min(38dvh,280px);overflow:auto;overscroll-behavior:contain;pointer-events:auto;color:#263f56;background:#f8fbff;line-height:1.65;overflow-wrap:anywhere}
+body [data-ginka-dock] #atri-message-box .atri-message-content{color:#263f56;font-size:14px}
+body [data-ginka-dock] #atri-message-box:focus-visible{outline:2px solid var(--gk-blue);outline-offset:2px}
+body [data-ginka-dock] #atri-message-box{opacity:1;transition:opacity .35s ease}
+body [data-ginka-dock] #atri-message-box[data-fading=true]{opacity:0}
+[data-ginka-widget] .ginka-status-notice:not(:empty){position:absolute;right:0;top:100%;width:max-content;max-width:min(240px,calc(100vw - 24px));padding:4px 8px;box-sizing:border-box;border:1px solid #afc3d3;border-radius:6px;background:#f8fbff;color:#304e67;font-size:12px;line-height:1.45;pointer-events:none}
+[data-ginka-widget] button[aria-busy=true]{cursor:progress;opacity:.7}
+@media(max-width:700px){
+ [data-ginka-widget]{--gk-width:clamp(100px,28vw,132px)}
+ body [data-ginka-dock] #atri-message-box{width:min(260px,calc(100vw - 68px));max-height:30dvh}
+}
+@media(max-height:440px){body [data-ginka-dock] #atri-message-box{max-height:26dvh}}
 body.sidebar-active [data-ginka-widget]{visibility:hidden}
 @media(min-width:1440px){
  body:has(.journal-outline) [data-ginka-widget]:has([aria-expanded=true]){left:12px;right:auto}
@@ -38,7 +50,7 @@ body.sidebar-active [data-ginka-widget]{visibility:hidden}
  body:has(.journal-outline) [data-ginka-dock] #atri-message-box{left:0;right:auto}
  body:has(.journal-outline) [data-ginka-dock] #atri-message-box::after{left:35px}
 }
-@media(prefers-reduced-motion:reduce){[data-ginka-dock] #atri-message-box{animation:none}}
+@media(prefers-reduced-motion:reduce){body [data-ginka-dock] #atri-message-box{animation:none;transition:none}}
 
 /* On desktops the edge replaces the visible menu, but Tab can still reach it. */
 @media(min-width:768px) and (hover:hover) and (pointer:fine){
@@ -459,6 +471,7 @@ body .main-inner.post .journal-discussion .giscus-frame{width:100%;max-width:100
 
 /* Read the results rather than the backdrop: short queries get a short surface. */
 body.search-active .search-pop-overlay{
+ visibility:visible;transition-property:background-color;
  align-items:flex-start;box-sizing:border-box;padding-block:clamp(16px,10dvh,96px) 16px;
 }
 body.search-active .search-popup{
@@ -511,6 +524,14 @@ body :is(.search-popup,.journal-feed,.journal-outline,.journal-sidebar-links) :i
  outline:2px solid #315f89!important;outline-offset:2px
 }
 body .journal-outline a:focus-visible{outline-offset:-2px}
+body .search-popup a.search-result-title{display:block;scroll-margin-block:10px}
+body .search-popup a.search-result-title p{font-weight:400}
+body .search-popup a.search-result-title:focus-visible{outline:2px solid #315f89;outline-offset:3px}
+body .search-popup .search-result-container{scrollbar-gutter:stable}
+@media(prefers-reduced-motion:reduce){
+ body .search-pop-overlay,body .search-pop-overlay *{transition:none!important}
+}
+body .post-body a.fancybox[aria-busy="true"] img{cursor:progress}
 @media(prefers-reduced-transparency:reduce){
  body .ginka-home :is(.ginka-article-list,.journal-profile),body .main-inner .post-block{
   background:#f8fbff!important;backdrop-filter:none

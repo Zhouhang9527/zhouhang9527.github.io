@@ -953,7 +953,7 @@ body #journal-sidebar .music-source-retry.is-loading .fa-refresh {
   #music-lyrics-list,
   .music-playlist-item,
   .music-lyric-line {
-    transition-duration: 0.12s !important;
+    transition: none !important;
   }
 }
 

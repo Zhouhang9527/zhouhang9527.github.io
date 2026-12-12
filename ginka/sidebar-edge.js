@@ -1,12 +1,13 @@
 // The legacy controls own the drawer's aria and focus state. Use their events.
 const desktop=matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
-let timer=0, mode='', atEdge=false, pointedInside=false;
+let timer=0, mode='', atEdge=false, pointedInside=false, autoShow=false;
 const drawer=()=>document.querySelector('#journal-sidebar')??document.querySelector('.sidebar');
 const opened=()=>document.body.classList.contains('sidebar-active');
 const clear=()=>{clearTimeout(timer);timer=0;};
 function show(kind){
  if(!drawer()||opened())return;
- mode=kind;window.dispatchEvent(new CustomEvent('sidebar:show',{detail:kind}));
+ mode=kind;autoShow=true;
+ try{window.dispatchEvent(new CustomEvent('sidebar:show',{detail:kind}));}finally{autoShow=false;}
 }
 function hide(){
  clear();mode='';
@@ -28,7 +29,7 @@ if(document.readyState==='complete')setTimeout(welcome,0);
 else document.addEventListener('DOMContentLoaded',()=>setTimeout(welcome,0),{once:true});
 
 document.addEventListener('pointermove',event=>{
- if(!desktop.matches||event.pointerType!=='mouse'||document.body.classList.contains('search-active'))return;
+ if(!desktop.matches||document.hidden||event.pointerType!=='mouse'||document.body.classList.contains('search-active'))return;
  if(event.clientX>14&&!atEdge&&mode!=='edge')return;
  const edge=event.clientX<=14;
  const enteredEdge=edge&&!atEdge;
@@ -53,6 +54,7 @@ function takeControl(event){
    mode='';
    window.GINKA_LOAD_MUSIC?.().catch(()=>{});
   }
+  else if(event.type==='pointerdown')mode='';
  }
 }
 document.addEventListener('pointerdown',takeControl);
@@ -60,6 +62,16 @@ document.addEventListener('focusin',event=>{
  takeControl(event);
  if(mode==='edge'&&!pointedInside&&!drawer()?.contains(event.target))leaveSoon();
 });
+document.addEventListener('focusout',()=>{
+ if(mode==='edge'&&!pointedInside)leaveSoon();
+});
+window.addEventListener('sidebar:show',()=>{if(!autoShow&&mode){clear();mode='';}});
 window.addEventListener('sidebar:hide',()=>{clear();mode='';});
 document.addEventListener('pjax:send',()=>{if(desktop.matches)hide();});
 desktop.addEventListener('change',()=>{atEdge=false;pointedInside=false;if(mode)hide();});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return;
+ atEdge=false;pointedInside=false;
+ if(mode)hide();
+});
+window.addEventListener('pagehide',()=>{atEdge=false;pointedInside=false;if(mode)hide();else clear();});

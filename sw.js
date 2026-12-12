@@ -1,5 +1,5 @@
 /* Documents use the network first so returning visitors receive new posts. */
-const CACHE_SHELL = 'ginka-shell-v5';
+const CACHE_SHELL = 'ginka-shell-v7';
 const CACHE_RUNTIME = 'ginka-runtime-v5';
 const MAX_RUNTIME_ENTRIES = 150;
 const NAVIGATION_FALLBACK_MS = 2500;
@@ -9,10 +9,51 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_SHELL).then(cache => cache.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
 });
 
+let preparation;
+async function primeReadingCache(client, resources) {
+  const paths = new Set(['/search.xml']);
+  const url = new URL(client.url);
+  if (url.origin === self.location.origin && /^\/(?:20\d\d|about|archives|categories|links|page|tags)\/(?:.*\/)?(?:index\.html)?$/.test(url.pathname)) {
+    url.searchParams.delete('highlight');
+    url.pathname = url.pathname.replace(/\/index\.html$/, '/');
+    paths.add(url.pathname + url.search);
+  }
+  if (Array.isArray(resources)) {
+    for (const path of resources.slice(0, 120)) {
+      try {
+        const asset = new URL(path, self.location.origin);
+        if (asset.origin === self.location.origin && !/\/(?:live2d|live2d-libs)\//.test(asset.pathname)
+          && /\.(?:js|css|woff2?|webp|png|jpe?g|svg|gif|avif)$/i.test(asset.pathname)) {
+          paths.add(asset.pathname + asset.search);
+        }
+      } catch {}
+    }
+  }
+  const queue = [...paths];
+  async function warm() {
+    while (queue.length) {
+      const path = queue.shift();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6000);
+      try {
+        if (await caches.match(path, { cacheName: CACHE_RUNTIME }) || await caches.match(path, { cacheName: CACHE_SHELL })) continue;
+        const response = await fetch(path, { cache: 'force-cache', signal: controller.signal });
+        if (response.status === 200 && !response.redirected && !response.headers.get('Cache-Control')?.includes('no-store')) {
+          await save(path, response);
+        }
+      } catch {} finally { clearTimeout(timeout); }
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, warm));
+}
+
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => /^ginka-(shell|runtime)-/.test(key) && key !== CACHE_SHELL && key !== CACHE_RUNTIME)
-    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    await self.clients.claim();
+    const stale = (await caches.keys()).filter(key =>
+      /^ginka-(shell|runtime)-/.test(key) && key !== CACHE_SHELL && key !== CACHE_RUNTIME);
+    await Promise.all(stale.map(key => caches.delete(key)));
+  })());
 });
 
 async function save(request, response) {
@@ -42,7 +83,7 @@ self.addEventListener('fetch', event => {
   }
   const cachedResponse = caches.open(CACHE_RUNTIME)
     .then(cache => cache.match(cacheKey.href))
-    .then(hit => hit || (SHELL_FILES.includes(cacheKey.pathname) ? caches.match(cacheKey.href, { cacheName: CACHE_SHELL }) : undefined))
+    .then(hit => hit || caches.match(cacheKey.href, { cacheName: CACHE_SHELL }))
     .catch(() => undefined);
   const update = cachedResponse.then(cached => {
     if (immutable && cached) return null;
@@ -69,6 +110,11 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data?.type === 'PREPARE_READING' && event.source?.type === 'window') {
+    const previous = preparation || Promise.resolve();
+    preparation = previous.catch(() => {}).then(() => primeReadingCache(event.source, event.data.resources));
+    event.waitUntil(preparation.catch(() => {}));
+  }
   if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
   if (event.data?.type === 'CLEAR_CACHE') {
     event.waitUntil(caches.keys().then(keys => Promise.all(keys

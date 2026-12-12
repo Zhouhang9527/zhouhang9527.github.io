@@ -296,6 +296,23 @@ body .header .popup-trigger:hover { box-shadow: 0 3px 12px var(--journal-glow); 
 .journal-entry h3 a:hover { text-decoration-color: currentColor; }
 body .post-body a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 body .post-body hr { border: 0; border-top: 1px solid var(--journal-line); margin: 2.2em 0; }
+
+/* Leave the character's gaze in the open space above the feed. */
+@media (min-width: 701px) {
+  body:has(.ginka-home) .journal-cg-wall:not(.journal-cg-wall--inner) .journal-hero-art { top: -12%; height: 112%; }
+}
+@media (max-width: 700px) {
+  body:has(.ginka-home) .journal-cg-wall:not(.journal-cg-wall--inner) .journal-hero-art { top: -20vh; height: 120vh; }
+}
+
+/* Quiet, readable editorial rhythm over the original artwork. */
+body:has(.journal-cg-wall) .ginka-home .ginka-article-list .journal-entry { padding-block: 25px; }
+body .ginka-home .ginka-article-list .journal-entry h3 { letter-spacing: .01em; line-height: 1.5; }
+body .ginka-home .ginka-article-list .journal-entry-content > p { color: #4b6278; line-height: 1.85; margin-bottom: 14px; }
+body .ginka-home .ginka-article-list .journal-entry-meta { letter-spacing: .02em; }
+body .ginka-home .ginka-article-list :is(.journal-entry h3 a, .journal-entry-tags a, .journal-read) { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+body .ginka-home .ginka-article-list .journal-entry h3 a:is(:hover, :focus-visible) { color: #286b91 !important; text-decoration: underline; }
+body .ginka-home .ginka-article-list :is(.journal-entry h3 a, .journal-entry-tags a, .journal-read):focus-visible { outline: 2px solid #32759e; outline-offset: 3px; border-radius: 2px; }
 body .post-body :is(input, textarea, select):focus-visible { outline: 3px solid var(--journal-focus); outline-offset: 2px; }
 @media (max-width: 600px) {
   body .main-inner, body .main-inner.ginka-home { width: calc(100% - 24px) !important; }

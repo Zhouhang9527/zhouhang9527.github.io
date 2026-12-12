@@ -26,6 +26,14 @@ img:not([src]):not([data-ginka-src]):not([data-sidebar-src]) { background: linea
 .journal-archive-row h3 a:hover { color: #5585ab !important; }
 .journal-archive-row p { color: var(--journal-muted); font-size: 12px; margin: 8px 0 0; line-height: 1.8; overflow-wrap: anywhere; }
 .journal-archive-row > span { color: #94a8bd; }
+
+/* Index rows stay light and legible against the island artwork. */
+body .main-inner:has(> [data-ginka-index]) .journal-archive-row { padding-block: 13px; }
+body .main-inner:has(> [data-ginka-index]) .journal-archive-row h3 { line-height: 1.65; letter-spacing: .01em; }
+body .main-inner:has(> [data-ginka-index]) .journal-archive-row p { margin-top: 5px; line-height: 1.7; }
+body .main-inner:has(> [data-ginka-index]) .journal-taxonomy-item h2 { font-size: 15px; line-height: 1.5; }
+body .main-inner:has(> [data-ginka-index]) .journal-taxonomy-item span:not(.journal-taxonomy-symbol) { font-size: 13px; }
+body .main-inner:has(> [data-ginka-index]) :is(.journal-page-nav a, .journal-year-links a, .journal-taxonomy-item, .journal-archive-row h3 a):focus-visible { outline: 2px solid #32759e; outline-offset: 2px; }
 .journal-taxonomy-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
 .journal-taxonomy-item { border-radius: var(--journal-radius); display: grid; grid-template-columns: minmax(0,1fr) 20px; padding: 22px; background: #ffffffb0; border: 1px solid #dce4ee !important; min-width: 0; }
 .journal-taxonomy-item:hover { background: #fff; border-color: #9fb7cc !important; }

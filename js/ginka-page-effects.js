@@ -10,12 +10,12 @@
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        if (!reducedMotion.matches) entry.target.classList.add('journal-revealed');
+        if (!reducedMotion.matches && !document.hidden) entry.target.classList.add('journal-revealed');
       }
     });
     function watch() {
       observer.disconnect();
-      if (reducedMotion.matches) return;
+      if (reducedMotion.matches || document.hidden) return;
       const cards = document.querySelectorAll('.journal-entry, .journal-archive-row, .journal-taxonomy-item');
       for (const card of cards) {
         if (card.getBoundingClientRect().top >= innerHeight) observer.observe(card);
@@ -23,7 +23,9 @@
     }
     document.addEventListener('pjax:send', () => observer.disconnect());
     document.addEventListener('pjax:complete', watch);
+    document.addEventListener('pjax:error', watch);
     reducedMotion.addEventListener('change', watch);
+    document.addEventListener('visibilitychange', watch);
     watch();
   })();
 
@@ -42,25 +44,32 @@
       const image = document.querySelector('.journal-cg-wall .journal-hero-art');
       if (!image?.naturalWidth) return;
       const style = getComputedStyle(image);
-      previous = { image, top: style.top, height: style.height, position: style.objectPosition };
+      const copy = image.cloneNode(false);
+      copy.src = image.currentSrc || image.src;
+      copy.removeAttribute('srcset');
+      copy.removeAttribute('id');
+      copy.setAttribute('aria-hidden', 'true');
+      previous = { image: copy, src: image.currentSrc || image.src, top: style.top, height: style.height, position: style.objectPosition };
     });
     document.addEventListener('pjax:complete', () => {
       const next = document.querySelector('.journal-cg-wall .journal-hero-art');
-      if (!previous || !next || previous.image.src === next.src || reducedMotion.matches) return clear();
+      if (!previous || !next || previous.src === (next.currentSrc || next.src) || reducedMotion.matches || document.hidden) return clear();
       const image = overlay = previous.image;
       image.className = 'journal-outgoing-art';
       Object.assign(image.style, { top: previous.top, height: previous.height, objectPosition: previous.position });
       next.after(image);
       timeout = setTimeout(clear, 1800);
-      next.decode().then(() => {
+      const decoded = typeof next.decode === 'function' ? next.decode() : Promise.resolve();
+      decoded.then(() => {
         if (overlay !== image) return;
-        image.addEventListener('animationend', clear, { once: true });
+        image.addEventListener('animationend', () => { if (overlay === image) clear(); }, { once: true });
         image.classList.add('is-leaving');
       }).catch(() => { if (overlay === image) clear(); });
     });
     document.addEventListener('pjax:error', clear);
     window.addEventListener('pagehide', clear);
     reducedMotion.addEventListener('change', clear);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
   })();
 
   (function initLikeDislikeBridge() {
@@ -129,6 +138,7 @@
     var showTimer = 0;
     var enterTimer = 0;
     var activeMain = null;
+    var pending = false;
     function ensureProgress() {
       if (progress) return progress;
       progress = document.createElement('div');
@@ -146,10 +156,13 @@
     }
     document.addEventListener('pjax:send', function () {
       reset();
-      showTimer = setTimeout(function () { ensureProgress().classList.add('is-visible'); }, 140);
+      pending = true;
+      if (!document.hidden) showTimer = setTimeout(function () { if (pending && !document.hidden) ensureProgress().classList.add('is-visible'); }, 140);
     });
     document.addEventListener('pjax:complete', function () {
+      pending = false;
       reset();
+      if (document.hidden || reducedMotion.matches) return;
       activeMain = document.querySelector('.main-inner');
       if (!activeMain) return;
       activeMain.classList.add('journal-route-enter');
@@ -158,7 +171,18 @@
         activeMain = null;
       }, 360);
     });
-    document.addEventListener('pjax:error', reset);
-    window.addEventListener('pagehide', reset);
+    document.addEventListener('pjax:error', function () { pending = false; reset(); });
+    window.addEventListener('pagehide', function () { pending = false; reset(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) reset();
+      else if (pending) ensureProgress().classList.add('is-visible');
+    });
+    reducedMotion.addEventListener('change', function () {
+      if (reducedMotion.matches && activeMain) {
+        activeMain.classList.remove('journal-route-enter');
+        activeMain = null;
+        clearTimeout(enterTimer);
+      }
+    });
   })();
 })();

@@ -11,27 +11,41 @@
     * { box-sizing: border-box; }
     html { scrollbar-width: none; overflow-x: clip; }
     html::-webkit-scrollbar { display: none; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at top right,#dce8f1,transparent 60%),#eef0f5; color: #24364b; font: 16px/1.8 system-ui,"Microsoft YaHei",sans-serif; }
-    main { width: min(100%,600px); padding: clamp(28px,6vw,56px); border: 1px solid #dce5ee; border-radius: 16px; background: #ffffffc9; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: clamp(16px,4vw,48px); background: #e8f2f2; color: #203b48; font: 16px/1.8 system-ui,"Microsoft YaHei",sans-serif; }
+    main { width: min(100%,1040px); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); overflow: hidden; background: #fffefa; box-shadow: 0 18px 60px #315e6920; }
+    .content { padding: clamp(28px,5vw,64px); align-self: center; }
+    .brand { display: inline-block; line-height: 0; }
     .brand img { width: 130px; height: 34px; object-fit: contain; }
-    .number { margin: 32px 0 0; font: italic clamp(64px,15vw,110px)/1 Georgia,serif; color: #a0b7cb; }
-    h1 { margin: 24px 0 10px; font-size: clamp(24px,5vw,32px); line-height: 1.5; }
-    p { color: #607286; }
-    nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-    a { color: #365f7f; text-decoration: none; }
-    nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 18px; border: 1px solid #d7e1eb; border-radius: 8px; background: #f7f9fc; }
-    nav a:first-child { background: #365f7f; color: white; border-color: #365f7f; }
+    .number { margin: 48px 0 0; font: italic clamp(76px,10vw,120px)/1 Georgia,serif; color: #39788a; }
+    .number::after { content: ""; display: block; width: 52px; height: 3px; margin-top: 20px; background: #cc6a4b; }
+    h1 { margin: 24px 0 10px; font-size: clamp(24px,3vw,32px); line-height: 1.5; }
+    p { margin: 0; max-width: 32em; color: #49616b; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    a { color: #245a6b; text-decoration: none; }
+    nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 15px; border: 1px solid #a8c4c9; background: #fffefa; }
+    nav a:first-child { background: #245a6b; color: white; border-color: #245a6b; }
     a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    a:focus-visible { outline: 3px solid #80adcb; outline-offset: 4px; }
+    a:focus-visible { outline: 3px solid #b64f32; outline-offset: 4px; }
+    .scene { min-height: 480px; }
+    .scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; }
+      .scene { grid-row: 1; min-height: 0; aspect-ratio: 16 / 8; }
+      .content { padding: 28px 24px 32px; }
+      .number { margin-top: 30px; }
+    }
   </style>
 </head>
 <body>
   <main>
+    <div class="content">
     <a class="brand" href="/" aria-label="GINKA 首页"><img src="/images/ginka/header-logo.png" alt="GINKA" width="130" height="34"></a>
     <div class="number" aria-hidden="true">404</div>
     <h1>这页笔记还没找到</h1>
     <p>这个地址可能已更改，或文章暂时不存在。可以回到首页，或从归档中继续寻找。</p>
     <nav aria-label="继续浏览"><a href="/">返回首页 →</a><a href="/archives/">文章归档</a><a href="/tags/">按标签查找</a></nav>
+    </div>
+    <div class="scene" aria-hidden="true"><img src="/images/ginka/responsive/story-torii-640.webp" srcset="/images/ginka/responsive/story-torii-320.webp 320w, /images/ginka/responsive/story-torii-640.webp 640w, /images/ginka/responsive/story-torii-960.webp 960w" sizes="(max-width: 700px) 100vw, 520px" alt="" width="640" height="360"></div>
   </main>
 </body>
 </html>

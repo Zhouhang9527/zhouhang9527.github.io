@@ -122,6 +122,26 @@
 
   window.GINKA_RUNTIME = runtime;
   if ('serviceWorker' in navigator) {
-    scheduleBackgroundTask('service-worker', () => navigator.serviceWorker.register('/sw.js').catch(() => {}), { timeout: 1800 });
+    const firstVisit = !navigator.serviceWorker.controller;
+    scheduleBackgroundTask('service-worker', async () => {
+      await navigator.serviceWorker.register('/sw.js');
+      if (!firstVisit) return;
+      const registration = await navigator.serviceWorker.ready;
+      if (document.readyState !== 'complete') await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+      const resources = new Set();
+      let mediaCount = 0;
+      for (const entry of performance.getEntriesByType('resource')) {
+        if (!entry.responseEnd) continue;
+        const url = new URL(entry.name);
+        if (url.origin !== location.origin) continue;
+        if (/\.(?:js|css|woff2?)$/i.test(url.pathname)) resources.add(url.pathname + url.search);
+        else if (mediaCount < 16 && /\.(?:webp|png|jpe?g|svg|gif|avif)$/i.test(url.pathname)) {
+          const size = resources.size;
+          resources.add(url.pathname + url.search);
+          if (resources.size !== size) mediaCount++;
+        }
+      }
+      registration.active?.postMessage({ type: 'PREPARE_READING', resources: [...resources] });
+    }, { timeout: 1800 });
   }
 })();
